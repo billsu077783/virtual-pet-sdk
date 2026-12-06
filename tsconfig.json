@@ -1,0 +1,1 @@
+{"compilerOptions":{"target":"ES2022","module":"ESNext","moduleResolution":"Bundler","lib":["ES2022","DOM","DOM.Iterable"],"strict":true,"noEmit":true,"skipLibCheck":true,"verbatimModuleSyntax":true,"allowImportingTsExtensions":true},"include":["packages/pet-core/src/**/*.ts","apps/pet-lab/src/**/*.ts","apps/pet-lab/vite.config.ts"]}
