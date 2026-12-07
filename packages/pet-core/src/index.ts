@@ -17,24 +17,26 @@ export function createPet(container:HTMLElement,options:PetOptions={}):PetContro
   scene.add(new T.HemisphereLight(0xfff8e9,0x799b94,2.2));const key=new T.DirectionalLight(0xfff3df,3.0);key.position.set(-3,5,4);scene.add(key);const rim=new T.DirectionalLight(0xd3efff,1.5);rim.position.set(3,3,-4);scene.add(rim);
   const pet=createDragon();scene.add(pet.root);
   let motion:Motion='idle', elapsed=0, mixTime=1, pose:Pose=samplePose('idle',0), from=pose, rotation=0, yaw=0, yawVelocity=0;
-  let manualPaused=false, disposed=false, lost=false, raf=0, last=0;
-  const frameInterval=1000/clamp(options.fps??60,10,60);
-  const blocked=()=>manualPaused||disposed||lost||document.hidden;
-  function resize(){const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+  let manualPaused=false, disposed=false, lost=false, pageSuspended=false, raf=0, last=0;
+  const frameInterval=1000/clamp(Number.isFinite(options.fps)?options.fps!:60,10,60);
+  const blocked=()=>manualPaused||disposed||lost||pageSuspended||document.hidden;
+  function resize(){if(disposed||lost)return;const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
   const observer=new ResizeObserver(resize);observer.observe(container);resize();
   function schedule(){if(!raf&&!blocked()){last=0;raf=requestAnimationFrame(frame);}}
   function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}
   function play(next:Motion){if(disposed||!['idle','walk','jump','sleep'].includes(next))return;from={...pose};mixTime=0;elapsed=0;motion=next;emit({type:'motion',motion});}
-  function frame(now:number){raf=0;if(blocked())return;if(!last)last=now-frameInterval;if(now-last>=frameInterval-1){const dt=Math.min((now-last)/1000,.05);last=now;elapsed+=dt;mixTime+=dt;pose=blend(from,samplePose(motion,elapsed),mixTime/.18);if(motion==='jump'&&elapsed>=.95)play('idle');
+  function frame(now:number){raf=0;if(blocked())return;if(!last)last=now-frameInterval;if(now-last>=frameInterval-1){const dt=Math.min((now-last)/1000,.05);last=now;elapsed+=dt;mixTime+=dt;pose=blend(from,samplePose(motion,elapsed),mixTime/.18);if(motion==='jump'&&elapsed>=.95){play('idle');if(blocked())return;}
     [yaw,yawVelocity]=springStep(yaw,yawVelocity,rotation,dt);pet.root.rotation.y=yaw;pet.root.position.y=pose.lift;pet.body.scale.set(1/Math.sqrt(pose.squash),pose.squash,1/Math.sqrt(pose.squash));pet.body.rotation.z=pose.sway;pet.tail.rotation.y=pose.tail;
     pet.legs.forEach((l,i)=>{l.rotation.x=pose.stride*(i===0?1:-1)});pet.arms.forEach((l,i)=>{l.rotation.x=-pose.stride*(i===0?1:-1)*.7});pet.eyes.forEach(e=>e.scale.y=pose.eye);renderer.render(scene,camera);
-  }raf=requestAnimationFrame(frame);}
+  }if(!raf&&!blocked())raf=requestAnimationFrame(frame);}
   const ray=new T.Raycaster();const pointer=new T.Vector2();
   function onPointer(e:PointerEvent){if(disposed||lost)return;const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera);if(ray.intersectObject(pet.root,true).length){emit({type:'tap'});play('jump');}}
   function visibility(){if(blocked())stop();else schedule();}
+  function pageHide(){pageSuspended=true;visibility();}
+  function pageShow(){pageSuspended=false;visibility();}
   function contextLost(e:Event){e.preventDefault();lost=true;stop();emit({type:'contextlost'});}
   function contextRestored(){lost=false;resize();emit({type:'contextrestored'});schedule();}
-  canvas.addEventListener('pointerdown',onPointer);canvas.addEventListener('webglcontextlost',contextLost);canvas.addEventListener('webglcontextrestored',contextRestored);document.addEventListener('visibilitychange',visibility);
+  canvas.addEventListener('pointerdown',onPointer);canvas.addEventListener('webglcontextlost',contextLost);canvas.addEventListener('webglcontextrestored',contextRestored);document.addEventListener('visibilitychange',visibility);window.addEventListener('pagehide',pageHide);window.addEventListener('pageshow',pageShow);
   schedule();queueMicrotask(()=>{if(!disposed)emit({type:'ready'});});
-  return {play,setRotation(r){if(Number.isFinite(r))rotation=clamp(r,-Math.PI*2,Math.PI*2);},pause(){manualPaused=true;stop();},resume(){manualPaused=false;schedule();},getState(){return {motion,paused:blocked()};},dispose(){if(disposed)return;disposed=true;stop();observer.disconnect();document.removeEventListener('visibilitychange',visibility);canvas.removeEventListener('pointerdown',onPointer);canvas.removeEventListener('webglcontextlost',contextLost);canvas.removeEventListener('webglcontextrestored',contextRestored);pet.dispose();renderer.dispose();canvas.remove();}};
+  return {play,setRotation(r){if(!disposed&&Number.isFinite(r))rotation=clamp(r,-Math.PI*2,Math.PI*2);},pause(){if(disposed)return;manualPaused=true;stop();},resume(){if(disposed)return;manualPaused=false;schedule();},getState(){return {motion,paused:blocked()};},dispose(){if(disposed)return;disposed=true;stop();observer.disconnect();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',pageHide);window.removeEventListener('pageshow',pageShow);canvas.removeEventListener('pointerdown',onPointer);canvas.removeEventListener('webglcontextlost',contextLost);canvas.removeEventListener('webglcontextrestored',contextRestored);pet.dispose();renderer.dispose();renderer.forceContextLoss();canvas.remove();}};
 }

@@ -14,6 +14,8 @@
 3. 构建、测试、部署均成功后使用部署 job 的 page_url 作为实际预览链接；未部署前不得宣称页面可访问。
 4. 验证页面能加载 JS/CSS、3D WebGL 场景、角度控制、动作和生命周期；记录浏览器、截图、提交 SHA。部署成功不等于视觉及生命周期验收通过。
 
+主线首次部署已成功：[Web Lab](https://billsu077783.github.io/virtual-pet-sdk/)；[部署记录](https://github.com/billsu077783/virtual-pet-sdk/actions/runs/47720413997)。M0-02 起部署前还要求 Chromium WebGL smoke 通过。
+
 ## PR 产物人工查看
 
 在对应 CI run 的 Artifacts 下载 pet-lab-<sha>，解压并启动静态服务器（例如 python3 -m http.server 8080），打开 localhost:8080。不要直接 file:// 打开。尚未建立在线多 PR 预览；后续根据 Pages 部署条件实施隔离路径及清理策略，不让外部 PR 直接获得写入或部署权限。

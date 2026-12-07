@@ -2,7 +2,7 @@
 
 面向 App 与 Web 的跨平台 3D 虚拟桌宠 SDK（交付跨平台，核心语言与技术栈不受宿主框架限制）。第一目标是完成一只可爱、自然、有生命感的标准小龙，再基于实际成果提炼多种角色的定制与生成能力。**不是自研渲染引擎。**
 
-当前版本：`0.0.1`，M0 初始框架。Three.js 程序化几何占位原型，不是最终小龙造型。Flutter 与 React Native 真机适配尚未实现；没有发布 SDK 或 Pages 预览。
+当前版本：`0.0.1`，M0 初始框架。Three.js 程序化几何占位原型，不是最终小龙造型。Flutter 与 React Native 真机适配尚未实现；尚未发布正式 SDK。[主线 Web Lab](https://billsu077783.github.io/virtual-pet-sdk/) 已完成初始部署。
 
 ## 技术路线
 
@@ -17,6 +17,7 @@ npm ci
 npm run dev
 npm run test
 npm run precheck
+npm run test:browser # 需已构建及本地 Chrome/Chromium
 npm run preview
 ```
 
