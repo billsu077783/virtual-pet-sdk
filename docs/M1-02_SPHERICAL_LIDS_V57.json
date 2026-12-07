@@ -1,0 +1,216 @@
+{
+  "sourceHash": "806fd9327317dd270b94389beeabef20af40d3e5030a37462214b61a1db4cce7",
+  "assetHash": "1d59dd9d26f72805f0939e760bd8bef25ae720a1ce3ca77d3da29842fb66767f",
+  "bytes": 20008796,
+  "joints": 27,
+  "clips": 45,
+  "triangles": 48042,
+  "oldTriangles": 51754,
+  "originalAnimationsIdentical": true,
+  "originalBodyAndSocketIdentical": true,
+  "originalImagesIdentical": true,
+  "repeatHashIdentical": true,
+  "lids": [
+    {
+      "side": 0,
+      "upper": true,
+      "triangles": 912,
+      "minSampledDoubleArea": 0.000009064734348635723,
+      "minSampledVertexClearance": 0.0014819598211853469,
+      "maxRadius": 0.1591359162220684
+    },
+    {
+      "side": 0,
+      "upper": false,
+      "triangles": 912,
+      "minSampledDoubleArea": 0.00001285204282518806,
+      "minSampledVertexClearance": 0.0017017131226375326,
+      "maxRadius": 0.1579359162220684
+    },
+    {
+      "side": 1,
+      "upper": true,
+      "triangles": 912,
+      "minSampledDoubleArea": 0.000010686367851813558,
+      "minSampledVertexClearance": 0.0011802203175638182,
+      "maxRadius": 0.17278487698674727
+    },
+    {
+      "side": 1,
+      "upper": false,
+      "triangles": 912,
+      "minSampledDoubleArea": 0.00001516939887141731,
+      "minSampledVertexClearance": 0.0015203773255165753,
+      "maxRadius": 0.17158487698674726
+    }
+  ],
+  "projection": {
+    "views": [
+      0,
+      -35,
+      35
+    ],
+    "poseNames": [
+      "open",
+      "half",
+      "closed",
+      "wink +X",
+      "closed gaze +X",
+      "closed gaze up",
+      "closed gaze -X",
+      "closed gaze down",
+      "blink 25%",
+      "blink 75%"
+    ],
+    "eyePixelCounts": [
+      [
+        [
+          4442,
+          4603
+        ],
+        [
+          3095,
+          3316
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          4603
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          4057,
+          4305
+        ],
+        [
+          1345,
+          1498
+        ]
+      ],
+      [
+        [
+          5137,
+          2224
+        ],
+        [
+          3540,
+          1661
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          2224
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          4666,
+          2111
+        ],
+        [
+          1538,
+          761
+        ]
+      ],
+      [
+        [
+          2229,
+          5296
+        ],
+        [
+          1611,
+          3784
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          5296
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          2071,
+          4940
+        ],
+        [
+          709,
+          1715
+        ]
+      ]
+    ],
+    "sourceFullClosedEyePixels": [
+      [
+        2691,
+        952
+      ],
+      [
+        3346,
+        431
+      ],
+      [
+        1227,
+        1170
+      ]
+    ],
+    "maxVisibleSocketPixels": 0,
+    "method": "320×320 CPU depth and base-color projection; direct morph amounts, not actual animation player"
+  },
+  "status": "coverage_diagnostic_pass_visual_pending",
+  "limitations": [
+    "No full triangle collision or true PBR, full animation playback or real-device validation.",
+    "Open and closed eye contour/color still need sculpt and texture refinement; collar artefacts remain.",
+    "No editable Blender project; total bytes increased despite fewer rendered triangles."
+  ]
+}
