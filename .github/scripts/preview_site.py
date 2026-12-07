@@ -123,7 +123,7 @@ def compose(repo, main_dist, site, main_sha, run_id):
     verified_files = [
         {"path": p.relative_to(site).as_posix(), "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
         for p in sorted(site.rglob("*"))
-        if p.is_file() and p.suffix.lower() in {".html", ".js", ".mjs", ".css", ".wasm"}
+        if p.is_file() and p.suffix.lower() in {".html", ".js", ".mjs", ".css", ".wasm", ".glb"}
     ]
     manifest = {"main_sha": main_sha, "deployment_run_id": str(run_id), "previews": entries,
                 "verified_files": verified_files}

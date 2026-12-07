@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { createSculptDragon } from './sculpt-dragon';
+import { loadOfflineDragon } from './offline-dragon';
 import { MarchingCubes } from 'three/addons/objects/MarchingCubes.js';
 type Vec = [number,number,number];
 type Blob = { center:Vec; radii:Vec };
@@ -132,8 +133,8 @@ function model(method:Method){
  root.traverse(o=>{if(o instanceof T.Mesh){const g=o.geometry;triangles+=(g.index?.count??g.attributes.position.count)/3;}});
  return {root,body,eyes,whiskers,tail,triangles,buildMs:performance.now()-started,dispose(){for(const g of geometries)g.dispose();for(const m of materials)m.dispose();}};
 }
-export function createDragonComparison(stages:[HTMLElement,HTMLElement], round:'ab2'|'bc1'='ab2'){
- const models=round==='bc1'?[model('fusion'),createSculptDragon()]:[model('parts'),model('fusion')];
+export async function createDragonComparison(stages:[HTMLElement,HTMLElement], round:'ab2'|'bc1'|'cd1'='ab2'){
+ const models=round==='cd1'?[createSculptDragon(),await loadOfflineDragon(new URL('models/dragon-d1.glb',document.baseURI).href)]:round==='bc1'?[model('fusion'),createSculptDragon()]:[model('parts'),model('fusion')];
  const views=stages.map((container,i)=>{
    const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
    renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setClearColor(0xffffff,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;
@@ -141,8 +142,8 @@ export function createDragonComparison(stages:[HTMLElement,HTMLElement], round:'
    const scene=new T.Scene();scene.add(models[i].root);scene.add(new T.HemisphereLight(0xffffff,0x798e86,2.3));
    const key=new T.DirectionalLight(0xfff2df,3);key.position.set(-3,5,4);scene.add(key);
    const rim=new T.DirectionalLight(0xcce7ff,1.3);rim.position.set(4,2,-3);scene.add(rim);
-   const camera=new T.OrthographicCamera(-1,1,1,-1,.1,30);camera.position.set(0,1.66,7);camera.lookAt(0,1.52,0);
-   function resize(){const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const aspect=w/h,half=Math.max(1.85,1.96/aspect);camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();}
+   const camera=new T.OrthographicCamera(-1,1,1,-1,.1,30);camera.position.set(0,1.66,7);camera.lookAt(0,round==='cd1'?1.59:1.52,0);
+   function resize(){const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const aspect=w/h,half=Math.max(round==='cd1'?1.90:1.85,(round==='cd1'?2.19:1.96)/aspect);camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();}
    const ro=new ResizeObserver(resize);ro.observe(container);resize();return {renderer,scene,camera,ro};
  });
  let yaw=0,action:'idle'|'jump'|'still'='still',time=0,raf=0,last=0,disposed=false,frames=0;

@@ -6,3 +6,8 @@ coverage/
 .env
 .env.*
 !.env.example
+
+apps/pet-lab/public/models/dragon-d1.glb
+apps/pet-lab/public/models/dragon-d1.json
+__pycache__/
+.venv/

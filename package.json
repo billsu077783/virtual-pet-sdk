@@ -17,7 +17,9 @@
     "build": "npm run typecheck && npm run build -w @virtual-pet/lab",
     "precheck": "npm run test && npm run build",
     "preview": "npm run preview -w @virtual-pet/lab",
-    "test:browser": "node tests/browser/smoke.mjs"
+    "test:browser": "node tests/browser/smoke.mjs",
+    "generate:d1": "python3 tools/modeling/generate_dragon.py --output apps/pet-lab/public/models/dragon-d1.glb",
+    "prebuild": "npm run generate:d1"
   },
   "devDependencies": {
     "typescript": "5.8.3",
