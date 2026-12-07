@@ -15,8 +15,8 @@ export async function loadOfflineDragon(url:string){
  };
  const eyes=['L','R'].map(s=>groups(['eye_'+s,'eye_glint_'+s]));
  const whiskers=['L','R'].map(s=>groups(['whisker_'+s]));
- const tail=groups(['tail_skin','tail_crest','tail_tip'],url.includes('dragon-e1')?new T.Vector3(.23,.28,-.63):new T.Vector3(.24,.32,-.68));
- const anchor=new T.Group();anchor.name='head';anchor.position.set(0,url.includes('dragon-e1')?2.53:2.57,.12);body.add(anchor);
+ const tail=groups(['tail_skin','tail_crest','tail_tip'],/dragon-e[12]\.glb/.test(url)?new T.Vector3(.23,.28,-.63):new T.Vector3(.24,.32,-.68));
+ const anchor=new T.Group();anchor.name='head';anchor.position.set(0,/dragon-e[12]\.glb/.test(url)?2.53:2.57,.12);body.add(anchor);
  const geos=new Set<T.BufferGeometry>(),materials=new Set<T.Material>();let triangles=0;
  root.traverse(o=>{if(o instanceof T.Mesh){geos.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
  return {root,body,eyes,whiskers,tail,triangles,buildMs:performance.now()-started,dispose(){for(const g of geos)g.dispose();for(const m of materials)m.dispose();}};

@@ -49,8 +49,10 @@ jobs:
           cache-dependency-path: tools/modeling/requirements-blender.txt
       - name: Install Blender authoring runtime (build only)
         run: python3 -m pip install -r tools/modeling/requirements-blender.txt
-      - name: Generate editable E1 scene and GLB
-        run: npm run generate:e1
+      - name: Generate editable E1 and E2 scenes and GLB
+        run: |
+          npm run generate:e1
+          npm run generate:e2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -64,8 +66,8 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: dragon-e1-blender-source
-          path: artifacts/modeling/dragon-e1.blend
+          name: dragon-blender-sources-e1-e2
+          path: artifacts/modeling/*.blend
           if-no-files-found: error
           retention-days: 90
       - name: Upload browser evidence

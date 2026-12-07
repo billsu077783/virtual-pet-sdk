@@ -16,3 +16,6 @@ __pycache__/
 artifacts/modeling/
 apps/pet-lab/public/models/dragon-e1.glb
 apps/pet-lab/public/models/dragon-e1.json
+
+apps/pet-lab/public/models/dragon-e2.glb
+apps/pet-lab/public/models/dragon-e2.json
