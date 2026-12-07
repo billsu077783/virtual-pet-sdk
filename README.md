@@ -6,7 +6,9 @@
 
 ## 技术路线
 
-当前 TypeScript + Three.js + Vite 是可替换的验证原型，不是最终 SDK 的强制选型。允许 C++、Rust、C#、其他合适语言及成熟引擎；可通过 Native/FFI、WASM、WebView 或其他可行方式交付。优先以角色质量、开发效率、实际嵌入可行性、性能与维护成本决策，M0 比较并验证后再冻结。详见 [技术选型原则](docs/TECHNOLOGY_SELECTION.md)。
+2026-12-07 路线重置：最新彩色高品质 Q 版东方幼龙效果图为视觉质量标杆；原五视角线稿仅供灵感，不约束比例、轮廓或姿态。停止 A–E 自动几何堆叠/融合实验；先获得真正三维、可编辑、高品质角色资产，再进行实时渲染与动画集成。允许 AI 3D 初稿、专业人工/半人工雕刻或合法授权资产，代码负责可重复生产、检查及运行时行为，不要求纯代码生成最终美术造型。详见 [角色质量标准](docs/CHARACTER_REFERENCE.md) 与 [新生产路线](docs/ASSET_PIPELINE.md)。
+
+当前 TypeScript + Three.js + Vite 是可替换的验证原型，不是最终 SDK 的强制选型。允许 C++、Rust、C#、其他合适语言及成熟引擎；可通过 Native/FFI、WASM、WebView 或其他可行方式交付。优先以角色质量、开发效率、实际嵌入可行性、性能与维护成本决策，使用新高质量资产完成移动端渲染、动画及嵌入验证后再冻结。详见 [技术选型原则](docs/TECHNOLOGY_SELECTION.md)。
 
 ## 本地运行（当前 Web 原型）
 
@@ -53,6 +55,7 @@ pet.dispose();
 
 ## 文档
 
+- [角色资产生产与验收](docs/ASSET_PIPELINE.md)
 - [项目范围与路线图](docs/ROADMAP.md)
 - [技术架构](docs/ARCHITECTURE.md)
 - [技术选型原则](docs/TECHNOLOGY_SELECTION.md)

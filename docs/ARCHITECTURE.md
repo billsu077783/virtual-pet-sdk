@@ -2,11 +2,15 @@
 
 ## 决策 ADR-001（临时验证基线，未冻结）
 
-TypeScript + Three.js + Vite 用于当前 Web 原型。WebView 是一种候选嵌入方式，而非交付要求。最终核心可用任何合适语言和成熟引擎，通过 Web 编译（包括 WASM）与 Native SDK/FFI/原生模块等适配；允许不同目标产物但要求一致行为与可维护的共享实现。M0 以 TECHNOLOGY_SELECTION.md 的比较与实际宿主 demo 冻结选型。
+TypeScript + Three.js + Vite 用于当前 Web 原型。WebView 是一种候选嵌入方式，而非交付要求。最终核心可用任何合适语言和成熟引擎，通过 Web 编译（包括 WASM）与 Native SDK/FFI/原生模块等适配；允许不同目标产物但要求一致行为与可维护的共享实现。以新高品质资产的同条件渲染、实际宿主 demo 与性能验证冻结选型，见 TECHNOLOGY_SELECTION.md。
 
 ## ADR-002（产品约束，已确认）
 
 跨平台是交付能力，不是源码语言约束。普通 Web、Flutter iOS/Android/Web、React Native iOS/Android/Web 都必须可嵌入，不要求统一二进制、不强制 WebView，也不要求全部组件使用同一种语言。角色造型、程序化运动、表情、交互、头饰和状态语义应共享实现或数据；宿主适配管理表面/纹理/视图、输入、生命周期和通信。优先现成引擎，避免自研完整底层引擎和提前泛化。
+
+## ADR-003（2026-12-07 视觉资产优先）
+
+资产生产与运行时彻底分离。专业雕刻/AI 辅助造型与 Blender 清模生成可编辑源文件；发布使用 GLB/glTF 2.0（PBR、skin、morph、clips、head 节点）及角色清单。美术高模不随 SDK 分发。运行时只负责加载、动画混合、程序化运动、表情、交互、饰品及生命周期。Three.js 为当前可运行对照；Filament 原生/WASM 等是有条件候选，不预先自研引擎。公共 API 保持语言中立。旧 A–E 仅历史实验，非正式资产来源。详见 ASSET_PIPELINE.md。
 
 ## 层次
 
@@ -19,7 +23,7 @@ TypeScript + Three.js + Vite 用于当前 Web 原型。WebView 是一种候选�
 - `index.ts`：实例生命周期、渲染、命中、尺寸变化与公共入口。
 - `pet-lab`：开发可视化，不允许 UI 反向依赖进入核心；后续增加调参、骨骼显示、性能计数和配置导出。
 
-不提前拆分 physics / behavior 等空包；功能需要时再建模块。共享运行时版本与宿主适配器版本共同验收。构建时资源生成应可重复，GLB 可选而非必需。
+不提前拆分 physics / behavior 等空包；功能需要时再建模块。共享运行时版本与宿主适配器版本共同验收。资产处理、导出与校验应可重复；正式首版采用 GLB/glTF 2.0 作为可移植交换和默认交付格式，未来可追加平台优化格式。
 
 ## 饰品挂载（计划）
 

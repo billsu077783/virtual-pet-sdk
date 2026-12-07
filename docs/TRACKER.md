@@ -5,13 +5,17 @@
 | M0-01 初始目录、Web Lab、数学单测、文档、CI | 主线基础设施已验收 | PR #1 合并 8faa3dd；[主线 CI](https://github.com/billsu077783/virtual-pet-sdk/actions/runs/47720414017) 与 [Pages](https://github.com/billsu077783/virtual-pet-sdk/actions/runs/47720413997) 成功；独立在线 PR 预览见 M0-PREVIEW |
 | M0-PREVIEW 独立在线 PR 预览 | 首次独立入口已上线 | [PR #3 线上验证](https://github.com/billsu077783/virtual-pet-sdk/actions/runs/47722873471)；关闭清理及多个真实 PR 并行部署尚待实际事件验证；新增子页面与静态资源校验 |
 | M0-02 浏览器渲染与生命周期验证 | 自动化验收通过，PR #2 已合并 | 4 项数学测试、25 项真实 Chromium 检查及生产构建通过：[CI](https://github.com/billsu077783/virtual-pet-sdk/actions/runs/47720852819)，合并 f8f2163；本次无主观造型变化，不要求人工视觉验收，真机性能仍待测 |
-| M0-TECH 技术选型比较 | 造型参考已确认，候选筛选和原型实验待开展 | 见 CHARACTER_REFERENCE.md 与 TECHNOLOGY_SELECTION.md |
+| M0-TECH-LEGACY A–E 建模实验 | 停止迭代，未通过视觉验收 | PR #3 head b40f917；用户 E2 反馈更差，历史代码和预览保留，不合并为正式资产 |
+| M1-01 新标准角色概念及资产获取 | 待开始，当前最高优先级 | 新彩色效果质量标杆；原五视角仅灵感；需可用的授权真实 3D 初稿 |
+| M1-02 高模精修、拓扑、贴图与 360°验收 | 未开始 | ASSET_PIPELINE.md |
+| M2-01 同一资产实时渲染验证 | 未开始 | Three.js 基线；必要时 Filament 对比 |
+| M0-TECH 新资产跨端选型 | 未冻结 | 现有工程验证保留，待 M1/M2 资产实测及 M0-03/04 真机验证 |
 | M0-03 Flutter demo（iOS/Android/Web） | 未开始 | 无 |
 | M0-04 RN demo（iOS/Android/Web） | 未开始 | 无 |
 | M0-05 跨端性能、离线与验收 | 未开始 | 无 |
-| M1-ACCESSORY-ANCHOR 头部锚点 | 计划新增，未开始 | 依赖 M0 完成及标准小龙造型 |
+| M1-ACCESSORY-ANCHOR 头部锚点 | 计划新增，未开始 | 随 M1 标准小龙造型 |
 | M3-ACCESSORY-HEAD 单头饰插槽测试 | 计划新增，未开始 | 依赖 M1 锚点和 M3 头部运动；验收见 ACCESSORIES.md |
 | M8/M9 头饰跨端接口与性能回归 | 计划新增，未开始 | 依赖头饰核心验收 |
 | M1–M9 其他任务 | 未开始 | 无 |
 
-远程仓库已初始化；初始及头饰需求提交 CI 已成功（runs/47719221828、runs/47719550633）；依赖锁文件已由 PR #1 CI 真实生成并通过 npm ci 安装（runs/47719797088）；已提交 lockfile 并移除临时生成逻辑，锁定依赖版本的 CI 已通过（runs/47719915584）；用户已确认 Pages 设置，自动部署首次成功（runs/47720413997），用户确认部署成功。核心语言不限，当前 Three.js 原型暂保留；M0 技术选型需完成验证。M0 未通过；不要更新为已验收。见 ROADMAP 与 DEVELOPMENT。
+远程仓库已初始化；初始及头饰需求提交 CI 已成功（runs/47719221828、runs/47719550633）；依赖锁文件已由 PR #1 CI 真实生成并通过 npm ci 安装（runs/47719797088）；已提交 lockfile 并移除临时生成逻辑，锁定依赖版本的 CI 已通过（runs/47719915584）；用户已确认 Pages 设置，自动部署首次成功（runs/47720413997），用户确认部署成功。核心语言不限，当前 Three.js 原型暂保留；M0 技术选型需完成验证。M0 跨端仍未通过；资产生产 M1 现允许优先推进，不等于 M0 完成。2026-12-07 路线重置，见 ROADMAP、CHARACTER_REFERENCE、ASSET_PIPELINE。
