@@ -1,0 +1,134 @@
+{
+  "sourceHash": "638f8c4477f7895ef1fb7f19548c3c71fc00b4e7193ed54db5fe4c7caa79d250",
+  "assetHash": "34cd5ff05725b017144aaa34b858e7e3df15f3fadf8eb52661f486f90749cb9a",
+  "repeatHashIdentical": true,
+  "bytes": 19277440,
+  "joints": 27,
+  "clips": 45,
+  "triangles": 44160,
+  "eyes": [
+    {
+      "side": 1,
+      "eyeNode": 31,
+      "socketNode": 32,
+      "originalTrianglesDetached": 334,
+      "rimEdges": 24,
+      "patchTopology": {
+        "openEdges": 0,
+        "nonManifoldEdges": 0
+      },
+      "capTriangles": 72,
+      "socketTriangles": 72,
+      "capMinDoubleArea": 0.00038758351001888514,
+      "socketMinDoubleArea": 0.00038758351001888514,
+      "neutralPositionMaxDelta": 0
+    },
+    {
+      "side": -1,
+      "eyeNode": 33,
+      "socketNode": 34,
+      "originalTrianglesDetached": 311,
+      "rimEdges": 23,
+      "patchTopology": {
+        "openEdges": 0,
+        "nonManifoldEdges": 0
+      },
+      "capTriangles": 69,
+      "socketTriangles": 69,
+      "capMinDoubleArea": 0.0001659025438129902,
+      "socketMinDoubleArea": 0.00016590257291682065,
+      "neutralPositionMaxDelta": 0
+    }
+  ],
+  "originalExteriorTriangles": 39998,
+  "remainingExteriorTriangles": 39353,
+  "exteriorBoundaryBefore": {
+    "openEdges": 0,
+    "nonManifoldEdges": 0
+  },
+  "exteriorWithSocketsBoundaryAfter": {
+    "openEdges": 0,
+    "nonManifoldEdges": 0
+  },
+  "headWeightResetVertices": 555,
+  "neutralEyePositionMaxDelta": 0,
+  "rigidEyeEdgeLengthMaxDelta": 4.163336342344337e-17,
+  "originalAnimationChannelsUnchanged": true,
+  "mirroredNormalMorphChannels": 8,
+  "texturesUnchanged": true,
+  "projection": {
+    "method": "CPU orthographic exterior base-color texture only; excludes lids and does not implement PBR; 450x450 per view",
+    "samples": [
+      {
+        "viewDegrees": 0,
+        "gazeDegrees": 0,
+        "visibleRearCapPixels": 0,
+        "visibleSocketPixels": 0,
+        "neutralChangedPixels": 0
+      },
+      {
+        "viewDegrees": 0,
+        "gazeDegrees": -10,
+        "visibleRearCapPixels": 2713,
+        "visibleSocketPixels": 0,
+        "neutralChangedPixels": null
+      },
+      {
+        "viewDegrees": 0,
+        "gazeDegrees": 10,
+        "visibleRearCapPixels": 2624,
+        "visibleSocketPixels": 0,
+        "neutralChangedPixels": null
+      },
+      {
+        "viewDegrees": -35,
+        "gazeDegrees": 0,
+        "visibleRearCapPixels": 0,
+        "visibleSocketPixels": 100,
+        "neutralChangedPixels": 100
+      },
+      {
+        "viewDegrees": -35,
+        "gazeDegrees": -10,
+        "visibleRearCapPixels": 3235,
+        "visibleSocketPixels": 1569,
+        "neutralChangedPixels": null
+      },
+      {
+        "viewDegrees": -35,
+        "gazeDegrees": 10,
+        "visibleRearCapPixels": 239,
+        "visibleSocketPixels": 1326,
+        "neutralChangedPixels": null
+      },
+      {
+        "viewDegrees": 35,
+        "gazeDegrees": 0,
+        "visibleRearCapPixels": 0,
+        "visibleSocketPixels": 0,
+        "neutralChangedPixels": 0
+      },
+      {
+        "viewDegrees": 35,
+        "gazeDegrees": -10,
+        "visibleRearCapPixels": 39,
+        "visibleSocketPixels": 1648,
+        "neutralChangedPixels": null
+      },
+      {
+        "viewDegrees": 35,
+        "gazeDegrees": 10,
+        "visibleRearCapPixels": 3051,
+        "visibleSocketPixels": 1716,
+        "neutralChangedPixels": null
+      }
+    ]
+  },
+  "status": "visual_fail_structure_probe_only",
+  "limitations": [
+    "Detached original patches, not complete anatomical spheres.",
+    "Topology evaluated at original coordinate precision; no self-intersection certification.",
+    "Moving rim exposes cap/socket; eyelid interaction, PBR and old clip rendered regression not verified.",
+    "No runtime IK admission or editable Blender project."
+  ]
+}
