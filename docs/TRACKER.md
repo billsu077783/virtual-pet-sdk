@@ -13,7 +13,7 @@
 | M0-03 Flutter demo（iOS/Android/Web） | 未开始 | 无 |
 | M0-04 RN demo（iOS/Android/Web） | 未开始 | 无 |
 | M0-05 跨端性能、离线与验收 | 未开始 | 无 |
-| M1-ACCESSORY-ANCHOR 头部锚点 | 计划新增，未开始 | 随 M1 标准小龙造型 |
+| M1-ACCESSORY-ANCHOR 头部锚点 | 实际 GLB 静态锚点候选已生成，待贴合及 animatedHead 验收 | M1-02_HEAD_PROBE.md；不代表 M3 饰品实现 |
 | M3-ACCESSORY-HEAD 单头饰插槽测试 | 计划新增，未开始 | 依赖 M1 锚点和 M3 头部运动；验收见 ACCESSORIES.md |
 | M8/M9 头饰跨端接口与性能回归 | 计划新增，未开始 | 依赖头饰核心验收 |
 | M1–M9 其他任务 | 未开始 | 无 |

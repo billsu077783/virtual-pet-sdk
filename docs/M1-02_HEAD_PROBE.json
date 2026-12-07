@@ -1,0 +1,61 @@
+{
+  "sourceHash": "8c346f86084de9fbd60ec9a480dbd82d303f6d015447457b28af781a6c1ceae2",
+  "triangles": 39998,
+  "vertices": 30835,
+  "anchor": {
+    "sourceHash": "8c346f86084de9fbd60ec9a480dbd82d303f6d015447457b28af781a6c1ceae2",
+    "axes": "+Y up, +Z forward",
+    "anchorStatus": "provisional",
+    "headPivot": [
+      0,
+      -0.15,
+      0.345
+    ],
+    "anchorRootPosition": [
+      0,
+      0.82,
+      0.3
+    ],
+    "surfaceY": 0.7762349482607317,
+    "verticalClearance": 0.04376505173926826,
+    "file": "jade-dragon-01-head-anchor-v1.glb",
+    "sha256": "0f10deab9745c593be5aa524c7232bfe478e4049700ba1df78d2239d563d4690",
+    "bytes": 7954884,
+    "binaryUnchanged": true
+  },
+  "poseTests": [
+    {
+      "pose": "yaw",
+      "degrees": 15,
+      "file": "jade-dragon-01-head-yaw-probe.glb",
+      "sha256": "f6b28eef21f28f55686e35bb7e3877c2137df4142441407420ea36d8d2bb2d45",
+      "bytes": 7954492,
+      "transitionEdges": 3640,
+      "transitionVertices": 1458,
+      "edgeLengthRatioMin": 0.3870280098243852,
+      "edgeLengthRatioMax": 2.577527020105769,
+      "absoluteRelativeLengthChangeP95": 0.2083238830062828,
+      "edgesOver20PercentChange": 206,
+      "minJacobianDeterminant": 0.9705847392657224,
+      "nonpositiveJacobianVertices": 0,
+      "tailVerticesMoved": 0
+    },
+    {
+      "pose": "tilt",
+      "degrees": 10,
+      "file": "jade-dragon-01-head-tilt-probe.glb",
+      "sha256": "6982918b940c98a5cb0beb357ea0c39f3e47479e9eb7339f349459e689ca7629",
+      "bytes": 7954496,
+      "transitionEdges": 3640,
+      "transitionVertices": 1458,
+      "edgeLengthRatioMin": 0.6944322532203347,
+      "edgeLengthRatioMax": 1.2925928699460085,
+      "absoluteRelativeLengthChangeP95": 0.1620859704532566,
+      "edgesOver20PercentChange": 73,
+      "minJacobianDeterminant": 0.5589848083847011,
+      "nonpositiveJacobianVertices": 0,
+      "tailVerticesMoved": 0
+    }
+  ],
+  "limitations": "Head proxy is not a rig. Poses are static analytical deformation probes; no self-intersection or visual fit guarantee. No topology, UV or material edits."
+}
