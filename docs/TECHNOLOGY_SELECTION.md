@@ -45,3 +45,6 @@ A2/B2 用户五角度反馈：B2 更好但与目标仍差距很大，未通过�
 
 ### 第四轮 D1（离线三维体积塑形）
 C1 整体有提升但正侧面与参考差距大，细节不足、侧面缩水、像粗糙玩偶；未通过验收。冻结 B2/C1，不再调 C1 截面参数。Python + SciPy + scikit-image + trimesh 以独立体积场和连续融合、曲线分叉、平滑及 PBR 材质生成 GLB，运行时 GLTFLoader 载入并复用当前动作。此为算法化离线雕塑实验，不是专业人工雕刻成果，也不是 Blender 已执行；如仍不能达标，应采用专业数字雕刻/拓扑工具或人工雕刻资产，不反复调整同类算法。独立测量头/躯干深度、主体连通和各实体封闭性，导出后重新加载验证。单独保留 A2/B2 与 B2/C1。色彩/材质仍为假设；不宣称最终造型或引擎验收。开发运行：python3 -m pip install -r tools/modeling/requirements.txt；npm run generate:d1；npm run dev。npm run build 自动生成 D1，Python 不随 App 运行时分发。报告与 GLB 在构建产物 models/ 下。后续骨骼、UV、拓扑/LOD、站姿和跨端真机验证未完成。
+
+### 第五轮 E1（Blender 可编辑建模）
+D1 用户确认整体改善但细节仍欠缺、距离参考巨大，视觉未通过。冻结 D1（用户手机显示 443972 triangles，1029 ms 加载；单次观测，非性能基准）。停止提高场采样精度。采用实际 Blender 4.3 Python 模块生成手工编写的控制网格、Catmull-Clark 细分、局部体积融合、曲面投影图案及可编辑 .blend。头身比例和角跨度参照多视图的近似测量；侧面非正交，深度仍是设计假设。面部图案变为薄贴面几何，尾部用连续控制笼，不再由连续 smooth-min 胶囊生成。源工程保留控制笼及输出网格，GLB 只导出指定角色节点；不把算法生成的 Blender 模型称为人工雕刻成品或绑定完成。D1/E1 使用相同新光照；C1/D1 归档页面保留旧光照。E1 生成在 CI 独立 Python3.11 环境，D1 继续原 Python3.12 依赖。源 .blend 在 CI artifact；Web 只加载 GLB。若 E1 仍然不达标，应明确进入人工美术雕刻/编辑而非循环生成。详见 MODELING_WORKFLOW.md。

@@ -11,3 +11,8 @@ apps/pet-lab/public/models/dragon-d1.glb
 apps/pet-lab/public/models/dragon-d1.json
 __pycache__/
 .venv/
+
+.venv-blender/
+artifacts/modeling/
+apps/pet-lab/public/models/dragon-e1.glb
+apps/pet-lab/public/models/dragon-e1.json
