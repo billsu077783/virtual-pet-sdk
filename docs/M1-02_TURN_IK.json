@@ -1,0 +1,58 @@
+{
+  "sourceHash": "c7766915c3bc41d0719ff7f58dec375965d6e7b780e3565ce002ac9a949f4081",
+  "samplesPerDirection": 113,
+  "edges": 69855,
+  "soleCounts": [
+    256,
+    280
+  ],
+  "mathematicalSamplesPerDirection": 2101,
+  "localTests": 9,
+  "turnDegrees": 30,
+  "steps": 7,
+  "duration": 4.2,
+  "initial": {
+    "worstEdgesOver20": 922,
+    "maxRatio": 1.7389751442082588,
+    "minRatio": 0.17792123545642746
+  },
+  "selected": {
+    "lateralOffset": 0.015,
+    "pelvisDrop": 0.025,
+    "footLift": 0.012,
+    "restMinimumY": -0.9505620002746582,
+    "modes": [
+      {
+        "direction": -1,
+        "maxEdgesOver20": 326,
+        "maxRatio": 1.4401631156934063,
+        "minRatio": 0.4317398331740915,
+        "maxTargetError": 2.387624894196368e-16,
+        "maxPlantedSoleError": 4.1540741810552243e-16,
+        "maxActualStanceDrift": 4.783309287441108e-16,
+        "zeroArea": 0,
+        "clamps": 0,
+        "minimumY": -0.961788731317378,
+        "maxFootYawError": 1.3322676295501878e-15
+      },
+      {
+        "direction": 1,
+        "maxEdgesOver20": 331,
+        "maxRatio": 1.4454234857045276,
+        "minRatio": 0.40286705559960706,
+        "maxTargetError": 2.387624894196368e-16,
+        "maxPlantedSoleError": 4.652682298944613e-16,
+        "maxActualStanceDrift": 4.839349969133127e-16,
+        "zeroArea": 0,
+        "clamps": 0,
+        "minimumY": -0.9617967710238345,
+        "maxFootYawError": 1.3322676295501878e-15
+      }
+    ]
+  },
+  "limitations": [
+    "CPU reference not actual PBR browser render; fixed subset only; minimum mesh Y below rest by 0.011235, ground penetration risk; no collision/COM/forward travel.",
+    "Tail delayed counter-rotation only, not stateful spring or physics.",
+    "Finite ±30 degree turn from rest; not arbitrary navigation, accumulated turn or seamless repeated turns."
+  ]
+}
