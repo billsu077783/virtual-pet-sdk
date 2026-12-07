@@ -20,4 +20,4 @@
 
 ## 安全边界
 
-PR 预检使用只读 token；不使用 pull_request_target 执行 PR 代码。主线构建只读，部署 job 单独获得最小 Pages 权限。仅成功通过预检的 main 产物部署。正式依赖锁定后必须移除临时生成锁文件和日志导出步骤。
+PR 预检使用只读 token；不使用 pull_request_target 执行 PR 代码。主线构建只读，部署 job 单独获得最小 Pages 权限。仅成功通过预检的 main 产物部署。正式 CI 严格使用 npm ci，不自动生成锁文件；依赖解析仅在显式更新依赖时进行。

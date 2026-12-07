@@ -34,13 +34,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: '.nvmrc'
-      - name: Bootstrap lockfile (temporary M0-01)
-        if: hashFiles('package-lock.json') == ''
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Export generated lockfile (temporary M0-01)
-        if: hashFiles('package-lock.json') != ''
-        run: |
-          node -e 'const s=JSON.stringify(JSON.parse(require("fs").readFileSync("package-lock.json","utf8")));for(let i=0;i<s.length;i+=800)console.log("LOCKFILE_CHUNK:"+s.slice(i,i+800));console.log("LOCKFILE_END")'
+          cache: npm
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
       - run: npm run precheck
@@ -50,9 +44,3 @@ jobs:
           path: apps/pet-lab/dist/
           if-no-files-found: error
           retention-days: 14
-      - uses: actions/upload-artifact@v4
-        with:
-          name: npm-lockfile
-          path: package-lock.json
-          if-no-files-found: error
-          retention-days: 7

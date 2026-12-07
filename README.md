@@ -9,14 +9,14 @@ Web First 的跨平台 3D 虚拟桌宠组件。第一目标是完成一只可爱
 需要 Node.js 22.16+、npm 10+，支持 WebGL 2 的浏览器。
 
 ```sh
-npm install
+npm ci
 npm run dev
 npm run test
 npm run precheck
 npm run preview
 ```
 
-首次成功安装后提交 `package-lock.json`；后续使用 `npm ci`。初始包因构建环境无法连接 npm registry 而未生成锁文件，不应将此状态视为 M0 验收通过。
+依赖锁文件由 GitHub Actions 实际生成并纳入版本管理。使用 `npm ci`；修改依赖时更新并提交锁文件。M0 尚未通过跨端验收。
 
 Lab 提供 3D 占位角色、角度滑杆、待机/步态/跳跃/睡眠、点击反馈、暂停/恢复和实例重建。步态仅原地演示，不是完整导航或 IK。
 
