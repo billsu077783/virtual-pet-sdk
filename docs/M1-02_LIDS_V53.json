@@ -1,0 +1,103 @@
+{
+  "sourceHash": "02bc6a09ae89118f52928a8a2cd775eca8775f189687e6bcae02b10c9655ad8e",
+  "asset": {
+    "sha256": "ecc1d866845a2aa37adc2c67ce2a55e4de7267a2c7a67cdd2b63330b4cd5283c",
+    "bytes": 17228792,
+    "joints": 25,
+    "clips": 40,
+    "originalTriangles": 40038,
+    "addedTriangles": 3840,
+    "totalTriangles": 43878,
+    "repeatHashIdentical": true
+  },
+  "eyelids": {
+    "nodes": 2,
+    "primitives": 4,
+    "verticesPerPrimitive": 527,
+    "trianglesPerPrimitive": 960,
+    "initialAddedTriangles": 7040,
+    "shapeLevels": [
+      0.25,
+      0.5,
+      0.75,
+      1
+    ],
+    "parent": "head_probe",
+    "originalMeshAnd35ClipsIdentical": true
+  },
+  "serializedNewClips": [
+    {
+      "name": "Both eyes blink (overlay probe)",
+      "channels": 2,
+      "samplesPerChannel": 81,
+      "minimumDoubleArea": 0.0000014781336550838655,
+      "zeroArea": 0
+    },
+    {
+      "name": "Eye +X wink (overlay probe)",
+      "channels": 1,
+      "samplesPerChannel": 81,
+      "minimumDoubleArea": 0.0000014781336550838655,
+      "zeroArea": 0
+    },
+    {
+      "name": "Eye -X wink (overlay probe)",
+      "channels": 1,
+      "samplesPerChannel": 81,
+      "minimumDoubleArea": 0.0000014946510972171958,
+      "zeroArea": 0
+    },
+    {
+      "name": "Sleepy half lids (overlay probe)",
+      "channels": 2,
+      "samplesPerChannel": 81,
+      "minimumDoubleArea": 0.0000014781336550838655,
+      "zeroArea": 0
+    },
+    {
+      "name": "Head yaw +60 and blink (overlay probe)",
+      "channels": 2,
+      "samplesPerChannel": 81,
+      "minimumDoubleArea": 0.0000014781336550838655,
+      "zeroArea": 0
+    }
+  ],
+  "projection": {
+    "method": "CPU base-color texture projection, no PBR/backface culling; authored rest/half/full shapes",
+    "angles": [
+      0,
+      35,
+      -35
+    ],
+    "weights": [
+      0,
+      0.5,
+      1
+    ],
+    "visibleLidPixels": [
+      [
+        0,
+        9343,
+        18066
+      ],
+      [
+        0,
+        7697,
+        14819
+      ],
+      [
+        0,
+        7797,
+        14940
+      ]
+    ],
+    "limits": "Not an exhaustive occlusion or collision proof; slight cover edges/flat color remain, no final acceptance."
+  },
+  "status": "diagnostic_not_final_eye_rig",
+  "limits": [
+    "Original eye shell and eye texture still integrated; no independent eyeball, eye gaze or sculpted eyelid topology.",
+    "No PBR/Three.js actual morph playback, no exhaustive self intersection or old-motion occlusion regression.",
+    "Not runtime IK allowlisted; V4.2 runtime remains separate.",
+    "No teeth/tongue or Blender source; V5.3 not frozen."
+  ]
+}
