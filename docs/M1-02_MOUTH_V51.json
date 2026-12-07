@@ -1,0 +1,82 @@
+{
+  "sourceHash": "6b8371cbe0f9d9b52f3bb64e08a5429b19d192f32237d4ff0b75fc9cee2f6c8c",
+  "asset": {
+    "sha256": "95c204485118486fcd240f11d164fbee59a26d6344e48fdb9da38e1c68689425",
+    "bytes": 14676172,
+    "joints": 24,
+    "clips": 34,
+    "exteriorTriangles": 39998,
+    "cavityTriangles": 40,
+    "totalTriangles": 40038,
+    "repeatHashIdentical": true
+  },
+  "lip": {
+    "pathVertices": 20,
+    "pathEdges": 19,
+    "pathMaxVerticalError": 0.00655079573392868,
+    "splitRenderVertices": 19,
+    "movedExteriorVertices": 124,
+    "maximumGap": 0.05462239337502173,
+    "semanticBoundaryEdges": 0,
+    "semanticNonmanifoldEdges": 0,
+    "upperCoordinateProtectedDelta": 0
+  },
+  "regression": {
+    "allOriginalFaceCornerAttributesIdentical": true,
+    "sourceAnimationsUnchanged": 31,
+    "sourceSkinAndNodesUnchanged": true,
+    "newClips": [
+      {
+        "name": "Jaw open small (probe)",
+        "peakWeight": 0.3499999940395355
+      },
+      {
+        "name": "Jaw open full (probe)",
+        "peakWeight": 1
+      },
+      {
+        "name": "Call mouth pulse (probe)",
+        "peakWeight": 1
+      }
+    ],
+    "samplesPerNewClip": 41,
+    "zeroAreaTriangles": 0,
+    "fullOpen": {
+      "edgesOver20": 40,
+      "maxRatio": 1.99386831769759,
+      "minRatio": 0.734079183753962
+    }
+  },
+  "visual": {
+    "method": "CPU textured orthographic projection without PBR or back-face culling",
+    "angles": [
+      0,
+      35
+    ],
+    "weights": [
+      0,
+      0.35,
+      1
+    ],
+    "cavityVisiblePixels": [
+      [
+        4,
+        1339,
+        3816
+      ],
+      [
+        3,
+        1094,
+        3107
+      ]
+    ],
+    "notes": "tiny rest seam coverage; cavity flat diagnostic color; not final visual acceptance"
+  },
+  "status": "mouth_opening_diagnostic_not_final_facial_rig",
+  "limitations": [
+    "No independent jaw bone, teeth, tongue, lip corrective sculpt or eye/eyelid motion.",
+    "Original mouth line has jagged topology; cut is diagnostic. Coincident lips when closed and local cavity overlap/self-intersection not exhaustively tested.",
+    "No real PBR/GLTFLoader morph playback validation. V5.1 not runtime IK allowlisted.",
+    "No production mesh cleanup or editable Blender source."
+  ]
+}
