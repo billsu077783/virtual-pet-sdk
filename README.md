@@ -53,6 +53,7 @@ pet.dispose();
 - [跨平台嵌入契约](docs/INTEGRATION.md)
 - [开发与验收规范](docs/DEVELOPMENT.md)
 - [任务跟踪](docs/TRACKER.md)
+- [预检与预览流程](docs/PREVIEW.md)
 - [Coding agent 约束](AGENTS.md)
 
 ## 授权

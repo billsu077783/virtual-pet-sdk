@@ -1,0 +1,37 @@
+name: Deploy Lab (main)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages-main
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run precheck
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/pet-lab/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy verified Lab
+        id: deployment
+        uses: actions/deploy-pages@v4

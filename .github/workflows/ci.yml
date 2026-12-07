@@ -1,23 +1,58 @@
 name: Precheck
 on:
   push:
+    branches: [main]
+    paths:
+      - 'packages/**'
+      - 'apps/**'
+      - 'tests/**'
+      - 'package*.json'
+      - 'tsconfig.json'
+      - '.nvmrc'
+      - '.github/workflows/**'
   pull_request:
+    paths:
+      - 'packages/**'
+      - 'apps/**'
+      - 'tests/**'
+      - 'package*.json'
+      - 'tsconfig.json'
+      - '.nvmrc'
+      - '.github/workflows/**'
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: precheck-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   precheck:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - name: Install dependencies
+          node-version-file: '.nvmrc'
+      - name: Bootstrap lockfile (temporary M0-01)
+        if: hashFiles('package-lock.json') == ''
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Export generated lockfile (temporary M0-01)
+        if: hashFiles('package-lock.json') != ''
         run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+          node -e 'const s=JSON.stringify(JSON.parse(require("fs").readFileSync("package-lock.json","utf8")));for(let i=0;i<s.length;i+=800)console.log("LOCKFILE_CHUNK:"+s.slice(i,i+800));console.log("LOCKFILE_END")'
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
       - run: npm run precheck
       - uses: actions/upload-artifact@v4
         with:
-          name: pet-lab
+          name: pet-lab-${{ github.sha }}
           path: apps/pet-lab/dist/
           if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-lockfile
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 7
