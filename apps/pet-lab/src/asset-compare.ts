@@ -4,7 +4,9 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {inspectGlb} from './glb-intake';
 import './asset-compare.css';
-import {createFootRuntime,isIKAsset,isTurn} from './foot-runtime';
+import {createFootRuntime,isIKAsset,isTurn,isSequence} from './foot-runtime';
+import type {VerifiedIK} from './foot-runtime';
+import {SEQUENCE_DURATION} from './turn-sequence';
 import {TURN_DURATION} from './turn-ik';
 if(new URLSearchParams(location.search).get('probe')==='1'){
  document.title='M1-02 · 母版与减面候选对照';document.querySelector('h1')!.textContent='M1-02 · 母版 / 减面候选对照';
@@ -21,10 +23,12 @@ if(headMode){
   const panel=document.querySelector<HTMLElement>('[data-slot='+id+']')!;panel.querySelector('h2')!.textContent=title;
   const file=panel.querySelector<HTMLLabelElement>('.file')!;if(file.firstChild)file.firstChild.textContent=label+' ';
  }
- const last=document.querySelector('main > p:last-of-type');if(last)last.textContent='观察头颈、四肢和尾部；实时 IK 只用于已校验 V4.1 的运动诊断，未完成生产级全身 Rig。';
+ const last=document.querySelector('main > p:last-of-type');if(last)last.textContent='观察头颈、四肢和尾部；实时 IK 只用于已校验 V4.1/V4.2 的运动诊断，未完成生产级全身 Rig。';
 }
 const ikMode=document.querySelector<HTMLSelectElement>('#ik-mode')!,ikStatus=document.querySelector<HTMLElement>('#ik-status')!;
 let footRuntime:ReturnType<typeof createFootRuntime>|undefined;
+let verifiedRuntime:VerifiedIK=false;
+function sequenceOptions(){for(const o of ikMode.options)if(isSequence(o.value))o.disabled=verifiedRuntime!=='v42';}
 function runtimeActive(){return !!footRuntime&&(ikMode.value==='shift'||ikMode.value==='step'||isTurn(ikMode.value));}
 const sync=document.querySelector<HTMLInputElement>('#sync')!;
 const mode=document.querySelector<HTMLSelectElement>('#mode')!;
@@ -36,15 +40,15 @@ const wire=new T.MeshBasicMaterial({color:0x516c69,wireframe:true});
 let syncing=false,closed=false;
 let motionRoot:T.Object3D|undefined,motionSlot:Slot|undefined,mixer:T.AnimationMixer|undefined,action:T.AnimationAction|undefined,clips:T.AnimationClip[]=[],raf=0,last=0,phase=0;
 function stopMotion(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;playButton.textContent='播放';}
-function releaseMotion(){stopMotion();mixer?.stopAllAction();footRuntime?.reset();footRuntime=undefined;ikMode.value='clip';ikMode.disabled=true;ikStatus.textContent='实时 IK 仅对精确 V4.1 候选开放；原有 GLB 动画照常播放。';if(mixer&&motionRoot)mixer.uncacheRoot(motionRoot);mixer=undefined;action=undefined;motionRoot=undefined;motionSlot=undefined;clips=[];phase=0;clipSelect.replaceChildren();timeInput.value='0';for(const el of [clipSelect,playButton,restButton,timeInput])el.disabled=true;}
+function releaseMotion(){stopMotion();mixer?.stopAllAction();footRuntime?.reset();footRuntime=undefined;verifiedRuntime=false;sequenceOptions();ikMode.value='clip';ikMode.disabled=true;ikStatus.textContent='实时 IK 仅对精确 V4.1/V4.2 候选开放；原有 GLB 动画照常播放。';if(mixer&&motionRoot)mixer.uncacheRoot(motionRoot);mixer=undefined;action=undefined;motionRoot=undefined;motionSlot=undefined;clips=[];phase=0;clipSelect.replaceChildren();timeInput.value='0';for(const el of [clipSelect,playButton,restButton,timeInput])el.disabled=true;}
 function seekMotion(t:number){if(!motionSlot)return;phase=T.MathUtils.clamp(t,0,1);
  if(footRuntime&&(ikMode.value==='shift'||ikMode.value==='step'||isTurn(ikMode.value))){
   const p=footRuntime.apply(ikMode.value,phase);ikStatus.textContent='实时 IK | 支撑脚 '+p.support.filter(Boolean).length+' / 2 | 目标最大误差 '+Math.max(...p.solutions.map(s=>s.error)).toExponential(2)+' | 可达限制 '+p.solutions.filter(s=>s.clamped).length+('yaw' in p?' | 转向 '+T.MathUtils.radToDeg(p.yaw).toFixed(1)+'°':'');
  }else{if(!mixer||!action)return;action.time=phase*action.getClip().duration;mixer.update(0);}
  timeInput.value=String(phase);render(motionSlot);}
-function chooseMotion(){stopMotion();mixer?.stopAllAction();footRuntime?.reset();action=undefined;clipSelect.disabled=runtimeActive()||!clips.length;if(runtimeActive()){seekMotion(0);return;}if(footRuntime)ikStatus.textContent='V4.1 已核对 SHA-256，可切换实时 IK。';const clip=clips[Number(clipSelect.value)];if(!mixer||!clip)return;action=mixer.clipAction(clip);action.reset().play();action.paused=true;seekMotion(0);}
-function attachMotion(s:Slot,root:T.Object3D,animations:T.AnimationClip[],verifiedIK:boolean){if(!headMode||s.el.dataset.slot!=='f2')return;releaseMotion();clips=animations.filter(c=>Number.isFinite(c.duration)&&c.duration>0);if(!clips.length)return;motionRoot=root;motionSlot=s;mixer=new T.AnimationMixer(root);root.traverse(o=>{if(o instanceof T.SkinnedMesh)o.frustumCulled=false;});clips.forEach((c,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=c.name||'Clip '+(i+1);clipSelect.append(o);});for(const el of [clipSelect,playButton,restButton,timeInput])el.disabled=false;if(verifiedIK){try{footRuntime=createFootRuntime(root);ikMode.disabled=false;}catch(e){ikStatus.textContent='IK 初始化失败：'+String(e);}}chooseMotion();}
-function tickMotion(now:number){raf=0;if(closed||document.hidden||(!action&&!runtimeActive())||!motionSlot||motionSlot.renderer.getContext().isContextLost()){stopMotion();return;}const dt=last?Math.min((now-last)/1000,.1):0;last=now;const turning=runtimeActive()&&isTurn(ikMode.value);const next=phase+dt/(turning?TURN_DURATION:runtimeActive()?2:(action?.getClip().duration??2));seekMotion(turning?Math.min(1,next):next%1);if(turning&&next>=1){stopMotion();return;}raf=requestAnimationFrame(tickMotion);}
+function chooseMotion(){if(isSequence(ikMode.value)&&verifiedRuntime!=='v42')ikMode.value='clip';stopMotion();mixer?.stopAllAction();footRuntime?.reset();action=undefined;clipSelect.disabled=runtimeActive()||!clips.length;if(runtimeActive()){seekMotion(0);return;}if(footRuntime)ikStatus.textContent='已核对资产 SHA-256，可切换实时 IK；90° 序列仅限 V4.2。';const clip=clips[Number(clipSelect.value)];if(!mixer||!clip)return;action=mixer.clipAction(clip);action.reset().play();action.paused=true;seekMotion(0);}
+function attachMotion(s:Slot,root:T.Object3D,animations:T.AnimationClip[],verifiedIK:VerifiedIK){if(!headMode||s.el.dataset.slot!=='f2')return;releaseMotion();clips=animations.filter(c=>Number.isFinite(c.duration)&&c.duration>0);if(!clips.length)return;motionRoot=root;motionSlot=s;mixer=new T.AnimationMixer(root);root.traverse(o=>{if(o instanceof T.SkinnedMesh)o.frustumCulled=false;});clips.forEach((c,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=c.name||'Clip '+(i+1);clipSelect.append(o);});for(const el of [clipSelect,playButton,restButton,timeInput])el.disabled=false;if(verifiedIK){try{footRuntime=createFootRuntime(root);verifiedRuntime=verifiedIK;sequenceOptions();ikMode.disabled=false;}catch(e){ikStatus.textContent='IK 初始化失败：'+String(e);}}chooseMotion();}
+function tickMotion(now:number){raf=0;if(closed||document.hidden||(!action&&!runtimeActive())||!motionSlot||motionSlot.renderer.getContext().isContextLost()){stopMotion();return;}const dt=last?Math.min((now-last)/1000,.1):0;last=now;const turning=runtimeActive()&&isTurn(ikMode.value);const next=phase+dt/(turning?(isSequence(ikMode.value)?SEQUENCE_DURATION:TURN_DURATION):runtimeActive()?2:(action?.getClip().duration??2));seekMotion(turning?Math.min(1,next):next%1);if(turning&&next>=1){stopMotion();return;}raf=requestAnimationFrame(tickMotion);}
 clipSelect.addEventListener('change',chooseMotion);
 ikMode.addEventListener('change',chooseMotion);
 playButton.addEventListener('click',()=>{if(raf){stopMotion();return;}if((!action&&!runtimeActive())||document.hidden)return;if(runtimeActive()&&isTurn(ikMode.value)&&phase>=1)seekMotion(0);playButton.textContent='暂停';last=0;raf=requestAnimationFrame(tickMotion);});

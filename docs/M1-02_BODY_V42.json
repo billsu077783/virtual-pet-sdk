@@ -1,0 +1,90 @@
+{
+  "sourceHash": "c7766915c3bc41d0719ff7f58dec375965d6e7b780e3565ce002ac9a949f4081",
+  "asset": {
+    "sha256": "121952b88fa806ca9de5abc57f44d079208f4abe89254fdff2e0e5521d993a50",
+    "bytes": 10966416,
+    "triangles": 39998,
+    "vertices": 30835,
+    "joints": 19,
+    "clips": 25,
+    "repeatHashIdentical": true
+  },
+  "sole": {
+    "changedVertices": 143,
+    "affectedRegionVertices": 710,
+    "rigidSoleCounts": [
+      295,
+      327
+    ],
+    "parentFamilyMaxError": 1.0022222340921871e-7,
+    "blendStartY": -0.875,
+    "rigidY": -0.925
+  },
+  "regression": {
+    "v3Clips": 16,
+    "samplesPerClip": 9,
+    "v3MaxVertexDelta": 8.938320971748399e-8,
+    "newClips": 9,
+    "newSamplesPerClip": 33,
+    "zeroArea": 0,
+    "counts": [
+      179,
+      157,
+      180,
+      173,
+      222,
+      248,
+      644,
+      328,
+      628
+    ]
+  },
+  "runtime": {
+    "restMinimumY": -0.9505620002746582,
+    "shift": {
+      "samples": 65,
+      "maxEdges": 333,
+      "minY": -0.9505620050430298,
+      "maxDrift": 1.2839233458329437e-8
+    },
+    "step": {
+      "samples": 65,
+      "maxEdges": 782,
+      "minY": -0.9505620050430298,
+      "maxDrift": 1.2839233458329437e-8
+    },
+    "turn": {
+      "samplesPerDirection": 113,
+      "counts": [
+        335,
+        333
+      ],
+      "minY": -0.9505620050430301,
+      "maxStanceDrift": 4.839349969133127e-16
+    },
+    "sequence": {
+      "samplesPerDirection": 337,
+      "counts": [
+        335,
+        336
+      ],
+      "minY": -0.9505620050430301,
+      "maxStanceDrift": 5.578801654593729e-16,
+      "minRatio": 0.401989902515865,
+      "maxRatio": 1.445730833609775,
+      "clamps": 0,
+      "zeroArea": 0,
+      "duration": 13.6,
+      "steps": 21,
+      "finalYaw": 90
+    }
+  },
+  "localSolverTests": 12,
+  "limitations": [
+    "No visual/PBR browser or general collision verification; sampling only",
+    "Finite three-segment turn; no free navigation or continuous translation",
+    "Critical damping fixed-rate scalar response table for prescribed turn, not general dynamic spring system",
+    "Minor hip/crouch/compound numeric regressions and step compression remain",
+    "No eyes/ears/mane/retopology/editable Blender source"
+  ]
+}

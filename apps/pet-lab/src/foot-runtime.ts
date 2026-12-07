@@ -1,16 +1,21 @@
 import * as T from 'three';
 import {solveMotion} from './foot-ik.ts';
 import {solveTurn} from './turn-ik.ts';
+import {createTurnSequence} from './turn-sequence.ts';
 import type {Leg,Mode} from './foot-ik.ts';
-export type RuntimeMode=Mode|'turn-neg'|'turn-pos';
-export function isTurn(mode:string):mode is 'turn-neg'|'turn-pos'{return mode==='turn-neg'||mode==='turn-pos';}
+export type RuntimeMode=Mode|'turn-neg'|'turn-pos'|'sequence-neg'|'sequence-pos';
+export function isSequence(mode:string):mode is 'sequence-neg'|'sequence-pos'{return mode==='sequence-neg'||mode==='sequence-pos';}
+export function isTurn(mode:string):mode is 'turn-neg'|'turn-pos'|'sequence-neg'|'sequence-pos'{return mode==='turn-neg'||mode==='turn-pos'||isSequence(mode);}
 export const IK_ASSET_HASH='c7766915c3bc41d0719ff7f58dec375965d6e7b780e3565ce002ac9a949f4081';
-export async function isIKAsset(buf:ArrayBuffer){
- if(buf.byteLength!==10225936||!globalThis.crypto?.subtle)return false;
+export const IK_ASSET_V42_HASH='121952b88fa806ca9de5abc57f44d079208f4abe89254fdff2e0e5521d993a50';
+export type VerifiedIK=false|'v41'|'v42';
+export async function isIKAsset(buf:ArrayBuffer):Promise<VerifiedIK>{
+ if((buf.byteLength!==10225936&&buf.byteLength!==10966416)||!globalThis.crypto?.subtle)return false;
  const digest=await crypto.subtle.digest('SHA-256',buf);
- return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')===IK_ASSET_HASH;
+ const hash=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
+ return hash===IK_ASSET_HASH?'v41':hash===IK_ASSET_V42_HASH?'v42':false;
 }
-// Exact V4.1 only; its rest joint axes and pelvis parent frame are identity.
+// Exact V4.1/V4.2 only; its rest joint axes and pelvis parent frame are identity.
 export function createFootRuntime(root:T.Object3D){
  const bone=(name:string)=>{const b=root.getObjectByName(name);if(!(b instanceof T.Bone))throw Error('Missing IK bone '+name);return b;};
  const pelvis=bone('pelvis_probe'),rest=pelvis.position.clone();
@@ -21,10 +26,13 @@ export function createFootRuntime(root:T.Object3D){
  if(bones.some(b=>b.scale.distanceTo(new T.Vector3(1,1,1))>1e-7||b.quaternion.angleTo(new T.Quaternion())>1e-7))throw Error('Unexpected bind axes');
  if(chains.some(([h,k,a])=>h.parent!==pelvis||k.parent!==h||a.parent!==k))throw Error('Unexpected leg hierarchy');
  const legs=chains.map(([h,k,a])=>{const hip=rest.clone().add(h.position),knee=hip.clone().add(k.position),ankle=knee.clone().add(a.position);return {hip:hip.toArray(),knee:knee.toArray(),ankle:ankle.toArray()};}) as [Leg,Leg];
+ const sequences=new Map<number,ReturnType<typeof createTurnSequence>>();
  const reset=()=>{pelvis.position.copy(rest);for(const b of bones)b.quaternion.identity();root.updateMatrixWorld(true);};
  function apply(mode:RuntimeMode,phase:number){
   if(isTurn(mode)){
-   const pose=solveTurn(legs,rest.toArray(),mode==='turn-neg'?-1:1,phase);
+   const dir=mode==='turn-neg'||mode==='sequence-neg'?-1:1;
+   let pose;
+   if(isSequence(mode)){let sequence=sequences.get(dir);if(!sequence){sequence=createTurnSequence(legs,rest.toArray(),dir);sequences.set(dir,sequence);}pose=sequence(phase);}else pose=solveTurn(legs,rest.toArray(),dir,phase);
    pelvis.position.copy(rest).add(new T.Vector3(...pose.offset));pelvis.rotation.set(0,pose.yaw,0);
    const yAxis=new T.Vector3(0,1,0);
    for(let i=0;i<2;i++){
