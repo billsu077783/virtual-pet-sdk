@@ -90,18 +90,51 @@ try{
   });
   await new Promise((res,rej)=>{server.once('error',rej);server.listen(0,'127.0.0.1',res);});
   const url='http://127.0.0.1:'+server.address().port+'/';
-  profile=await mkdtemp(join(tmpdir(),'pet-chrome-'));
   const candidates=[process.env.CHROME_BIN,'/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].filter(Boolean);
   let executable;for(const candidate of candidates){try{await access(candidate);executable=candidate;break;}catch{}}
   assert.ok(executable,'Chrome/Chromium missing; set CHROME_BIN');
-  chrome=spawn(executable,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--no-first-run','--no-default-browser-check','--remote-debugging-port=0','--user-data-dir='+profile,'--window-size=1024,900','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','about:blank'],{stdio:['ignore','ignore','pipe']});
-  chrome.stderr.on('data',x=>{stderr=(stderr+x).slice(-12000);});
-  chrome.on('error',e=>report.errors.push(String(e)));
-  const port=await waitFor(async()=>{try{return Number((await readFile(join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0]);}catch{return null;}},'Chrome DevTools');
-  const targets=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
-  const target=targets.find(t=>t.type==='page');assert.ok(target?.webSocketDebuggerUrl);
+  let target, startupError;
+  report.browserStartup=[];
+  // Retry only browser launch/readiness, never a failed WebGL or application assertion.
+  for(let attempt=1;attempt<=2;attempt++){
+    profile=await mkdtemp(join(tmpdir(),'pet-chrome-'));
+    const child=spawn(executable,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--no-first-run','--no-default-browser-check','--remote-debugging-port=0','--user-data-dir='+profile,'--window-size=1024,900','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','about:blank'],{stdio:['ignore','ignore','pipe']});
+    chrome=child;
+    let launchError, exited=false, launchStderr='';
+    child.stderr.on('data',x=>{launchStderr=(launchStderr+x).slice(-12000);stderr=(stderr+x).slice(-24000);});
+    child.once('error',e=>{launchError=e;});
+    const exit=new Promise(res=>child.once('close',(code,signal)=>{exited=true;res({code,signal});}));
+    try{
+      target=await waitFor(async()=>{
+        if(launchError)throw launchError;
+        if(exited||child.exitCode!==null||child.signalCode!==null)throw Error('Chromium exited before DevTools readiness');
+        try{
+          const port=Number((await readFile(join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0]);
+          if(!Number.isInteger(port)||port<1||port>65535)return null;
+          const response=await fetch('http://127.0.0.1:'+port+'/json/list',{signal:AbortSignal.timeout(2000)});
+          if(!response.ok)return null;
+          const targets=await response.json();
+          return targets.find(t=>t.type==='page'&&t.webSocketDebuggerUrl)||null;
+        }catch{return null;}
+      },'Chrome DevTools page target (attempt '+attempt+')',45000);
+      report.browserStartup.push({attempt,status:'ready'});
+      console.log('Chromium DevTools ready on launch attempt '+attempt);
+      break;
+    }catch(error){
+      startupError=error;
+      report.browserStartup.push({attempt,status:'failed',error:String(error),stderr:launchStderr});
+      console.warn('Chromium launch attempt '+attempt+' failed: '+String(error)+'\n'+launchStderr);
+      if(!exited){child.kill();await Promise.race([exit,delay(2000)]);if(!exited){child.kill('SIGKILL');await Promise.race([exit,delay(2000)]);}}
+      if(!exited)throw Error('Failed to terminate Chromium after startup failure');
+      chrome=undefined;
+      await rm(profile,{recursive:true,force:true,maxRetries:3,retryDelay:200});
+      profile=undefined;
+      if(attempt<2)await delay(500);
+    }
+  }
+  if(!target)throw Error('Chromium startup failed after two attempts: '+String(startupError));
   ws=new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((res,rej)=>{ws.addEventListener('open',res,{once:true});ws.addEventListener('error',rej,{once:true});});
+  await new Promise((res,rej)=>{const timer=setTimeout(()=>rej(Error('CDP WebSocket handshake timeout')),15000);ws.addEventListener('open',()=>{clearTimeout(timer);res();},{once:true});ws.addEventListener('error',e=>{clearTimeout(timer);rej(e);},{once:true});});
   ws.addEventListener('message',event=>{
     const m=JSON.parse(event.data);
     if(m.id){const p=pending.get(m.id);if(!p)return;pending.delete(m.id);clearTimeout(p.timer);if(m.error)p.rej(Error(JSON.stringify(m.error)));else p.res(m.result);}
