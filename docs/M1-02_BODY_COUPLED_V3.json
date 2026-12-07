@@ -141,10 +141,20 @@
     "steppingIK": false
   },
   "runtime": "Python NumPy 2.3.5 SciPy 1.17.0; two runs byte-identical on same environment",
-  "status": "diagnostic_visual_pending_not_full_rig",
+  "status": "visual_accepted_coupled_torso_baseline_not_full_rig",
   "limitations": [
-    "No PBR render, self-intersection or skin normal verification",
-    "Small yaw threshold regression; V2 remains accepted baseline",
+    "User reviewed all 16 clips visually; no exhaustive self-intersection, skin normal or combined-axis verification",
+    "Small yaw numerical threshold regression retained as a metric, visually accepted; V2 retained as historical reference",
+    "Root assist has no stepping IK; visual deformation acceptance is not foot-contact acceptance",
     "No independent limb/tail joints, foot IK, corrective morph, retopo, bake, or .blend"
-  ]
+  ],
+  "visualAcceptance": {
+    "date": "2026-12-07",
+    "clipsReviewed": 16,
+    "userFeedback": "刚验证了16段动画，形变大大减少，几乎可以忽略",
+    "result": "pass_for_observed_deformation",
+    "scope": "V3 existing single-axis and root-assist diagnostic clips; not acceptance of stepping IK, combined axes, self-intersection, full rig, or release asset",
+    "engineeringPrecheck": "https://github.com/billsu077783/virtual-pet-sdk/actions/runs/47792783201",
+    "next": "Preserve original five-joint weight and motion regression reference; extend independent limb and tail chains and foot contact constraints in separate candidate."
+  }
 }
