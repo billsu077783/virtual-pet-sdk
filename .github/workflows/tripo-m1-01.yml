@@ -17,7 +17,7 @@ on:
       request_id:
         type: string
         default: ""
-        description: "Existing fal request ID for resume only"
+        description: "Existing Tripo task ID for resume only"
 permissions:
   contents: read
 concurrency:
@@ -63,7 +63,7 @@ jobs:
         if: always() && github.event_name == 'workflow_dispatch' && inputs.mode != 'probe'
         uses: actions/upload-artifact@v4
         with:
-          name: fal-m1-01-${{ github.run_id }}
+          name: tripo-m1-01-${{ github.run_id }}
           path: |
             tripo-output/receipt.json
             tripo-output/asset-report.json

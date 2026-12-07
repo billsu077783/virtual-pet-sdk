@@ -47,7 +47,7 @@ def balance():
     amount=float(data["balance"])
     if not 0<=amount<float("inf"):raise ValueError("Invalid balance response")
     # Public repo: don't expose private balance or account identifiers.
-    print("TRIPO_AUTH=OK; BALANCE_QUERY=OK; HAS_100_CREDITS="+str(amount>=100).lower(),flush=True)
+    print("TRIPO_AUTH=OK; BALANCE_QUERY=OK; HAS_60_CREDITS="+str(amount>=60).lower()+"; HAS_40_CREDITS="+str(amount>=40).lower(),flush=True)
     return amount
 def task_id(value):
     if not isinstance(value,str) or not re.fullmatch(r"[a-zA-Z0-9_-]{8,100}",value):raise ValueError("Invalid task ID")
@@ -58,10 +58,16 @@ def main():
     p.add_argument("--request-id",default="")
     a=p.parse_args()
     if os.environ.get("GITHUB_EVENT_NAME")=="push" and a.mode!="probe":raise ValueError("Push is read-only")
-    if a.mode=="probe":balance();return
+    if a.mode=="probe":
+        balance()
+        try:
+            read_images();print("PRIVATE_INPUTS=READY",flush=True)
+        except (ValueError,TypeError):
+            print("PRIVATE_INPUTS=NOT_READY",flush=True)
+        return
     if a.mode=="generate":
         if os.environ.get("GITHUB_RUN_ATTEMPT","1")!="1":raise ValueError("Do not repeat inference on rerun; use resume")
-        if balance()<100:raise ValueError("Conservative 100-credit available balance gate not met; no upload or generation")
+        if balance()<60:raise ValueError("60-credit available balance gate not met; no upload or generation")
         images=read_images()
         # Side supplied shows the character facing left: its anatomical left is visible.
         views={"FRONT":"front","SIDE":"left","BACK":"back"}
@@ -103,5 +109,5 @@ if __name__=="__main__":
     except Exception as e:
         print("FAILED",type(e).__name__,("HTTP "+str(e.code)) if isinstance(e,HTTPError) else "",file=sys.stderr)
         # Avoid logging arbitrary response bodies, secret inputs or signed URLs.
-        if isinstance(e,ValueError) and str(e).startswith(("TRIPO_API_KEY missing","Missing private JPEG","Conservative 100-credit","Tripo API rejected","Task terminal","Do not repeat")): print(str(e),file=sys.stderr)
+        if isinstance(e,ValueError) and str(e).startswith(("TRIPO_API_KEY missing","Missing private JPEG","60-credit","Tripo API rejected","Task terminal","Do not repeat")): print(str(e),file=sys.stderr)
         sys.exit(1)
