@@ -1,4 +1,5 @@
 import { MeshoptSimplifier } from './vendor/meshopt_simplifier.mjs';
+import {auditTopology} from './mesh-topology.mjs';
 export const MASTER_HASH='2f3ee044c81967cfa911f8fe0164c290fe6f207db288efb65dc5821781ad794a';
 export const TARGETS=[150000,80000,40000,20000];
 const MAGIC=0x46546c67,JSON_CHUNK=0x4e4f534a,BIN_CHUNK=0x004e4942,MAX=100*1024*1024;
@@ -61,5 +62,6 @@ export async function reduceGlb(buffer,target,{verifyMaster=true,errorLimit=0.02
  const output=packGlb(out,views),check=parseGlb(output);
  // Exact compressed texture bytes are kept. The mip/normal bake is deliberately deferred.
  for(const im of j.images??[]){const a=parsed.getView(im.bufferView),b=check.getView(im.bufferView);require(a.length===b.length&&a.every((v,i)=>v===b[i]),'贴图字节变化');}
- return {buffer:output,report:{sourceHash,outputHash:await sha256(output),target,triangles:newIndex.length/3,vertices:used,bytes:output.byteLength,error,errorLimit,targetReached:newIndex.length/3<=target,textureBytesPreserved:true,tool:'meshoptimizer 1.3',status:'visual_probe_only'}};
+ const topology=auditTopology(np,newIndex,nn,nu);
+ return {buffer:output,report:{topology,sourceHash,outputHash:await sha256(output),target,triangles:newIndex.length/3,vertices:used,bytes:output.byteLength,error,errorLimit,targetReached:newIndex.length/3<=target,textureBytesPreserved:true,tool:'meshoptimizer 1.3',status:'visual_probe_only'}};
 }

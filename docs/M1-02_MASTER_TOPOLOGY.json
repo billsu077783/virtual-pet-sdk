@@ -1,0 +1,25 @@
+{
+  "sourceHash": "2f3ee044c81967cfa911f8fe0164c290fe6f207db288efb65dc5821781ad794a",
+  "method": "NumPy exact-coordinate equivalence; unique undirected edge incidence; SciPy sparse connected components on used vertices; no mesh modification",
+  "vertices": 734184,
+  "triangles": 1297934,
+  "exactPositionVertices": 648965,
+  "positionDuplicateVertices": 85219,
+  "zeroAreaTriangles": 0,
+  "repeatedWeldedVertexTriangles": 0,
+  "finiteAttributes": true,
+  "uvOutsideUnit": 0,
+  "rawIndexTopology": {
+    "edges": 2031167,
+    "boundaryEdges": 168532,
+    "nonmanifoldEdges": 0,
+    "connectedComponents": 982
+  },
+  "exactPositionWeldedTopology": {
+    "edges": 1946901,
+    "boundaryEdges": 0,
+    "nonmanifoldEdges": 0,
+    "connectedComponents": 1
+  },
+  "limitations": "Does not establish absence of self intersections, manifold vertex links or deformation suitability; candidate 40K bytes not available for independent inspection."
+}
