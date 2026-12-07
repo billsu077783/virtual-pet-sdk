@@ -1,0 +1,218 @@
+{
+  "sourceHash": "638f8c4477f7895ef1fb7f19548c3c71fc00b4e7193ed54db5fe4c7caa79d250",
+  "assetHash": "806fd9327317dd270b94389beeabef20af40d3e5030a37462214b61a1db4cce7",
+  "bytes": 19538564,
+  "joints": 27,
+  "clips": 45,
+  "triangles": 51754,
+  "eyes": [
+    {
+      "side": 1,
+      "eyeNode": 31,
+      "socketNode": 32,
+      "radius": 0.15413591622206838,
+      "removedFaces": 244,
+      "rimEdges": 42,
+      "sphereFaces": 3968,
+      "apertureFaces": 84,
+      "backFaces": 126,
+      "projectedTexels": 55845,
+      "irisTexels": 29809
+    },
+    {
+      "side": -1,
+      "eyeNode": 33,
+      "socketNode": 34,
+      "radius": 0.16778487698674724,
+      "removedFaces": 216,
+      "rimEdges": 38,
+      "sphereFaces": 3968,
+      "apertureFaces": 76,
+      "backFaces": 114,
+      "projectedTexels": 45927,
+      "irisTexels": 24797
+    }
+  ],
+  "originalBodyTopology": {
+    "openEdges": 0,
+    "nonManifoldEdges": 0
+  },
+  "newBodyAndApertureTopology": {
+    "openEdges": 0,
+    "nonManifoldEdges": 0
+  },
+  "serializedEyeSphereTopology": [
+    {
+      "openEdges": 0,
+      "nonManifoldEdges": 0
+    },
+    {
+      "openEdges": 0,
+      "nonManifoldEdges": 0
+    }
+  ],
+  "originalAnimationsIdentical": true,
+  "originalImagesUnchanged": true,
+  "headWeightResetVertices": 555,
+  "repeatHashIdentical": true,
+  "firstTextureAttempt": {
+    "sha256": "ae8d1a249f7e2a4fa7b4dcd71acef6ca6791571b2e54d494fc90522051fe8a54",
+    "neutralChangedPixels": [
+      10038,
+      8067,
+      7977
+    ],
+    "views": [
+      0,
+      -35,
+      35
+    ]
+  },
+  "projection": {
+    "method": "CPU orthographic base-color only, no lids, no PBR, 450x450 per panel; threshold 8 per RGB channel for neutral difference",
+    "samples": [
+      {
+        "viewDegrees": 0,
+        "yawDegrees": 0,
+        "pitchDegrees": 0,
+        "visibleSpherePixels": 17923,
+        "visibleCollarPixels": 3092,
+        "visibleSocketPixels": 0,
+        "neutralChangedPixels": 9591
+      },
+      {
+        "viewDegrees": 0,
+        "yawDegrees": -10,
+        "pitchDegrees": 0,
+        "visibleSpherePixels": 17922,
+        "visibleCollarPixels": 3093,
+        "visibleSocketPixels": 0,
+        "neutralChangedPixels": null
+      },
+      {
+        "viewDegrees": 0,
+        "yawDegrees": 10,
+        "pitchDegrees": 0,
+        "visibleSpherePixels": 17924,
+        "visibleCollarPixels": 3092,
+        "visibleSocketPixels": 0,
+        "neutralChangedPixels": null
+      },
+      {
+        "viewDegrees": 0,
+        "yawDegrees": 0,
+        "pitchDegrees": -7,
+        "visibleSpherePixels": 17917,
+        "visibleCollarPixels": 3098,
+        "visibleSocketPixels": 0,
+        "neutralChangedPixels": null
+      },
+      {
+        "viewDegrees": 0,
+        "yawDegrees": 0,
+        "pitchDegrees": 7,
+        "visibleSpherePixels": 17919,
+        "visibleCollarPixels": 3096,
+        "visibleSocketPixels": 0,
+        "neutralChangedPixels": null
+      },
+      {
+        "viewDegrees": -35,
+        "yawDegrees": 0,
+        "pitchDegrees": 0,
+        "visibleSpherePixels": 14576,
+        "visibleCollarPixels": 2388,
+        "visibleSocketPixels": 0,
+        "neutralChangedPixels": 7808
+      },
+      {
+        "viewDegrees": -35,
+        "yawDegrees": -10,
+        "pitchDegrees": 0,
+        "visibleSpherePixels": 14574,
+        "visibleCollarPixels": 2390,
+        "visibleSocketPixels": 0,
+        "neutralChangedPixels": null
+      },
+      {
+        "viewDegrees": -35,
+        "yawDegrees": 10,
+        "pitchDegrees": 0,
+        "visibleSpherePixels": 14570,
+        "visibleCollarPixels": 2393,
+        "visibleSocketPixels": 0,
+        "neutralChangedPixels": null
+      },
+      {
+        "viewDegrees": -35,
+        "yawDegrees": 0,
+        "pitchDegrees": -7,
+        "visibleSpherePixels": 14570,
+        "visibleCollarPixels": 2394,
+        "visibleSocketPixels": 0,
+        "neutralChangedPixels": null
+      },
+      {
+        "viewDegrees": -35,
+        "yawDegrees": 0,
+        "pitchDegrees": 7,
+        "visibleSpherePixels": 14572,
+        "visibleCollarPixels": 2392,
+        "visibleSocketPixels": 0,
+        "neutralChangedPixels": null
+      },
+      {
+        "viewDegrees": 35,
+        "yawDegrees": 0,
+        "pitchDegrees": 0,
+        "visibleSpherePixels": 14917,
+        "visibleCollarPixels": 2010,
+        "visibleSocketPixels": 0,
+        "neutralChangedPixels": 7588
+      },
+      {
+        "viewDegrees": 35,
+        "yawDegrees": -10,
+        "pitchDegrees": 0,
+        "visibleSpherePixels": 14914,
+        "visibleCollarPixels": 2012,
+        "visibleSocketPixels": 0,
+        "neutralChangedPixels": null
+      },
+      {
+        "viewDegrees": 35,
+        "yawDegrees": 10,
+        "pitchDegrees": 0,
+        "visibleSpherePixels": 14923,
+        "visibleCollarPixels": 2004,
+        "visibleSocketPixels": 0,
+        "neutralChangedPixels": null
+      },
+      {
+        "viewDegrees": 35,
+        "yawDegrees": 0,
+        "pitchDegrees": -7,
+        "visibleSpherePixels": 14918,
+        "visibleCollarPixels": 2009,
+        "visibleSocketPixels": 0,
+        "neutralChangedPixels": null
+      },
+      {
+        "viewDegrees": 35,
+        "yawDegrees": 0,
+        "pitchDegrees": 7,
+        "visibleSpherePixels": 14917,
+        "visibleCollarPixels": 2011,
+        "visibleSocketPixels": 0,
+        "neutralChangedPixels": null
+      }
+    ]
+  },
+  "status": "structural_coverage_pass_visual_not_accepted",
+  "limitations": [
+    "Aperture and eye sphere overlap intentionally; no collision/PBR validation.",
+    "New local iris textures derived from source; not original eye material.",
+    "Original lids unchanged; no combined blink certification.",
+    "Visible static aperture texture smearing, edge contour and sclera mismatch; no editable source project, no real renderer animation verification."
+  ]
+}
