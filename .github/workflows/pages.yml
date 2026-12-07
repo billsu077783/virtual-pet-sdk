@@ -1,15 +1,16 @@
-name: Deploy Lab (main)
+name: Deploy Lab (main + PR previews)
 on:
+  workflow_run:
+    workflows: [Precheck]
+    types: [completed]
   push:
     branches: [main]
     paths:
-      - 'packages/**'
-      - 'apps/**'
-      - 'tests/**'
-      - 'package*.json'
-      - 'tsconfig.json'
-      - '.nvmrc'
-      - '.github/workflows/**'
+      - '.github/workflows/pages.yml'
+      - '.github/scripts/preview_site.py'
+  pull_request_target:
+    branches: [main]
+    types: [closed]
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,21 +19,36 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: '.nvmrc'
+          cache: npm
+      - run: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
       - run: npm ci --no-audit --no-fund
       - run: npm run precheck
-      - name: Chromium WebGL and lifecycle smoke
+      - name: Main Chromium smoke
         run: npm run test:browser
+      - name: Assemble all open PR previews without executing PR code
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          export MAIN_SHA="$(git rev-parse HEAD)"
+          python3 .github/scripts/preview_site.py
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: apps/pet-lab/dist
+          path: site
   deploy:
     needs: build
     runs-on: ubuntu-latest
@@ -44,6 +60,34 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy verified Lab
+      - name: Deploy verified snapshot
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify live preview manifest and all published index pages
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.request
+          base=os.environ["PAGE_URL"].rstrip("/")+"/"
+          run_id=os.environ["GITHUB_RUN_ID"]
+          def get(path):
+              req=urllib.request.Request(base+path,headers={"Cache-Control":"no-cache","User-Agent":"virtual-pet-preview-verifier"})
+              with urllib.request.urlopen(req,timeout=15) as r:
+                  return r.read()
+          for attempt in range(12):
+              try:
+                  m=json.loads(get("previews/index.json?run="+run_id))
+                  assert m["deployment_run_id"]==run_id
+                  assert get("?run="+run_id)
+                  for p in m["previews"]:
+                      if p["preview_sha"]:
+                          assert get("previews/"+p["path"]+"?run="+run_id)
+                          print("LIVE "+base+"previews/"+p["path"]+" "+p["preview_sha"]+" "+p["status"])
+                  print("LIVE "+base+"previews/")
+                  break
+              except Exception as exc:
+                  if attempt==11: raise
+                  print("Waiting for Pages propagation:",exc,flush=True)
+                  time.sleep(5)
+          PY

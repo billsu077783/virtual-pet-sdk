@@ -2,7 +2,8 @@
 
 | 任务 | 当前状态 | 验收证据 |
 |---|---|---|
-| M0-01 初始目录、Web Lab、数学单测、文档、CI | 主线基础设施已验收 | PR #1 合并 8faa3dd；[主线 CI](https://github.com/billsu077783/virtual-pet-sdk/actions/runs/47720414017) 与 [Pages](https://github.com/billsu077783/virtual-pet-sdk/actions/runs/47720413997) 成功；独立在线 PR 预览仍是后续工程任务 |
+| M0-01 初始目录、Web Lab、数学单测、文档、CI | 主线基础设施已验收 | PR #1 合并 8faa3dd；[主线 CI](https://github.com/billsu077783/virtual-pet-sdk/actions/runs/47720414017) 与 [Pages](https://github.com/billsu077783/virtual-pet-sdk/actions/runs/47720413997) 成功；独立在线 PR 预览见 M0-PREVIEW |
+| M0-PREVIEW 独立在线 PR 预览 | 已编写，待实际部署验证 | 单站点快照、PR 路径隔离、同仓库成功 CI 产物及关闭清理 |
 | M0-02 浏览器渲染与生命周期验证 | 自动化验收通过，PR #2 已合并 | 4 项数学测试、25 项真实 Chromium 检查及生产构建通过：[CI](https://github.com/billsu077783/virtual-pet-sdk/actions/runs/47720852819)，合并 f8f2163；本次无主观造型变化，不要求人工视觉验收，真机性能仍待测 |
 | M0-TECH 技术选型比较 | 造型参考已确认，候选筛选和原型实验待开展 | 见 CHARACTER_REFERENCE.md 与 TECHNOLOGY_SELECTION.md |
 | M0-03 Flutter demo（iOS/Android/Web） | 未开始 | 无 |
