@@ -224,6 +224,7 @@ try{
   await cdp('Page.navigate',{url:url+'asset-compare.html?headprobe=1'});
   await waitFor(async()=>{try{return await evaluate("!document.querySelector('#head-motion').hidden&&document.querySelector('#head-play').disabled&&document.querySelectorAll('.stage canvas').length===2");}catch{return false;}},'head motion empty viewer');
   check('head controls disabled without real asset',await evaluate("document.querySelector('#ik-mode').disabled"),null);
+  check('facial controls disabled without exact asset',await evaluate("document.querySelector('#face-enable').disabled&&document.querySelector('#face-preset').disabled&&document.querySelectorAll('#face-inputs input:disabled').length===9"),null);
   const motionFixture=(()=>{
     const arrays=[new Float32Array([-1,-1,0,1,-1,0,0,1,0]),new Float32Array([0,.5,1]),new Float32Array([0,0,0,0,.3,0,0,0,0])];
     let offset=0;const views=arrays.map(a=>{const v={buffer:0,byteOffset:offset,byteLength:a.byteLength};offset+=a.byteLength;return v});
@@ -233,6 +234,7 @@ try{
   await evaluate("(()=>{const b=Uint8Array.from(atob("+JSON.stringify(motionFixture)+"),c=>c.charCodeAt(0));const d=new DataTransfer();d.items.add(new File([b],'synthetic-animation.glb'));const i=document.querySelector('[data-slot=f2] input');i.files=d.files;i.dispatchEvent(new Event('change'));})()");
   await waitFor(async()=>await evaluate("!document.querySelector('#head-play').disabled&&document.querySelector('#head-clip').options.length===1"),'local animation fixture loaded');
   check('unverified animation fixture cannot activate IK',await evaluate("document.querySelector('#ik-mode').disabled"),null);
+  check('unverified animation fixture cannot activate facial override',await evaluate("document.querySelector('#face-enable').disabled&&!document.querySelector('#face-enable').checked&&document.querySelector('#face-neutral').disabled"),null);
   await click('#head-play');
   await waitFor(async()=>await evaluate("Number(document.querySelector('#head-time').value)>0.02"),'animation play progresses');
   await click('#head-play');
@@ -242,7 +244,7 @@ try{
   check('animation seek',await evaluate("Number(document.querySelector('#head-time').value)===.5"),null);
   await click('#head-rest');check('animation reset',await evaluate("Number(document.querySelector('#head-time').value)===0"),null);
   await click('#head-play');await click('[data-slot=f2] [data-clear]');
-  check('animation clear releases controls',await evaluate("document.querySelector('#head-play').disabled&&document.querySelector('#head-clip').options.length===0"),null);
+  check('animation clear releases controls',await evaluate("document.querySelector('#head-play').disabled&&document.querySelector('#head-clip').options.length===0&&document.querySelector('#face-enable').disabled"),null);
   await screenshot('head-motion-empty');
   await cdp('Page.navigate',{url:url+'mesh-probe.html'});
   await waitFor(async()=>{try{return await evaluate("document.querySelector('#probe-status')?.textContent==='等待母版文件'&&document.querySelector('#generate')?.disabled");}catch{return false;}},'mesh probe ready');
