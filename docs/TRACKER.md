@@ -5,7 +5,7 @@
 | M0-01 初始目录、Web Lab、数学单测、文档、CI | 主线基础设施已验收 | PR #1 合并 8faa3dd；[主线 CI](https://github.com/billsu077783/virtual-pet-sdk/actions/runs/47720414017) 与 [Pages](https://github.com/billsu077783/virtual-pet-sdk/actions/runs/47720413997) 成功；独立在线 PR 预览见 M0-PREVIEW |
 | M0-PREVIEW 独立在线 PR 预览 | 首次独立入口已上线 | [PR #3 线上验证](https://github.com/billsu077783/virtual-pet-sdk/actions/runs/47722873471)；关闭清理及多个真实 PR 并行部署尚待实际事件验证；新增子页面与静态资源校验 |
 | M0-02 浏览器渲染与生命周期验证 | 自动化验收通过，PR #2 已合并 | 4 项数学测试、25 项真实 Chromium 检查及生产构建通过：[CI](https://github.com/billsu077783/virtual-pet-sdk/actions/runs/47720852819)，合并 f8f2163；本次无主观造型变化，不要求人工视觉验收，真机性能仍待测 |
-| M0-TECH-01 多视角统一模型实验 | V1 人工未通过；V2 待 CI/人工验收 | A 细节较 B 好但两者偏离目标；修复面部遮挡、头身比例、趾线与局部融合 |
+| M0-TECH-01 多视角统一模型实验 | V2 人工未通过；B2 冻结为实验基线；C1 待 CI/视觉验收 | 用户五角度反馈 B2 优于 A2 但仍偏离；新增轮廓驱动曲面并保留 A2/B2 对照 |
 | M0-TECH-02 跨引擎/Native/WASM 嵌入筛选 | 待开展 | 不把造型 A/B 当作最终引擎选择 |
 | M0-03 Flutter demo（iOS/Android/Web） | 未开始 | 无 |
 | M0-04 RN demo（iOS/Android/Web） | 未开始 | 无 |

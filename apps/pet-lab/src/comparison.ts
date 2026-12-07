@@ -2,7 +2,7 @@ import { createDragonComparison } from '@virtual-pet/core';
 import './comparison.css';
 const status=document.querySelector<HTMLElement>('#status')!;
 try {
- const lab=createDragonComparison([document.querySelector<HTMLElement>('#stage')!,document.querySelector<HTMLElement>('#stage-b')!]);
+ const lab=createDragonComparison([document.querySelector<HTMLElement>('#stage')!,document.querySelector<HTMLElement>('#stage-b')!],document.body.dataset.round==='bc1'?'bc1':'ab2');
  const slider=document.querySelector<HTMLInputElement>('#rotation')!;
  slider.addEventListener('input',()=>lab.rotate(Number(slider.value)));
  document.querySelectorAll<HTMLButtonElement>('[data-angle]').forEach(b=>b.addEventListener('click',()=>{slider.value=b.dataset.angle!;lab.rotate(Number(slider.value));}));

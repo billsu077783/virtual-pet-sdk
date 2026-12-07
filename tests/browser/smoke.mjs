@@ -174,16 +174,20 @@ try{
   await waitFor(async()=>{try{return (await status())==='ready';}catch{return false;}},'comparison ready',30000);
   await waitFor(async()=>Number(await evaluate("document.querySelector('#status').dataset.frames||0"))>2,'comparison rendered');
   check('comparison two independent canvases',await evaluate("document.querySelectorAll('.view canvas').length===2"),null);
-  const a=await sample();check('A visible',a.opaque>8,a);
+  const a=await sample();check('B2 baseline visible',a.opaque>8,a);
   await evaluate("__petProbe.selector='#stage-b canvas'");
-  const b=await sample();check('B fused visible',b.opaque>8,b);
+  const b=await sample();check('C1 sculpt visible',b.opaque>8,b);
   check('comparison reports triangle counts',await evaluate("document.querySelector('#metrics-a').textContent.includes('triangles')&&document.querySelector('#metrics-b').textContent.includes('triangles')"),null);
   await click('[data-action="still"]');await delay(200);
+  check('C1 comparison version',await evaluate("document.querySelector('h1').textContent.includes('B2/C1')"),null);
   await screenshot('comparison-front');
   await click('[data-angle="1.571"]');await delay(400);await screenshot('comparison-side');
   await click('[data-angle="3.142"]');await delay(400);await screenshot('comparison-back');
   await click('[data-angle="0"]');await click('[data-action="jump"]');await delay(300);await screenshot('comparison-jump');
   await click('[data-action="idle"]');
+  await cdp('Page.navigate',{url:url+'comparison-ab2.html'});
+  await waitFor(async()=>{try{return (await status())==='ready';}catch{return false;}},'archived A2/B2 ready',30000);
+  check('archived A2/B2 available',await evaluate("document.querySelector('h1').textContent.includes('A2/B2')"),null);
   assert.deepEqual(report.errors,[],'uncaught browser errors');
   report.success=true;
 }catch(e){
