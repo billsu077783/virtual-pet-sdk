@@ -188,6 +188,13 @@ try{
   await evaluate("(()=>{const b=document.querySelector('#background');b.value='black';b.dispatchEvent(new Event('change'));})()");
   check('dual background applied to both panels',await evaluate("Array.from(document.querySelectorAll('.stage')).every(e=>e.dataset.bg==='black')"),null);
   await screenshot('dual-intake-empty');
+  await cdp('Page.navigate',{url:url+'mesh-probe.html'});
+  await waitFor(async()=>{try{return await evaluate("document.querySelector('#probe-status')?.textContent==='等待母版文件'&&document.querySelector('#generate')?.disabled");}catch{return false;}},'mesh probe ready');
+  await evaluate("(()=>{const d=new DataTransfer();d.items.add(new File([new Uint8Array(24)],'invalid.glb'));const i=document.querySelector('#master');i.files=d.files;i.dispatchEvent(new Event('change'));})()");
+  await click('#generate');
+  await waitFor(async()=>await evaluate("document.querySelector('#probe-status').textContent.includes('文件大小与冻结母版不一致')"),'wrong master rejected');
+  check('probe refuses wrong original',await evaluate("document.querySelector('#download').disabled"),null);
+  await screenshot('mesh-probe-reject');
   assert.deepEqual(report.errors,[],'uncaught browser errors');
   report.success=true;
 }catch(e){

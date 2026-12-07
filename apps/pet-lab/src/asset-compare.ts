@@ -4,6 +4,13 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {inspectGlb} from './glb-intake';
 import './asset-compare.css';
+if(new URLSearchParams(location.search).get('probe')==='1'){
+ document.title='M1-02 · 母版与减面候选对照';document.querySelector('h1')!.textContent='M1-02 · 母版 / 减面候选对照';
+ for(const [id,title,label] of [['f1','Meshy 冻结母版','选择原始 Meshy GLB'],['f2','减面候选','选择候选 GLB']]){
+  const panel=document.querySelector<HTMLElement>('[data-slot='+id+']')!;panel.querySelector('h2')!.textContent=title;
+  const file=panel.querySelector<HTMLLabelElement>('.file')!;if(file.firstChild)file.firstChild.textContent=label+' ';
+ }
+}
 const sync=document.querySelector<HTMLInputElement>('#sync')!;
 const mode=document.querySelector<HTMLSelectElement>('#mode')!;
 const bg=document.querySelector<HTMLSelectElement>('#background')!;
