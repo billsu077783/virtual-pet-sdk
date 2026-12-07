@@ -16,3 +16,6 @@ G1 原创概念+真实 3D 初稿；G2 灰模/完整彩色资产 360°；G3 移�
 - Meshy 多图 3D：https://docs.meshy.ai/en/api/v2/multi-image-to-3d
 - Three.js PBR：https://threejs.org/docs/pages/MeshPhysicalMaterial.html
 - Filament：https://google.github.io/filament/dup/intro.html
+
+## 8. Jade Dragon 01 选型冻结
+M1-01 已选择 Meshy F1 母版，停止继续生成；从 [冻结清单](M1-01_MASTER.json) 校验原档，按 [冻结记录](M1-01_MASTER_FREEZE.md) 推进 M1-02。原始高模和参考图不公开发布；发行许可另行核验。

@@ -6,7 +6,7 @@
 | M0-PREVIEW 独立在线 PR 预览 | 首次独立入口已上线 | [PR #3 线上验证](https://github.com/billsu077783/virtual-pet-sdk/actions/runs/47722873471)；关闭清理及多个真实 PR 并行部署尚待实际事件验证；新增子页面与静态资源校验 |
 | M0-02 浏览器渲染与生命周期验证 | 自动化验收通过，PR #2 已合并 | 4 项数学测试、25 项真实 Chromium 检查及生产构建通过：[CI](https://github.com/billsu077783/virtual-pet-sdk/actions/runs/47720852819)，合并 f8f2163；本次无主观造型变化，不要求人工视觉验收，真机性能仍待测 |
 | M0-TECH-LEGACY A–E 建模实验 | 停止迭代，未通过视觉验收 | PR #3 head b40f917；用户 E2 反馈更差，历史代码和预览保留，不合并为正式资产 |
-| M1-01 新标准角色概念及资产获取 | 待开始，当前最高优先级 | 新彩色效果质量标杆；原五视角仅灵感；需可用的授权真实 3D 初稿 |
+| M1-01 新标准角色概念及资产获取 | 用户视觉验收通过，Meshy master-v1 冻结（仅开发用途） | M1-01_MASTER_FREEZE.md；M1-01_MASTER.json；Tripo 双尾淘汰；发行授权待核验 |
 | M1-02 高模精修、拓扑、贴图与 360°验收 | 未开始 | ASSET_PIPELINE.md |
 | M2-01 同一资产实时渲染验证 | 未开始 | Three.js 基线；必要时 Filament 对比 |
 | M0-TECH 新资产跨端选型 | 未冻结 | 现有工程验证保留，待 M1/M2 资产实测及 M0-03/04 真机验证 |

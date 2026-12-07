@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "asset_id": "jade-dragon-01",
+  "revision": "master-v1",
+  "status": "frozen",
+  "date": "2026-12-07",
+  "provider": "fal",
+  "model": "meshy/v7.1/multi-image-to-3d",
+  "file_name": "HPeTlipr-IwiNZeoRj65t_model.glb",
+  "sha256": "2f3ee044c81967cfa911f8fe0164c290fe6f207db288efb65dc5821781ad794a",
+  "bytes": 45556372,
+  "triangles": 1297934,
+  "vertices": 734184,
+  "meshes": 1,
+  "materials": 1,
+  "textures": [
+    {
+      "role": "baseColor",
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "role": "metallicRoughness",
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "role": "normal",
+      "width": 2048,
+      "height": 2048
+    }
+  ],
+  "skins": 0,
+  "animations": 0,
+  "source_storage": "User-controlled original; excluded from public Git and Pages",
+  "user_acceptance": "User completed 360-degree inspection, reported Meshy normal and selected it as master; Tripo rejected for duplicate tail",
+  "publication": "not authorized; licensing review required before distribution"
+}

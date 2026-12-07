@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {inspectGlb} from '../apps/pet-lab/src/glb-intake.ts';
+function fixture(json){let str=JSON.stringify(json);str+=' '.repeat((4-str.length%4)%4);const bytes=new TextEncoder().encode(str),b=new ArrayBuffer(20+bytes.length),d=new DataView(b);d.setUint32(0,0x46546c67,true);d.setUint32(4,2,true);d.setUint32(8,b.byteLength,true);d.setUint32(12,bytes.length,true);d.setUint32(16,0x4e4f534a,true);new Uint8Array(b,20).set(bytes);return b;}
+test('GLB metadata accepts self contained manifest',()=>assert.equal(inspectGlb(fixture({asset:{version:'2.0'},meshes:[{}]})).meshes,1));
+test('GLB intake rejects external and data URI',()=>{for(const uri of ['https://example.com/a.png','data:image/png;base64,AAA','a.bin'])assert.throws(()=>inspectGlb(fixture({asset:{version:'2.0'},meshes:[{}],images:[{uri}]})),/URI/);});
+test('GLB intake rejects invalid magic and missing meshes',()=>{assert.throws(()=>inspectGlb(new ArrayBuffer(24)));assert.throws(()=>inspectGlb(fixture({asset:{version:'2.0'},meshes:[]})),/网格/);});
+test('GLB intake reports unsupported compressed formats',()=>assert.throws(()=>inspectGlb(fixture({asset:{version:'2.0'},meshes:[{}],extensionsRequired:['KHR_draco_mesh_compression']})),/压缩/));
