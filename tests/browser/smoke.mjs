@@ -169,6 +169,14 @@ try{
   await evaluate("HTMLCanvasElement.prototype.getContext=window.__oldGetContext");
   await click('#reset');await waitFor(async()=> (await status())?.includes('ready'),'recover from unsupported context');
   await advancing('recover after failed initialization');await screenshot('recovered');
+  await cdp('Page.navigate',{url:url+'asset-review.html'});
+  await waitFor(async()=>{try{return await evaluate("document.querySelector('#asset-status')?.textContent==='等待真实 GLB'&&!!document.querySelector('#asset-stage canvas')");}catch{return false;}},'asset intake viewer ready');
+  check('asset viewer no fake model',await evaluate("document.querySelector('#asset-metrics').textContent===''"),null);
+  await evaluate("(()=>{const d=new DataTransfer();d.items.add(new File([new Uint8Array(24)],'invalid.glb'));const i=document.querySelector('#asset-file');i.files=d.files;i.dispatchEvent(new Event('change'));})()");
+  await waitFor(async()=>await evaluate("document.querySelector('#asset-status').textContent.includes('导入失败')"),'invalid GLB rejected');
+  check('invalid local GLB rejected',true,null);
+  await click('#clear-asset');check('asset intake resets',await evaluate("document.querySelector('#asset-status').textContent==='等待真实 GLB'"),null);
+  await screenshot('asset-intake-empty');
   assert.deepEqual(report.errors,[],'uncaught browser errors');
   report.success=true;
 }catch(e){
