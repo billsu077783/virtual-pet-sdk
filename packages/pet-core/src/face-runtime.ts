@@ -1,7 +1,8 @@
 import {neutralFace,resolveFace,createFaceController} from './face-control.ts';
 import type {FacePose} from './face-control.ts';
 export const FACE_ASSET_SHA='fc58ca8a888f5044335fb6765e7f64ca5d2ac9633b38683eb6857d3861cbf4d5';
-export async function isFaceAsset(buf:ArrayBuffer):Promise<boolean>{if(buf.byteLength!==20226916||!globalThis.crypto?.subtle)return false;const hash=await crypto.subtle.digest('SHA-256',buf);return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')===FACE_ASSET_SHA;}
+export const FACE_ASSET_V61_SHA='ecaa5ef07535f189851ff8befd1b6daa29b08a2e1d2bc71a83a71d69883b55d4';
+export async function isFaceAsset(buf:ArrayBuffer):Promise<boolean>{const expected=buf.byteLength===20226916?FACE_ASSET_SHA:buf.byteLength===20776668?FACE_ASSET_V61_SHA:undefined;if(!expected||!globalThis.crypto?.subtle)return false;const hash=await crypto.subtle.digest('SHA-256',buf);return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')===expected;}
 // Structural adapter shared by Three Object3D and the dependency-free fixture.
 export interface FaceNode {name:string;parent:FaceNode|null;isBone?:boolean;quaternion:{x:number;y:number;z:number;w:number;set(x:number,y:number,z:number,w:number):unknown};position:{x:number;y:number;z:number;set(x:number,y:number,z:number):unknown};scale:{x:number;y:number;z:number};getObjectByName(name:string):FaceNode|undefined;traverse(fn:(node:FaceNode)=>void):void;updateMatrixWorld(force?:boolean):void;morphTargetInfluences?:number[];morphTargetDictionary?:Record<string,number>}
 const jawNames=['jawCorrectHalf','jawCorrectFull'];const lidNames=['blink25','blink50','blink75','blink100'];

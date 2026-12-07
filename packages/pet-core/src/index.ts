@@ -44,5 +44,5 @@ export function createPet(container:HTMLElement,options:PetOptions={}):PetContro
 // Reusable facial parameters and rig adapter; exact asset gate is used by the lab.
 export {FACE_KEYS,FACE_EXPRESSIONS,neutralFace,sanitizeFace,sampleExpression,blendFace,correctiveWeights,resolveFace,createFaceController} from './face-control';
 export type {FaceKey,FacePose,FaceExpression} from './face-control';
-export {createFaceRuntime,isFaceAsset,FACE_ASSET_SHA} from './face-runtime';
+export {createFaceRuntime,isFaceAsset,FACE_ASSET_SHA,FACE_ASSET_V61_SHA} from './face-runtime';
 export type {FaceNode} from './face-runtime';
