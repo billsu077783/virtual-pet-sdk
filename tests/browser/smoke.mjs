@@ -178,6 +178,7 @@ try{
   await evaluate("__petProbe.selector='#stage-b canvas'");
   const b=await sample();check('B fused visible',b.opaque>8,b);
   check('comparison reports triangle counts',await evaluate("document.querySelector('#metrics-a').textContent.includes('triangles')&&document.querySelector('#metrics-b').textContent.includes('triangles')"),null);
+  await click('[data-action="still"]');await delay(200);
   await screenshot('comparison-front');
   await click('[data-angle="1.571"]');await delay(400);await screenshot('comparison-side');
   await click('[data-angle="3.142"]');await delay(400);await screenshot('comparison-back');

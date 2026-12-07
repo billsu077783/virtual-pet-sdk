@@ -1,25 +1,17 @@
-# 预检和预览流程
+# 主线与独立 PR 在线预览
 
-## M0-01 当前范围
+## 地址
+- 主线：https://billsu077783.github.io/virtual-pet-sdk/
+- 预览目录：https://billsu077783.github.io/virtual-pet-sdk/previews/
+- PR #N：https://billsu077783.github.io/virtual-pet-sdk/previews/pr-N/
+- 版本清单：previews/index.json（当前部署 run、main SHA、每个 PR 的实际预览 SHA、CI run、状态）
+- 实验页等子页面使用相对路径，例如 previews/pr-3/comparison.html。只有成功部署并核实后才在 PR 中写成已可访问的链接。
 
-- 依赖由真实 npm 解析生成 package-lock.json，再提交并使用 npm ci；不能手工拼装锁文件。
-- PR CI 在代码、配置及 workflow 发生变化时运行；纯 docs/README/AGENTS 变更不触发构建。若某 PR 不触发 CI，在验收记录中写明不涉及运行时代码，不能假造预检链接。
-- 每次通过预检后上传按提交 SHA 命名的 Lab 静态产物。不同 PR 的产物独立、不会覆盖 main；这是可下载产物，不是在线预览地址。
-- GitHub Pages 主线发布由单独工作流负责。仓库管理员已确认 Pages 配置；在 main 的运行时代码/构建配置更新时自动触发，并保留手动触发，构建通过后方可部署。
+## 部署流程
+Precheck 在代码/构建配置变更时运行，纯文档修改不触发；通过数学、类型、生产构建和真实 Chromium 检查后上传独立 Lab 产物（保留 90 天；旧产物仍遵循生成时的期限）。Pages 工作流在 Precheck 成功、PR 关闭、预览设施修改及手动触发时运行。每次从可信 main 构建并测试根站点，再下载当前开放的同仓库 PR 已成功预检的产物，放入 previews/pr-N/，一次上传整个站点。所有 Pages 部署共享串行 concurrency group，不让单 PR 覆盖主线或其他 PR。新提交未通过时可保留该 PR 上次成功的未过期产物，清单标 previous；没有有效产物标 unavailable。关闭或合并后不再包含对应目录，下次快照清理；未过期但关闭的产物仅留在 Actions 中。若预览产物过期，需重新运行该 PR CI 后恢复预览。主线构建/组合失败时不部署，不覆盖已上线站点。
 
-## 首次启用 Pages（仓库管理员）
+## 权限与安全
+仅同仓库、base main、已完成且成功的 pull_request CI 产物，校验 PR 编号、head branch、head repository。外部 fork 不公开部署。PR 内容只作为静态文件读取；不 checkout/执行 PR 代码于特权工作流，不用 pull_request_target 执行 PR 代码（仅关闭事件刷新站点，checkout 固定 main）。组合 job 只有读取权限，Pages 部署 job 单独有 pages:write/id-token:write。ZIP 限制大小/数量，拒绝路径穿越、链接、重复项及缺失 index。预览与主线同源且公开，仅用于受信任仓库开发代码，不得存放秘密或私密数据，不适合不受信任任意贡献者。部署后校验线上版本清单、主线及已发布预览入口的 HTTP 访问，并对构建产物中的 HTML、JS、CSS、WASM 逐文件核对 SHA-256，避免入口正常但子页面或资源损坏。
 
-1. 打开仓库 Settings -> Pages -> Build and deployment -> Source，选择 GitHub Actions。
-2. M0-01 合并且 package-lock.json 已提交后自动触发 Deploy Lab (main)；若需重试可在 Actions 手动运行，分支选 main。
-3. 构建、测试、部署均成功后使用部署 job 的 page_url 作为实际预览链接；未部署前不得宣称页面可访问。
-4. 验证页面能加载 JS/CSS、3D WebGL 场景、角度控制、动作和生命周期；记录浏览器、截图、提交 SHA。部署成功不等于视觉及生命周期验收通过。
-
-主线首次部署已成功：[Web Lab](https://billsu077783.github.io/virtual-pet-sdk/)；[部署记录](https://github.com/billsu077783/virtual-pet-sdk/actions/runs/47720413997)。M0-02 起部署前还要求 Chromium WebGL smoke 通过。
-
-## PR 产物人工查看
-
-在对应 CI run 的 Artifacts 下载 pet-lab-<sha>，解压并启动静态服务器（例如 python3 -m http.server 8080），打开 localhost:8080。不要直接 file:// 打开。尚未建立在线多 PR 预览；后续根据 Pages 部署条件实施隔离路径及清理策略，不让外部 PR 直接获得写入或部署权限。
-
-## 安全边界
-
-PR 预检使用只读 token；不使用 pull_request_target 执行 PR 代码。主线构建只读，部署 job 单独获得最小 Pages 权限。仅成功通过预检的 main 产物部署。正式 CI 严格使用 npm ci，不自动生成锁文件；依赖解析仅在显式更新依赖时进行。
+## 维护与验收
+PR 模板填写实际预检、构建、独立预览链接。最新提交未成功时不得把 previous 当作最新版本。首次安装锁文件已纳入版本管理，CI 使用 npm ci。若需刷新，Actions 中运行 Deploy Lab (main + PR previews) / main；预览仍可从独立 CI artifact 下载并以 HTTP 服务器查看。人工验收造型、材质和动态效果，工程自动化无需每次人工验收。

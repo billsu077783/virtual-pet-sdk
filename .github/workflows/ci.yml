@@ -10,6 +10,7 @@ on:
       - 'tsconfig.json'
       - '.nvmrc'
       - '.github/workflows/**'
+      - '.github/scripts/**'
   pull_request:
     paths:
       - 'packages/**'
@@ -19,6 +20,7 @@ on:
       - 'tsconfig.json'
       - '.nvmrc'
       - '.github/workflows/**'
+      - '.github/scripts/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -37,6 +39,7 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
+      - run: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
       - run: npm run precheck
       - name: Chromium WebGL and lifecycle smoke
         run: npm run test:browser
@@ -53,4 +56,4 @@ jobs:
           name: pet-lab-${{ github.sha }}
           path: apps/pet-lab/dist/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
