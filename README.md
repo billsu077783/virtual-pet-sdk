@@ -1,22 +1,26 @@
 # Virtual Pet SDK
 
-Web First 的跨平台 3D 虚拟桌宠组件。第一目标是完成一只可爱、自然、有生命感的标准小龙，再基于实际成果提炼多种角色的定制与生成能力。**不是自研渲染引擎。**
+面向 App 与 Web 的跨平台 3D 虚拟桌宠 SDK（交付跨平台，核心语言与技术栈不受宿主框架限制）。第一目标是完成一只可爱、自然、有生命感的标准小龙，再基于实际成果提炼多种角色的定制与生成能力。**不是自研渲染引擎。**
 
 当前版本：`0.0.1`，M0 初始框架。Three.js 程序化几何占位原型，不是最终小龙造型。Flutter 与 React Native 真机适配尚未实现；没有发布 SDK 或 Pages 预览。
 
-## 本地运行
+## 技术路线
+
+当前 TypeScript + Three.js + Vite 是可替换的验证原型，不是最终 SDK 的强制选型。允许 C++、Rust、C#、其他合适语言及成熟引擎；可通过 Native/FFI、WASM、WebView 或其他可行方式交付。优先以角色质量、开发效率、实际嵌入可行性、性能与维护成本决策，M0 比较并验证后再冻结。详见 [技术选型原则](docs/TECHNOLOGY_SELECTION.md)。
+
+## 本地运行（当前 Web 原型）
 
 需要 Node.js 22.16+、npm 10+，支持 WebGL 2 的浏览器。
 
 ```sh
-npm install
+npm ci
 npm run dev
 npm run test
 npm run precheck
 npm run preview
 ```
 
-首次成功安装后提交 `package-lock.json`；后续使用 `npm ci`。初始包因构建环境无法连接 npm registry 而未生成锁文件，不应将此状态视为 M0 验收通过。
+依赖锁文件由 GitHub Actions 实际生成并纳入版本管理。使用 `npm ci`；修改依赖时更新并提交锁文件。M0 尚未通过跨端验收。
 
 Lab 提供 3D 占位角色、角度滑杆、待机/步态/跳跃/睡眠、点击反馈、暂停/恢复和实例重建。步态仅原地演示，不是完整导航或 IK。
 
@@ -50,9 +54,11 @@ pet.dispose();
 
 - [项目范围与路线图](docs/ROADMAP.md)
 - [技术架构](docs/ARCHITECTURE.md)
+- [技术选型原则](docs/TECHNOLOGY_SELECTION.md)
 - [跨平台嵌入契约](docs/INTEGRATION.md)
 - [开发与验收规范](docs/DEVELOPMENT.md)
 - [任务跟踪](docs/TRACKER.md)
+- [预检与预览流程](docs/PREVIEW.md)
 - [Coding agent 约束](AGENTS.md)
 
 ## 授权
