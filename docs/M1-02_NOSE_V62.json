@@ -1,0 +1,49 @@
+{
+  "acceptedArtBaseline": "V6.1 (user approved)",
+  "sourceHash": "ecaa5ef07535f189851ff8befd1b6daa29b08a2e1d2bc71a83a71d69883b55d4",
+  "probeHash": "90143f90f4c7330a54157d20bb2e83c40ebcc596438c26a3aaca1fcbc667506e",
+  "assetHash": "59b3051161bc2addb86adab746d200d5f965d519c72735c8cb7a2f1291f84f27",
+  "bytes": 23196056,
+  "joints": 27,
+  "triangles": 49482,
+  "clips": 56,
+  "repeatHashIdentical": true,
+  "targets": [
+    "noseScrunch",
+    "nostrilPlus",
+    "nostrilMinus"
+  ],
+  "affectedVertices": 239,
+  "gridSamples": 125,
+  "flippedFaces": 0,
+  "minEdgeRatio": 0.7914492877968432,
+  "maxEdgeRatio": 1.5609219086832726,
+  "regression": {
+    "samples": 322,
+    "unchanged45ClipsSamples": 135,
+    "upgradedSixSamples": 102,
+    "newFiveSamples": 85,
+    "unchangedClipMaxDelta": 0,
+    "outsideNoseSupportMaxDelta": 0,
+    "zeroArea": 0,
+    "minimumDoubleArea": 3.5871545761323863e-7
+  },
+  "runtime": {
+    "faceChannels": 12,
+    "faceExpressions": 11,
+    "trackComparisons": 16464,
+    "maxComponentError": 2.9802322387695312e-8,
+    "legacyV60TrackComparisons": 9000,
+    "legacyV61TrackComparisons": 9000,
+    "headTrackKeyComparisons": 622,
+    "headTrackMaxComponentError": 2.942530197280746e-8,
+    "localTestsPassed": 7,
+    "strictStandaloneTypecheckPassed": true
+  },
+  "limitations": [
+    "CPU position and base-color/depth projection, not real PBR, continuous collisions or final user approval of V6.2.",
+    "Head movement is baked in five action clips, not a 13th real-time face parameter; lab selects matching clip for nasal preset.",
+    "Complete local npm precheck unavailable due missing dependencies/network; remote CI and deployment pending.",
+    "V4.2 whole-body real-time IK gate unchanged; no 40K cleanup or editable Blender source yet."
+  ]
+}
