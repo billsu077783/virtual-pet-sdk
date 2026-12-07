@@ -46,3 +46,5 @@ export {FACE_KEYS,FACE_EXPRESSIONS,NOSE_KEYS,NOSE_EXPRESSIONS,expressionDuration
 export type {FaceKey,FacePose,FaceExpression} from './face-control';
 export {createFaceRuntime,isFaceAsset,FACE_ASSET_SHA,FACE_ASSET_V61_SHA,FACE_ASSET_V62_SHA} from './face-runtime';
 export type {FaceNode} from './face-runtime';
+
+export {sampleFaceHeadPitch,createFaceTimeline,createBodyFaceLayer} from './body-face-layer';

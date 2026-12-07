@@ -12,3 +12,24 @@ function fixture(nose=false){
 test('real Three GLTFLoader multi-primitive facial binding and reset',async()=>{const {scene}=await new GLTFLoader().parseAsync(fixture(),'');const rt=createFaceRuntime(scene);const p={jaw:.75,blinkPlus:1,blinkMinus:.25,gazeX:.5,gazeY:-.4,earPlus:.2,mane:.5,tongue:1};const f=resolveFace(p);rt.apply(p);for(const [name,w] of [['dragon_mesh',f.jaw],['lid_overlay_+1',f.lidPlus],['lid_overlay_-1',f.lidMinus]]){let count=0;scene.getObjectByName(name).traverse(n=>{if(n.morphTargetInfluences){assert.deepEqual(n.morphTargetInfluences,w);count++;}});assert.equal(count,2);}assert(Math.abs(scene.getObjectByName('tongue').position.z-f.tongue[2])<1e-12);rt.reset();assert.equal(scene.getObjectByName('tongue').position.z,0);scene.getObjectByName('dragon_mesh').traverse(n=>{if(n.morphTargetInfluences)assert(n.morphTargetInfluences.every(v=>v===0));});});
 
 test('Three GLTFLoader five-target facial binding supports both primitives, independent nostrils and reset',async()=>{const {scene}=await new GLTFLoader().parseAsync(fixture(true),'');const rt=createFaceRuntime(scene);assert.equal(rt.supportsNose,true);rt.apply({jaw:.75,noseScrunch:.8,nostrilPlus:1,nostrilMinus:.15});let count=0;scene.getObjectByName('dragon_mesh').traverse(n=>{if(n.morphTargetInfluences){assert.deepEqual(n.morphTargetInfluences,[.5,.5,.8,1,.15]);count++;}});assert.equal(count,2);rt.reset();scene.getObjectByName('dragon_mesh').traverse(n=>{if(n.morphTargetInfluences)assert(n.morphTargetInfluences.every(v=>v===0));});const {scene:legacy}=await new GLTFLoader().parseAsync(fixture(),'');const old=createFaceRuntime(legacy);assert.equal(old.supportsNose,false);old.apply({jaw:1,noseScrunch:1,nostrilPlus:1});legacy.getObjectByName('dragon_mesh').traverse(n=>{if(n.morphTargetInfluences)assert.deepEqual(n.morphTargetInfluences,[0,1]);});});
+
+import * as T from 'three';
+import {createFootRuntime,isIKAsset,supportsTravel} from '../apps/pet-lab/src/foot-runtime.ts';
+import {createFaceTimeline,createBodyFaceLayer} from '../packages/pet-core/src/body-face-layer.ts';
+import {FACE_EXPRESSIONS,sampleExpression} from '../packages/pet-core/src/face-control.ts';
+test('V6.2 combined Three adapters preserve feet, independent face clock and body reset ownership',async()=>{
+ const {scene}=await new GLTFLoader().parseAsync(fixture(true),'');
+ const head=scene.getObjectByName('head_probe');
+ const bone=(name,parent,xyz)=>{const b=new T.Bone();b.name=name;b.position.set(...xyz);parent.add(b);return b;};
+ const pelvis=bone('pelvis_probe',scene,[0,-.7,.32]),neck=bone('neck_probe',pelvis,[0,.45,.025]);neck.add(head);
+ const ankles=[];for(const [n,sign] of [['posX',1],['negX',-1]]){const h=bone(n+'_hip',pelvis,[sign*.24,.11,-.04]),k=bone(n+'_knee',h,[sign*.02,-.15,.11]);ankles.push(bone(n+'_ankle',k,[0,-.14,-.07]));}
+ let p=pelvis;for(const [n,v] of [['base',[0,0,-.28]],['mid',[0,-.03,-.3]],['bend',[-.015,.12,-.23]],['tip',[-.01,.24,-.13]]])p=bone('tail_'+n,p,v);
+ const body=createFootRuntime(scene),face=createFaceRuntime(scene),layer=createBodyFaceLayer(scene,face),timeline=createFaceTimeline();
+ for(const mode of ['shift','step','turn-neg','turn-pos','sequence-neg','sequence-pos','walk','route-neg','route-pos']){
+  body.apply(mode,.42);const pos=pelvis.position.clone(),rot=pelvis.quaternion.clone(),feet=ankles.map(a=>a.getWorldPosition(new T.Vector3())),yaw=ankles.map(a=>a.getWorldQuaternion(new T.Quaternion()));
+  for(const name of FACE_EXPRESSIONS){timeline.select(name);timeline.seek(.57);const s=timeline.sample();layer.apply(s.face,s.headPitch);for(let i=0;i<2;i++){assert(ankles[i].getWorldPosition(new T.Vector3()).distanceTo(feet[i])<1e-9);assert(ankles[i].getWorldQuaternion(new T.Quaternion()).angleTo(yaw[i])<1e-6);}assert(pelvis.position.distanceTo(pos)<1e-12);assert(pelvis.quaternion.angleTo(rot)<1e-6);}
+  layer.reset();assert.equal(head.quaternion.angleTo(new T.Quaternion()),0);assert(pelvis.position.distanceTo(pos)<1e-12);
+ }
+ timeline.select('sniff');timeline.play();timeline.advance(.65);assert.equal(timeline.getState().phase,.5);body.apply('route-pos',1);timeline.advance(.65);assert.equal(timeline.getState().phase,1);layer.reset();const end=pelvis.position.clone();assert(end.distanceTo(new T.Vector3(0,-.7,.32))>.29);layer.apply(sampleExpression('happy',.5));assert(pelvis.position.distanceTo(end)<1e-12);body.reset();assert(pelvis.position.distanceTo(new T.Vector3(0,-.7,.32))<1e-9);layer.reset();
+});
+test('body IK gate preserves legacy travel policy and rejects unverified exact-size V6.2',async()=>{assert.equal(supportsTravel(false),false);assert.equal(supportsTravel('v41'),false);assert.equal(supportsTravel('v42'),true);assert.equal(supportsTravel('v62'),true);assert.equal(await isIKAsset(new ArrayBuffer(23196056)),false);});

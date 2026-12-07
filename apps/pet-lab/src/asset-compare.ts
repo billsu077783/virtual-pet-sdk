@@ -4,11 +4,12 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {inspectGlb} from './glb-intake';
 import './asset-compare.css';
-import {createFootRuntime,isIKAsset,isFiniteMotion,isTravel,isSequence,finiteMotionDuration} from './foot-runtime';
+import {createFootRuntime,isIKAsset,isFiniteMotion,isTravel,isSequence,finiteMotionDuration,supportsTravel} from './foot-runtime';
 import type {VerifiedIK} from './foot-runtime';
 import {FACE_KEYS,FACE_EXPRESSIONS,NOSE_KEYS,NOSE_EXPRESSIONS,neutralFace,sampleExpression} from '../../../packages/pet-core/src/face-control.ts';
 import type {FaceKey,FaceExpression} from '../../../packages/pet-core/src/face-control.ts';
 import {createFaceRuntime,isFaceAsset} from '../../../packages/pet-core/src/face-runtime.ts';
+import {createBodyFaceLayer,createFaceTimeline} from '../../../packages/pet-core/src/body-face-layer.ts';
 if(new URLSearchParams(location.search).get('probe')==='1'){
  document.title='M1-02 · 母版与减面候选对照';document.querySelector('h1')!.textContent='M1-02 · 母版 / 减面候选对照';
  for(const [id,title,label] of [['f1','Meshy 冻结母版','选择原始 Meshy GLB'],['f2','减面候选','选择候选 GLB']]){
@@ -24,21 +25,26 @@ if(headMode){
   const panel=document.querySelector<HTMLElement>('[data-slot='+id+']')!;panel.querySelector('h2')!.textContent=title;
   const file=panel.querySelector<HTMLLabelElement>('.file')!;if(file.firstChild)file.firstChild.textContent=label+' ';
  }
- const last=document.querySelector('main > p:last-of-type');if(last)last.textContent='观察头颈、四肢和尾部；实时 IK 只用于已校验 V4.1/V4.2 的运动诊断，未完成生产级全身 Rig。';
+ const last=document.querySelector('main > p:last-of-type');if(last)last.textContent='观察头颈、四肢和尾部；实时 IK 只用于已校验 V4.1/V4.2/V6.2 的运动诊断，未完成生产级全身 Rig。';
 }
 const ikMode=document.querySelector<HTMLSelectElement>('#ik-mode')!,ikStatus=document.querySelector<HTMLElement>('#ik-status')!;
 let footRuntime:ReturnType<typeof createFootRuntime>|undefined;
 let verifiedRuntime:VerifiedIK=false;
 const faceEnable=document.querySelector<HTMLInputElement>('#face-enable')!,facePreset=document.querySelector<HTMLSelectElement>('#face-preset')!,faceNeutral=document.querySelector<HTMLButtonElement>('#face-neutral')!,faceStatus=document.querySelector<HTMLElement>('#face-status')!,faceInputBox=document.querySelector<HTMLElement>('#face-inputs')!;
 let faceRuntime:ReturnType<typeof createFaceRuntime>|undefined,manualFace=neutralFace();
+let bodyFaceLayer:ReturnType<typeof createBodyFaceLayer>|undefined;
+const faceTimeline=createFaceTimeline(),facePlay=document.querySelector<HTMLButtonElement>('#face-play')!,faceTime=document.querySelector<HTMLInputElement>('#face-time')!;
+function selectedExpression(){const n=facePreset.value as FaceExpression;return FACE_EXPRESSIONS.includes(n)?n:undefined;}
+function independentFace(){return !!bodyFaceLayer&&runtimeActive()&&faceEnable.checked&&!!selectedExpression();}
+function syncFaceClock(){const s=faceTimeline.getState();facePlay.disabled=faceTime.disabled=!independentFace();facePlay.textContent=s.playing?'暂停表情':'播放表情';faceTime.value=String(s.phase);}
 const faceInputs=new Map<FaceKey,HTMLInputElement>();
 const faceLabels:Record<FaceKey,string>={jaw:'张嘴',blinkPlus:'+X 眼睑',blinkMinus:'−X 眼睑',gazeX:'水平视线',gazeY:'垂直视线',earPlus:'+X 耳',earMinus:'−X 耳',mane:'鬃毛',tongue:'舌头',noseScrunch:'耸鼻',nostrilPlus:'+X 鼻翼',nostrilMinus:'−X 鼻翼'};
 for(const key of FACE_KEYS){const label=document.createElement('label'),input=document.createElement('input');input.type='range';input.min=['gazeX','gazeY','earPlus','earMinus','mane'].includes(key)?'-1':'0';input.max='1';input.step='.01';input.value='0';input.disabled=true;input.id='face-'+key;label.htmlFor=input.id;label.append(faceLabels[key]+' ',input);faceInputBox.append(label);faceInputs.set(key,input);input.addEventListener('input',()=>{manualFace[key]=Number(input.value);if(faceRuntime&&faceEnable.checked&&facePreset.value==='manual')seekMotion(phase);});}
-function updateFacePanel(){faceEnable.disabled=!faceRuntime;const enabled=!!faceRuntime&&faceEnable.checked;facePreset.disabled=!enabled;faceNeutral.disabled=!enabled;for(const [key,input] of faceInputs)input.disabled=!enabled||facePreset.value!=='manual'||(NOSE_KEYS.some(k=>k===key)&&!faceRuntime?.supportsNose);for(const option of facePreset.options)if(NOSE_EXPRESSIONS.some(k=>k===option.value))option.disabled=!faceRuntime?.supportsNose;}
-function resetFaceInputs(){manualFace=neutralFace();facePreset.value='manual';for(const input of faceInputs.values())input.value='0';}
-function releaseFace(){faceRuntime?.reset();faceRuntime=undefined;faceEnable.checked=false;resetFaceInputs();updateFacePanel();faceStatus.textContent='需要导入已验证的 V6.0 / V6.1 / V6.2 GLB。文件不上传。';}
-function applyFace(t:number){if(!faceRuntime||!faceEnable.checked)return;const preset=facePreset.value as FaceExpression;faceRuntime.apply(FACE_EXPRESSIONS.includes(preset)?sampleExpression(preset,t):manualFace);}
-function sequenceOptions(){for(const o of ikMode.options)if(isSequence(o.value)||isTravel(o.value))o.disabled=verifiedRuntime!=='v42';}
+function updateFacePanel(){faceEnable.disabled=!faceRuntime;const enabled=!!faceRuntime&&faceEnable.checked;facePreset.disabled=!enabled;faceNeutral.disabled=!enabled;for(const [key,input] of faceInputs)input.disabled=!enabled||facePreset.value!=='manual'||(NOSE_KEYS.some(k=>k===key)&&!faceRuntime?.supportsNose);for(const option of facePreset.options)if(NOSE_EXPRESSIONS.some(k=>k===option.value))option.disabled=!faceRuntime?.supportsNose;syncFaceClock();}
+function resetFaceInputs(){faceTimeline.select();manualFace=neutralFace();facePreset.value='manual';for(const input of faceInputs.values())input.value='0';}
+function releaseFace(){if(bodyFaceLayer)bodyFaceLayer.reset();else faceRuntime?.reset();bodyFaceLayer=undefined;faceRuntime=undefined;faceEnable.checked=false;resetFaceInputs();updateFacePanel();faceStatus.textContent='需要导入已验证的 V6.0 / V6.1 / V6.2 GLB。文件不上传。';}
+function applyFace(t:number){if(!faceRuntime||!faceEnable.checked)return;const preset=selectedExpression();if(runtimeActive()&&bodyFaceLayer){const s=faceTimeline.sample();bodyFaceLayer.apply(preset?s.face:manualFace,preset?s.headPitch:0);}else faceRuntime.apply(preset?sampleExpression(preset,t):manualFace);}
+function sequenceOptions(){for(const o of ikMode.options)if(isSequence(o.value)||isTravel(o.value))o.disabled=!supportsTravel(verifiedRuntime);}
 function runtimeActive(){return !!footRuntime&&(ikMode.value==='shift'||ikMode.value==='step'||isFiniteMotion(ikMode.value));}
 const sync=document.querySelector<HTMLInputElement>('#sync')!;
 const mode=document.querySelector<HTMLSelectElement>('#mode')!;
@@ -48,25 +54,34 @@ const slots:Slot[]=[];
 const clay=new T.MeshStandardMaterial({color:0xb9b9b9,roughness:.83});
 const wire=new T.MeshBasicMaterial({color:0x516c69,wireframe:true});
 let syncing=false,closed=false;
-let motionRoot:T.Object3D|undefined,motionSlot:Slot|undefined,mixer:T.AnimationMixer|undefined,action:T.AnimationAction|undefined,clips:T.AnimationClip[]=[],raf=0,last=0,phase=0;
-function stopMotion(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;playButton.textContent='播放';}
-function releaseMotion(){stopMotion();mixer?.stopAllAction();releaseFace();footRuntime?.reset();footRuntime=undefined;verifiedRuntime=false;sequenceOptions();ikMode.value='clip';ikMode.disabled=true;ikStatus.textContent='实时 IK 仅对精确 V4.1/V4.2 候选开放；原有 GLB 动画照常播放。';if(mixer&&motionRoot)mixer.uncacheRoot(motionRoot);mixer=undefined;action=undefined;motionRoot=undefined;motionSlot=undefined;clips=[];phase=0;clipSelect.replaceChildren();timeInput.value='0';for(const el of [clipSelect,playButton,restButton,timeInput])el.disabled=true;}
+let motionRoot:T.Object3D|undefined,motionSlot:Slot|undefined,mixer:T.AnimationMixer|undefined,action:T.AnimationAction|undefined,clips:T.AnimationClip[]=[],raf=0,last=0,phase=0,bodyPlaying=false;
+function syncPlayback(){playButton.textContent=bodyPlaying?'暂停':'播放';syncFaceClock();}
+function stopMotion(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;bodyPlaying=false;faceTimeline.pause();syncPlayback();}
+function scheduleMotion(){if(!raf&&(bodyPlaying||faceTimeline.getState().playing)&&!document.hidden){last=0;raf=requestAnimationFrame(tickMotion);}}
+function reconcilePlayback(){if(!bodyPlaying&&!faceTimeline.getState().playing){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}else scheduleMotion();syncPlayback();}
+function releaseMotion(){stopMotion();mixer?.stopAllAction();releaseFace();footRuntime?.reset();footRuntime=undefined;verifiedRuntime=false;sequenceOptions();ikMode.value='clip';ikMode.disabled=true;ikStatus.textContent='实时 IK 仅对精确 V4.1/V4.2/V6.2 候选开放；原有 GLB 动画照常播放。';if(mixer&&motionRoot)mixer.uncacheRoot(motionRoot);mixer=undefined;action=undefined;motionRoot=undefined;motionSlot=undefined;clips=[];phase=0;clipSelect.replaceChildren();timeInput.value='0';for(const el of [clipSelect,playButton,restButton,timeInput])el.disabled=true;}
 function seekMotion(t:number){if(!motionSlot)return;phase=T.MathUtils.clamp(t,0,1);
  if(footRuntime&&(ikMode.value==='shift'||ikMode.value==='step'||isFiniteMotion(ikMode.value))){
   const p=footRuntime.apply(ikMode.value,phase);ikStatus.textContent='实时 IK | 支撑脚 '+p.support.filter(Boolean).length+' / 2 | 目标最大误差 '+Math.max(...p.solutions.map(s=>s.error)).toExponential(2)+' | 可达限制 '+p.solutions.filter(s=>s.clamped).length+('yaw' in p?' | 转向 '+T.MathUtils.radToDeg(p.yaw).toFixed(1)+'°':'')+('travel' in p?' | 行走距离 '+Number(p.travel).toFixed(3):'');
  }else{if(!mixer||!action)return;action.time=phase*action.getClip().duration;mixer.update(0);}
  applyFace(phase);timeInput.value=String(phase);render(motionSlot);}
-function chooseMotion(){if((isSequence(ikMode.value)||isTravel(ikMode.value))&&verifiedRuntime!=='v42')ikMode.value='clip';stopMotion();mixer?.stopAllAction();faceRuntime?.reset();footRuntime?.reset();action=undefined;clipSelect.disabled=runtimeActive()||!clips.length;if(runtimeActive()){seekMotion(0);return;}if(footRuntime)ikStatus.textContent='已核对资产 SHA-256，可切换实时 IK；90° 序列及位移行走仅限 V4.2。';const clip=clips[Number(clipSelect.value)];if(!mixer||!clip)return;action=mixer.clipAction(clip);action.reset().play();action.paused=true;seekMotion(0);}
-function attachMotion(s:Slot,root:T.Object3D,animations:T.AnimationClip[],verifiedIK:VerifiedIK,verifiedFace:boolean){if(!headMode||s.el.dataset.slot!=='f2')return;releaseMotion();clips=animations.filter(c=>Number.isFinite(c.duration)&&c.duration>0);if(!clips.length)return;motionRoot=root;motionSlot=s;mixer=new T.AnimationMixer(root);root.traverse(o=>{if(o instanceof T.SkinnedMesh)o.frustumCulled=false;});clips.forEach((c,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=c.name||'Clip '+(i+1);clipSelect.append(o);});for(const el of [clipSelect,playButton,restButton,timeInput])el.disabled=false;if(verifiedIK){try{footRuntime=createFootRuntime(root);verifiedRuntime=verifiedIK;sequenceOptions();ikMode.disabled=false;}catch(e){ikStatus.textContent='IK 初始化失败：'+String(e);}}if(verifiedFace){try{faceRuntime=createFaceRuntime(root);faceStatus.textContent=faceRuntime.supportsNose?'已核对 V6.2 SHA-256，十二项面部控制可用。':'已核对 V6.0 / V6.1 SHA-256，九项面部控制可用；鼻部功能仅 V6.2。';}catch(e){faceStatus.textContent='面部控制初始化失败：'+String(e);}}updateFacePanel();chooseMotion();}
-function tickMotion(now:number){raf=0;if(closed||document.hidden||(!action&&!runtimeActive())||!motionSlot||motionSlot.renderer.getContext().isContextLost()){stopMotion();return;}const dt=last?Math.min((now-last)/1000,.1):0;last=now;const turning=runtimeActive()&&isFiniteMotion(ikMode.value);const next=phase+dt/(turning?finiteMotionDuration(ikMode.value):runtimeActive()?2:(action?.getClip().duration??2));seekMotion(turning?Math.min(1,next):next%1);if(turning&&next>=1){stopMotion();return;}raf=requestAnimationFrame(tickMotion);}
+function chooseMotion(){if((isSequence(ikMode.value)||isTravel(ikMode.value))&&!supportsTravel(verifiedRuntime))ikMode.value='clip';stopMotion();mixer?.stopAllAction();if(bodyFaceLayer)bodyFaceLayer.reset();else faceRuntime?.reset();footRuntime?.reset();faceTimeline.select(selectedExpression());action=undefined;clipSelect.disabled=runtimeActive()||!clips.length;updateFacePanel();if(runtimeActive()){seekMotion(0);return;}if(footRuntime)ikStatus.textContent='已核对资产 SHA-256，可切换实时 IK；90° 序列及位移行走支持 V4.2 / V6.2。';const clip=clips[Number(clipSelect.value)];if(!mixer||!clip)return;action=mixer.clipAction(clip);action.reset().play();action.paused=true;seekMotion(0);}
+function attachMotion(s:Slot,root:T.Object3D,animations:T.AnimationClip[],verifiedIK:VerifiedIK,verifiedFace:boolean){if(!headMode||s.el.dataset.slot!=='f2')return;releaseMotion();clips=animations.filter(c=>Number.isFinite(c.duration)&&c.duration>0);if(!clips.length)return;motionRoot=root;motionSlot=s;mixer=new T.AnimationMixer(root);root.traverse(o=>{if(o instanceof T.SkinnedMesh)o.frustumCulled=false;});clips.forEach((c,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=c.name||'Clip '+(i+1);clipSelect.append(o);});for(const el of [clipSelect,playButton,restButton,timeInput])el.disabled=false;if(verifiedIK){try{footRuntime=createFootRuntime(root);verifiedRuntime=verifiedIK;sequenceOptions();ikMode.disabled=false;}catch(e){ikStatus.textContent='IK 初始化失败：'+String(e);}}if(verifiedFace){try{faceRuntime=createFaceRuntime(root);faceStatus.textContent=faceRuntime.supportsNose?'已核对 V6.2 SHA-256，十二项面部控制可用。':'已核对 V6.0 / V6.1 SHA-256，九项面部控制可用；鼻部功能仅 V6.2。';}catch(e){faceStatus.textContent='面部控制初始化失败：'+String(e);}}if(verifiedRuntime==='v62'){try{if(!faceRuntime?.supportsNose)throw Error('需要完整 V6.2 面部绑定');bodyFaceLayer=createBodyFaceLayer(root,faceRuntime);}catch(e){footRuntime?.reset();footRuntime=undefined;verifiedRuntime=false;sequenceOptions();ikMode.disabled=true;ikStatus.textContent='全身与面部组合初始化失败：'+String(e);}}updateFacePanel();chooseMotion();}
+function tickMotion(now:number){raf=0;if(closed||document.hidden||(!action&&!runtimeActive())||!motionSlot||motionSlot.renderer.getContext().isContextLost()){stopMotion();return;}const dt=last?Math.min((now-last)/1000,.1):0;last=now;
+ if(bodyPlaying){const finite=runtimeActive()&&isFiniteMotion(ikMode.value),next=phase+dt/(finite?finiteMotionDuration(ikMode.value):runtimeActive()?2:(action?.getClip().duration??2));phase=finite?Math.min(1,next):next%1;if(finite&&next>=1)bodyPlaying=false;}
+ if(independentFace())faceTimeline.advance(dt);else faceTimeline.pause();
+ seekMotion(phase);syncPlayback();if(bodyPlaying||faceTimeline.getState().playing)raf=requestAnimationFrame(tickMotion);else last=0;
+}
 clipSelect.addEventListener('change',chooseMotion);
 ikMode.addEventListener('change',chooseMotion);
-faceEnable.addEventListener('change',()=>{if(!faceRuntime)return;const p=phase,playing=!!raf;updateFacePanel();chooseMotion();seekMotion(p);if(playing)playButton.click();});
-facePreset.addEventListener('change',()=>{updateFacePanel();if(!faceRuntime||!faceEnable.checked)return;if(faceRuntime.supportsNose&&NOSE_EXPRESSIONS.some(n=>n===facePreset.value)){const i=clips.findIndex(c=>c.name==='Face '+facePreset.value);if(i>=0){const playing=!!raf;clipSelect.value=String(i);chooseMotion();if(playing)playButton.click();return;}}seekMotion(phase);});
-faceNeutral.addEventListener('click',()=>{resetFaceInputs();updateFacePanel();if(faceRuntime&&faceEnable.checked)seekMotion(phase);});
-playButton.addEventListener('click',()=>{if(raf){stopMotion();return;}if((!action&&!runtimeActive())||document.hidden)return;if(runtimeActive()&&isFiniteMotion(ikMode.value)&&phase>=1)seekMotion(0);playButton.textContent='暂停';last=0;raf=requestAnimationFrame(tickMotion);});
-restButton.addEventListener('click',()=>{stopMotion();seekMotion(0);});
-timeInput.addEventListener('input',()=>{stopMotion();seekMotion(Number(timeInput.value));});
+faceEnable.addEventListener('change',()=>{if(!faceRuntime)return;if(runtimeActive()&&bodyFaceLayer){if(!faceEnable.checked){faceTimeline.pause();bodyFaceLayer.reset();}else faceTimeline.select(selectedExpression());updateFacePanel();seekMotion(phase);reconcilePlayback();return;}const p=phase,playing=bodyPlaying;chooseMotion();seekMotion(p);if(playing){bodyPlaying=true;reconcilePlayback();}});
+facePreset.addEventListener('change',()=>{if(!faceRuntime||!faceEnable.checked)return;if(runtimeActive()&&bodyFaceLayer){faceTimeline.select(selectedExpression());updateFacePanel();seekMotion(phase);reconcilePlayback();return;}updateFacePanel();if(faceRuntime.supportsNose&&NOSE_EXPRESSIONS.some(n=>n===facePreset.value)){const i=clips.findIndex(c=>c.name==='Face '+facePreset.value);if(i>=0){const playing=bodyPlaying;clipSelect.value=String(i);chooseMotion();if(playing){bodyPlaying=true;reconcilePlayback();}return;}}seekMotion(phase);});
+faceNeutral.addEventListener('click',()=>{resetFaceInputs();updateFacePanel();if(faceRuntime&&faceEnable.checked)seekMotion(phase);reconcilePlayback();});
+facePlay.addEventListener('click',()=>{if(!independentFace()||document.hidden)return;if(faceTimeline.getState().playing)faceTimeline.pause();else faceTimeline.play();seekMotion(phase);reconcilePlayback();});
+faceTime.addEventListener('input',()=>{if(!independentFace())return;faceTimeline.seek(Number(faceTime.value));seekMotion(phase);reconcilePlayback();});
+playButton.addEventListener('click',()=>{if(bodyPlaying){bodyPlaying=false;reconcilePlayback();return;}if((!action&&!runtimeActive())||document.hidden)return;if(runtimeActive()&&isFiniteMotion(ikMode.value)&&phase>=1)seekMotion(0);bodyPlaying=true;reconcilePlayback();});
+restButton.addEventListener('click',()=>{bodyPlaying=false;seekMotion(0);reconcilePlayback();});
+timeInput.addEventListener('input',()=>{bodyPlaying=false;seekMotion(Number(timeInput.value));reconcilePlayback();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMotion();});
 window.addEventListener('pagehide',stopMotion);
 function render(s:Slot){if(!s.closed&&!document.hidden&&!s.renderer.getContext().isContextLost())s.renderer.render(s.scene,s.camera)}

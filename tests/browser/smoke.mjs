@@ -224,7 +224,7 @@ try{
   await cdp('Page.navigate',{url:url+'asset-compare.html?headprobe=1'});
   await waitFor(async()=>{try{return await evaluate("!document.querySelector('#head-motion').hidden&&document.querySelector('#head-play').disabled&&document.querySelectorAll('.stage canvas').length===2");}catch{return false;}},'head motion empty viewer');
   check('head controls disabled without real asset',await evaluate("document.querySelector('#ik-mode').disabled"),null);
-  check('facial controls disabled without exact asset',await evaluate("document.querySelector('#face-enable').disabled&&document.querySelector('#face-preset').disabled&&document.querySelectorAll('#face-inputs input:disabled').length===12"),null);
+  check('facial controls disabled without exact asset',await evaluate("document.querySelector('#face-enable').disabled&&document.querySelector('#face-preset').disabled&&document.querySelectorAll('#face-inputs input:disabled').length===12&&document.querySelector('#face-play').disabled&&document.querySelector('#face-time').disabled"),null);
   const motionFixture=(()=>{
     const arrays=[new Float32Array([-1,-1,0,1,-1,0,0,1,0]),new Float32Array([0,.5,1]),new Float32Array([0,0,0,0,.3,0,0,0,0])];
     let offset=0;const views=arrays.map(a=>{const v={buffer:0,byteOffset:offset,byteLength:a.byteLength};offset+=a.byteLength;return v});
