@@ -1,0 +1,103 @@
+{
+  "sourceHash": "121952b88fa806ca9de5abc57f44d079208f4abe89254fdff2e0e5521d993a50",
+  "asset": {
+    "sha256": "6b8371cbe0f9d9b52f3bb64e08a5429b19d192f32237d4ff0b75fc9cee2f6c8c",
+    "bytes": 11714476,
+    "joints": 24,
+    "clips": 31,
+    "triangles": 39998,
+    "vertices": 30835,
+    "repeatHashIdentical": true
+  },
+  "affectedVertices": 5957,
+  "newJointWeightedVertices": {
+    "posX_ear": 623,
+    "negX_ear": 647,
+    "posX_mane": 1024,
+    "negX_mane": 973,
+    "rear_mane": 3041
+  },
+  "familyMassMaxError": 4.284083843231201e-8,
+  "protectedCoordinateRegionVertices": 10516,
+  "oldClips": {
+    "count": 25,
+    "samplesPerClip": 9,
+    "maxVertexDelta": 4.3593928979807125e-8
+  },
+  "newClips": {
+    "samplesPerClip": 17,
+    "comparison": "original rest or corresponding base head pose for compound",
+    "metrics": [
+      {
+        "name": "Ear +X flick",
+        "maxEdgesOver20": 34,
+        "maxRatio": 1.6229604753907887,
+        "minRatio": 0.6717592014339392,
+        "zeroArea": 0
+      },
+      {
+        "name": "Ear -X flick",
+        "maxEdgesOver20": 29,
+        "maxRatio": 1.5344033359513816,
+        "minRatio": 0.727203422585685,
+        "zeroArea": 0
+      },
+      {
+        "name": "Both ears perk",
+        "maxEdgesOver20": 10,
+        "maxRatio": 1.2170314077825917,
+        "minRatio": 0.6355585754482612,
+        "zeroArea": 0
+      },
+      {
+        "name": "Mane sway +",
+        "maxEdgesOver20": 320,
+        "maxRatio": 1.3907209247087058,
+        "minRatio": 0.6025412847862884,
+        "zeroArea": 0
+      },
+      {
+        "name": "Mane sway -",
+        "maxEdgesOver20": 306,
+        "maxRatio": 1.399555494259693,
+        "minRatio": 0.6116874949294323,
+        "zeroArea": 0
+      },
+      {
+        "name": "Head +60 with ear mane follow",
+        "maxEdgesOver20": 315,
+        "maxRatio": 1.4120011946998743,
+        "minRatio": 0.6116870864362561,
+        "zeroArea": 0
+      }
+    ],
+    "protectedMaxDelta": 6.232322814084759e-8
+  },
+  "eyes": {
+    "meshCount": 1,
+    "primitiveCount": 1,
+    "materialCount": 1,
+    "morphTargets": 0,
+    "weldedVertices": 19997,
+    "connectedComponents": 1,
+    "roi": [
+      {
+        "signX": 1,
+        "weldedVertices": 203,
+        "crossingEdges": 83
+      },
+      {
+        "signX": -1,
+        "weldedVertices": 198,
+        "crossingEdges": 85
+      }
+    ],
+    "roiDefinition": "Provisional coordinate boxes, not anatomical segmentation."
+  },
+  "limitations": [
+    "Baked head-detail probes only. No true PBR render or self-intersection test.",
+    "Coordinate masks not exact segmentation. Original face/horn proxy is coordinate-based.",
+    "V5 intentionally not runtime IK allowlisted until full adapter and pose validation; use V4.2 for runtime tests.",
+    "No separate eyeballs, eyelids, blinking or expression morphs. No Blender source or production rig."
+  ]
+}
