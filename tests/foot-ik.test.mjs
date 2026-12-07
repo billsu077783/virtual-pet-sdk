@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {solveLeg,solveMotion,fromTo} from '../apps/pet-lab/src/foot-ik.ts';
+const legs=[{hip:[.24,-.59,.28],knee:[.26,-.74,.39],ankle:[.26,-.88,.32]},{hip:[-.24,-.59,.28],knee:[-.26,-.74,.39],ankle:[-.26,-.88,.32]}];
+const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+const close=(a,b,e=1e-8)=>assert.ok(Math.abs(a-b)<e,`${a} != ${b}`);
+test('rest reconstruction and normalized quaternions',()=>{for(const l of legs){const r=solveLeg(l,[0,0,0],l.ankle);close(dist(r.knee,l.knee),0);close(dist(r.ankle,l.ankle),0);close(Math.hypot(...r.hipRotation),1);close(Math.hypot(...r.kneeRotation),1);}});
+test('unreachable target clamps without stretching',()=>{const l=legs[0],r=solveLeg(l,[0,0,0],[4,-2,3]);assert.ok(r.clamped&&r.error>1);close(dist(r.hip,r.knee),dist(l.hip,l.knee));close(dist(r.knee,r.ankle),dist(l.knee,l.ankle));});
+test('degenerate and invalid input rejected; antiparallel quaternion valid',()=>{assert.throws(()=>solveLeg({...legs[0],knee:legs[0].hip},[0,0,0],legs[0].ankle));assert.throws(()=>solveMotion(legs,'shift',NaN));const q=fromTo([1,0,0],[-1,0,0]);close(Math.hypot(...q),1);close(q[3],0);});
+for(const mode of ['shift','step'])test(mode+': 1001 phases, planted feet and link lengths',()=>{for(let i=0;i<=1000;i++){const r=solveMotion(legs,mode,i/1000);assert.ok(r.support.some(Boolean));for(let k=0;k<2;k++){const x=r.solutions[k],l=legs[k];assert.ok(!x.clamped,mode+' '+i+' '+k);close(x.error,0);close(dist(x.hip,x.knee),dist(l.hip,l.knee));close(dist(x.knee,x.ankle),dist(l.knee,l.ankle));if(r.support[k])close(dist(x.ankle,l.ankle),0);}}});
+test('cycle returns to rest and alternating swing never lifts both feet',()=>{for(const phase of [0,.5,1]){const x=solveMotion(legs,'step',phase);assert.ok(x.support.every(Boolean));close(Math.hypot(...x.offset),0);}const a=solveMotion(legs,'step',.25),b=solveMotion(legs,'step',.75);assert.deepEqual(a.support,[false,true]);assert.deepEqual(b.support,[true,false]);assert.ok(a.feet[0][1]>.02&&b.feet[1][1]>.02);});

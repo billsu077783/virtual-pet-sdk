@@ -223,7 +223,7 @@ try{
   await screenshot('dual-intake-empty');
   await cdp('Page.navigate',{url:url+'asset-compare.html?headprobe=1'});
   await waitFor(async()=>{try{return await evaluate("!document.querySelector('#head-motion').hidden&&document.querySelector('#head-play').disabled&&document.querySelectorAll('.stage canvas').length===2");}catch{return false;}},'head motion empty viewer');
-  check('head controls disabled without real asset',true,null);
+  check('head controls disabled without real asset',await evaluate("document.querySelector('#ik-mode').disabled"),null);
   const motionFixture=(()=>{
     const arrays=[new Float32Array([-1,-1,0,1,-1,0,0,1,0]),new Float32Array([0,.5,1]),new Float32Array([0,0,0,0,.3,0,0,0,0])];
     let offset=0;const views=arrays.map(a=>{const v={buffer:0,byteOffset:offset,byteLength:a.byteLength};offset+=a.byteLength;return v});
@@ -232,6 +232,7 @@ try{
   })();
   await evaluate("(()=>{const b=Uint8Array.from(atob("+JSON.stringify(motionFixture)+"),c=>c.charCodeAt(0));const d=new DataTransfer();d.items.add(new File([b],'synthetic-animation.glb'));const i=document.querySelector('[data-slot=f2] input');i.files=d.files;i.dispatchEvent(new Event('change'));})()");
   await waitFor(async()=>await evaluate("!document.querySelector('#head-play').disabled&&document.querySelector('#head-clip').options.length===1"),'local animation fixture loaded');
+  check('unverified animation fixture cannot activate IK',await evaluate("document.querySelector('#ik-mode').disabled"),null);
   await click('#head-play');
   await waitFor(async()=>await evaluate("Number(document.querySelector('#head-time').value)>0.02"),'animation play progresses');
   await click('#head-play');
