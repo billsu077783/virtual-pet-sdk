@@ -1,5 +1,15 @@
 name: Deploy Lab (main)
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/**'
+      - 'apps/**'
+      - 'tests/**'
+      - 'package*.json'
+      - 'tsconfig.json'
+      - '.nvmrc'
+      - '.github/workflows/**'
   workflow_dispatch:
 permissions:
   contents: read

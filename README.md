@@ -1,10 +1,14 @@
 # Virtual Pet SDK
 
-Web First 的跨平台 3D 虚拟桌宠组件。第一目标是完成一只可爱、自然、有生命感的标准小龙，再基于实际成果提炼多种角色的定制与生成能力。**不是自研渲染引擎。**
+面向 App 与 Web 的跨平台 3D 虚拟桌宠 SDK（交付跨平台，核心语言与技术栈不受宿主框架限制）。第一目标是完成一只可爱、自然、有生命感的标准小龙，再基于实际成果提炼多种角色的定制与生成能力。**不是自研渲染引擎。**
 
 当前版本：`0.0.1`，M0 初始框架。Three.js 程序化几何占位原型，不是最终小龙造型。Flutter 与 React Native 真机适配尚未实现；没有发布 SDK 或 Pages 预览。
 
-## 本地运行
+## 技术路线
+
+当前 TypeScript + Three.js + Vite 是可替换的验证原型，不是最终 SDK 的强制选型。允许 C++、Rust、C#、其他合适语言及成熟引擎；可通过 Native/FFI、WASM、WebView 或其他可行方式交付。优先以角色质量、开发效率、实际嵌入可行性、性能与维护成本决策，M0 比较并验证后再冻结。详见 [技术选型原则](docs/TECHNOLOGY_SELECTION.md)。
+
+## 本地运行（当前 Web 原型）
 
 需要 Node.js 22.16+、npm 10+，支持 WebGL 2 的浏览器。
 
@@ -50,6 +54,7 @@ pet.dispose();
 
 - [项目范围与路线图](docs/ROADMAP.md)
 - [技术架构](docs/ARCHITECTURE.md)
+- [技术选型原则](docs/TECHNOLOGY_SELECTION.md)
 - [跨平台嵌入契约](docs/INTEGRATION.md)
 - [开发与验收规范](docs/DEVELOPMENT.md)
 - [任务跟踪](docs/TRACKER.md)

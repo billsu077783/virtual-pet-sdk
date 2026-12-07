@@ -5,12 +5,12 @@
 
 ## 挂载契约
 `pet.root -> animatedHead -> headAnchor -> accessoryRoot`
-- 锚点由标准角色提供，采用头部局部坐标；可由骨骼或普通 Group 承载，不能绑定世界坐标或屏幕坐标。
+- 锚点由标准角色提供，采用头部局部坐标；可由骨骼或等效场景节点（例如 Three.js Group）承载，不能绑定世界坐标或屏幕坐标。
 - 锚点位置、旋转及尺寸以最终角色为准；饰品有自身局部偏移/比例。刚性饰品跟随头部位姿，并根据实际局部形变补偿锚点，不直接复制身体蒙皮或任意非均匀压缩；以跳跃、歪头、睡眠等姿态验证贴合。
 - 饰品与角色网格、动作及状态解耦，不重建角色，不中断动画，不替换身体材质。优先保持宠物既有点击行为，饰品命中可映射到宠物；不新增独立手势。
 - 两个内置饰品 ID 对应本地生成工厂；不接受任意 URL 或脚本。未来根据实际需求决定 GLB 与配置扩展。
 
-## 计划公共 API
+## 计划公共 API（TypeScript 示例仅描述语义，不限定核心语言）
 ```ts
 type AccessorySlot = 'head';
 type HeadAccessoryId = 'test-hat' | 'test-crown';
@@ -21,10 +21,10 @@ pet.unequipAccessory('head');
 pet.getAccessories(); // { head: null | HeadAccessoryId }
 ```
 
-佩戴/替换应先校验并成功创建新实例，再原子替换旧实例；异常保留原实例与状态。卸下为空时、重复佩戴同 ID 时均幂等。错误包括 unsupported_slot、unknown_accessory、creation_failed、disposed。成功发生真实变更才触发 `accessoryChanged`（slot、previousId、accessoryId），错误经统一结果契约返回。核心状态快照包含当前装备 ID；生命周期暂停/恢复、WebGL context restore 不应清空装备。新实例可由宿主在 ready 后传回已保存 ID；V1 不要求自建持久化数据库。
+佩戴/替换应先校验并成功创建新实例，再原子替换旧实例；异常保留原实例与状态。卸下为空时、重复佩戴同 ID 时均幂等。错误包括 unsupported_slot、unknown_accessory、creation_failed、disposed。成功发生真实变更才触发 `accessoryChanged`（slot、previousId、accessoryId），错误经统一结果契约返回。核心状态快照包含当前装备 ID；生命周期暂停/恢复、GPU 上下文或渲染设备恢复不应清空装备。新实例可由宿主在 ready 后传回已保存 ID；V1 不要求自建持久化数据库。
 
 ## 资源与跨端
-饰品实例独占资源在替换、卸下、dispose 时释放；共享材质/几何不得误释放。禁止额外渲染循环或逐帧桥接。Lab 提供选择器和当前 ID，使用同一个核心 API；Flutter 与 RN 的 WebView / Web 适配只转发白名单 ID 和事件，所有资源本地可用。
+饰品实例独占资源在替换、卸下、dispose 时释放；共享材质/几何不得误释放。禁止额外渲染循环或逐帧桥接。Lab 提供选择器和当前 ID，使用同一个核心 API；Flutter、RN、Web 的宿主适配只转发白名单 ID 和事件（WebView/Native/WASM 均可），所有资源本地可用。
 
 ## 任务和验收
 - M1：确定头部锚点和坐标、比例、头部形变规则，保留无饰品默认视觉。
