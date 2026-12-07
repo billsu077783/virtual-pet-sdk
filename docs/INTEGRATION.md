@@ -26,6 +26,10 @@ JSON 对象，`version:1`、`id` 请求关联、`type` 为 command/result/event�
 
 消息仅传指令和低频事件，不逐帧传坐标、顶点或图像。明确 readiness 握手、超时、错误响应、协议版本和 dispose 后行为。统一 CSS 像素坐标与原点。渲染区域内的透明像素可能仍占据 WebView 的矩形手势区域；需要宿主约定占位、覆盖层或命中策略，不保证跨端原生点击穿透。
 
+## 头饰 API（计划，M3 实现核心，M8 验证全部宿主）
+
+`equipAccessory('head', accessoryId)`、`unequipAccessory('head')`、`getAccessories()`、`accessoryChanged` 事件；初期仅 `head` 与内置 ID 白名单。佩戴/替换为原子操作，失败保留原饰品，重复操作幂等；事件携带 slot、previousId、accessoryId（卸下为 null）。通过 v1 bridge 转发统一命令及结果/错误；宿主可保存并在新实例 ready 后恢复 ID，暂停/恢复和 context restore 保持当前头饰。严禁传任意 URL、脚本或原生对象。详见 ACCESSORIES.md。
+
 ## 官方文档入口
 
 - https://threejs.org/docs/

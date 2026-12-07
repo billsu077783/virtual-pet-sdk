@@ -7,6 +7,9 @@
 | M0-03 Flutter demo（iOS/Android/Web） | 未开始 | 无 |
 | M0-04 RN demo（iOS/Android/Web） | 未开始 | 无 |
 | M0-05 跨端性能、离线与验收 | 未开始 | 无 |
-| M1–M9 | 未开始 | 无 |
+| M1-ACCESSORY-ANCHOR 头部锚点 | 计划新增，未开始 | 依赖 M0 完成及标准小龙造型 |
+| M3-ACCESSORY-HEAD 单头饰插槽测试 | 计划新增，未开始 | 依赖 M1 锚点和 M3 头部运动；验收见 ACCESSORIES.md |
+| M8/M9 头饰跨端接口与性能回归 | 计划新增，未开始 | 依赖头饰核心验收 |
+| M1–M9 其他任务 | 未开始 | 无 |
 
 远程仓库已初始化；CI 结果待核实，预览尚未部署。M0 未通过；不要更新为已验收。见 ROADMAP 与 DEVELOPMENT。

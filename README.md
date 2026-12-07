@@ -42,6 +42,10 @@ pet.resume();
 pet.dispose();
 ```
 
+## 饰品（V1 计划，尚未实现）
+
+标准小龙支持可选的 `head` 头饰插槽，运行时佩戴、替换、卸下，不重建宠物或重置动作。首期仅一个插槽、同时一件头饰；采用本地程序化 3D 测试饰品，Web、Flutter、RN 共享同一逻辑。详见 [饰品需求与验收](docs/ACCESSORIES.md)。
+
 ## 文档
 
 - [项目范围与路线图](docs/ROADMAP.md)
