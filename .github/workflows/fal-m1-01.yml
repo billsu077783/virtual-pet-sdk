@@ -1,0 +1,73 @@
+name: M1-01 fal asset generation
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        description: "probe (no inference), generate (one paid request), resume (existing ID)"
+        options: [probe, generate, resume]
+        default: probe
+      confirm_paid:
+        type: boolean
+        default: false
+        description: "Authorize exactly one paid Meshy request"
+      request_id:
+        type: string
+        default: ""
+        description: "Existing fal request ID for resume only"
+permissions:
+  contents: read
+concurrency:
+  group: fal-m1-01
+  cancel-in-progress: false
+jobs:
+  fal:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate explicit paid authorization
+        env:
+          MODE: ${{ inputs.mode }}
+          CONFIRM: ${{ inputs.confirm_paid }}
+        run: |
+          if [ "$MODE" = generate ] && [ "$CONFIRM" != true ]; then
+            echo "Paid generation must be explicitly confirmed."
+            exit 1
+          fi
+      - name: Execute official fal queue request
+        env:
+          MODE: ${{ inputs.mode }}
+          REQUEST_ID: ${{ inputs.request_id }}
+          FAL_KEY: ${{ secrets.FAL_KEY }}
+          FAL_REF_FRONT_1: ${{ secrets.FAL_REF_FRONT_1 }}
+          FAL_REF_FRONT_2: ${{ secrets.FAL_REF_FRONT_2 }}
+          FAL_REF_FRONT_3: ${{ secrets.FAL_REF_FRONT_3 }}
+          FAL_REF_FRONT_4: ${{ secrets.FAL_REF_FRONT_4 }}
+          FAL_REF_SIDE_1: ${{ secrets.FAL_REF_SIDE_1 }}
+          FAL_REF_SIDE_2: ${{ secrets.FAL_REF_SIDE_2 }}
+          FAL_REF_SIDE_3: ${{ secrets.FAL_REF_SIDE_3 }}
+          FAL_REF_SIDE_4: ${{ secrets.FAL_REF_SIDE_4 }}
+          FAL_REF_BACK_1: ${{ secrets.FAL_REF_BACK_1 }}
+          FAL_REF_BACK_2: ${{ secrets.FAL_REF_BACK_2 }}
+          FAL_REF_BACK_3: ${{ secrets.FAL_REF_BACK_3 }}
+          FAL_REF_BACK_4: ${{ secrets.FAL_REF_BACK_4 }}
+          FAL_REF_THREE_QUARTER_1: ${{ secrets.FAL_REF_THREE_QUARTER_1 }}
+          FAL_REF_THREE_QUARTER_2: ${{ secrets.FAL_REF_THREE_QUARTER_2 }}
+          FAL_REF_THREE_QUARTER_3: ${{ secrets.FAL_REF_THREE_QUARTER_3 }}
+          FAL_REF_THREE_QUARTER_4: ${{ secrets.FAL_REF_THREE_QUARTER_4 }}
+        run: python3 tools/modeling/fal_generate.py --mode "$MODE" --request-id "$REQUEST_ID"
+      - name: Save request receipt and validated GLB
+        if: always() && inputs.mode != 'probe'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fal-m1-01-${{ github.run_id }}
+          path: |
+            fal-output/receipt.json
+            fal-output/asset-report.json
+            fal-output/*.glb
+          if-no-files-found: warn
+          retention-days: 30
