@@ -188,6 +188,28 @@ try{
   await evaluate("(()=>{const b=document.querySelector('#background');b.value='black';b.dispatchEvent(new Event('change'));})()");
   check('dual background applied to both panels',await evaluate("Array.from(document.querySelectorAll('.stage')).every(e=>e.dataset.bg==='black')"),null);
   await screenshot('dual-intake-empty');
+  await cdp('Page.navigate',{url:url+'asset-compare.html?headprobe=1'});
+  await waitFor(async()=>{try{return await evaluate("!document.querySelector('#head-motion').hidden&&document.querySelector('#head-play').disabled&&document.querySelectorAll('.stage canvas').length===2");}catch{return false;}},'head motion empty viewer');
+  check('head controls disabled without real asset',true,null);
+  const motionFixture=(()=>{
+    const arrays=[new Float32Array([-1,-1,0,1,-1,0,0,1,0]),new Float32Array([0,.5,1]),new Float32Array([0,0,0,0,.3,0,0,0,0])];
+    let offset=0;const views=arrays.map(a=>{const v={buffer:0,byteOffset:offset,byteLength:a.byteLength};offset+=a.byteLength;return v});
+    const j={asset:{version:'2.0'},buffers:[{byteLength:offset}],bufferViews:views,accessors:[{bufferView:0,componentType:5126,count:3,type:'VEC3',min:[-1,-1,0],max:[1,1,0]},{bufferView:1,componentType:5126,count:3,type:'SCALAR',min:[0],max:[1]},{bufferView:2,componentType:5126,count:3,type:'VEC3'}],meshes:[{primitives:[{attributes:{POSITION:0}}]}],nodes:[{mesh:0,name:'fixture'}],scenes:[{nodes:[0]}],scene:0,animations:[{name:'Test clip',samplers:[{input:1,output:2,interpolation:'LINEAR'}],channels:[{sampler:0,target:{node:0,path:'translation'}}]}]};
+    const raw=Buffer.from(JSON.stringify(j)),len=(raw.length+3)&~3;const b=Buffer.alloc(28+len+offset);b.write('glTF');b.writeUInt32LE(2,4);b.writeUInt32LE(b.length,8);b.writeUInt32LE(len,12);b.write('JSON',16);b.fill(32,20,20+len);raw.copy(b,20);b.writeUInt32LE(offset,20+len);b.writeUInt32LE(0x004e4942,24+len);let at=28+len;for(const a of arrays){Buffer.from(a.buffer).copy(b,at);at+=a.byteLength;}return b.toString('base64');
+  })();
+  await evaluate("(()=>{const b=Uint8Array.from(atob("+JSON.stringify(motionFixture)+"),c=>c.charCodeAt(0));const d=new DataTransfer();d.items.add(new File([b],'synthetic-animation.glb'));const i=document.querySelector('[data-slot=f2] input');i.files=d.files;i.dispatchEvent(new Event('change'));})()");
+  await waitFor(async()=>await evaluate("!document.querySelector('#head-play').disabled&&document.querySelector('#head-clip').options.length===1"),'local animation fixture loaded');
+  await click('#head-play');
+  await waitFor(async()=>await evaluate("Number(document.querySelector('#head-time').value)>0.02"),'animation play progresses');
+  await click('#head-play');
+  const paused=await evaluate("document.querySelector('#head-time').value");await delay(200);
+  check('animation pauses',paused===await evaluate("document.querySelector('#head-time').value"),null);
+  await evaluate("(()=>{const t=document.querySelector('#head-time');t.value='.5';t.dispatchEvent(new Event('input'));})()");
+  check('animation seek',await evaluate("Number(document.querySelector('#head-time').value)===.5"),null);
+  await click('#head-rest');check('animation reset',await evaluate("Number(document.querySelector('#head-time').value)===0"),null);
+  await click('#head-play');await click('[data-slot=f2] [data-clear]');
+  check('animation clear releases controls',await evaluate("document.querySelector('#head-play').disabled&&document.querySelector('#head-clip').options.length===0"),null);
+  await screenshot('head-motion-empty');
   await cdp('Page.navigate',{url:url+'mesh-probe.html'});
   await waitFor(async()=>{try{return await evaluate("document.querySelector('#probe-status')?.textContent==='等待母版文件'&&document.querySelector('#generate')?.disabled");}catch{return false;}},'mesh probe ready');
   await evaluate("(()=>{const d=new DataTransfer();d.items.add(new File([new Uint8Array(24)],'invalid.glb'));const i=document.querySelector('#master');i.files=d.files;i.dispatchEvent(new Event('change'));})()");

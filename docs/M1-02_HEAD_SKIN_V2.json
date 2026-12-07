@@ -1,0 +1,113 @@
+{
+  "sourceHash": "8c346f86084de9fbd60ec9a480dbd82d303f6d015447457b28af781a6c1ceae2",
+  "triangles": 39998,
+  "vertices": 30835,
+  "v1": [
+    -0.24,
+    -0.08,
+    -0.14,
+    -0.07,
+    0,
+    0.18
+  ],
+  "v2": [
+    -0.34,
+    -0.08,
+    -0.14,
+    -0.07,
+    -0.25,
+    0.05
+  ],
+  "v1TransitionEdges": 3640,
+  "v2TransitionEdges": 6315,
+  "unionEdges": 6364,
+  "fixedHeadVertices": 17141,
+  "fixedLowerBodyVertices": 10529,
+  "fixedTailRegionVertices": 2502,
+  "seamWeightMaxDifference": 0,
+  "poseTests": [
+    {
+      "pose": "Yaw +15",
+      "edgesOver20Percent": {
+        "v1": 206,
+        "v2": 13
+      },
+      "p95Union": {
+        "v1": 0.1838714900676638,
+        "v2": 0.12891273905400474
+      },
+      "maxRatioUnion": {
+        "v1": 2.577527020105769,
+        "v2": 1.6744699709685558
+      },
+      "v2MinAnalyticalJacobian": 0.9655351245374008,
+      "v2ZeroAreaTriangles": 0,
+      "v2TailRegionDisplacement": 0
+    },
+    {
+      "pose": "Yaw -15",
+      "edgesOver20Percent": {
+        "v1": 224,
+        "v2": 16
+      },
+      "p95Union": {
+        "v1": 0.18270655727932886,
+        "v2": 0.13206303937546127
+      },
+      "maxRatioUnion": {
+        "v1": 2.486536314989552,
+        "v2": 1.674498366304868
+      },
+      "v2MinAnalyticalJacobian": 0.9669826272388602,
+      "v2ZeroAreaTriangles": 0,
+      "v2TailRegionDisplacement": 0
+    },
+    {
+      "pose": "Tilt +10",
+      "edgesOver20Percent": {
+        "v1": 73,
+        "v2": 9
+      },
+      "p95Union": {
+        "v1": 0.13114342509984045,
+        "v2": 0.10750192195471553
+      },
+      "maxRatioUnion": {
+        "v1": 1.2925928699460085,
+        "v2": 1.2135548017955025
+      },
+      "v2MinAnalyticalJacobian": 0.7140226955067857,
+      "v2ZeroAreaTriangles": 0,
+      "v2TailRegionDisplacement": 0
+    },
+    {
+      "pose": "Tilt -10",
+      "edgesOver20Percent": {
+        "v1": 68,
+        "v2": 6
+      },
+      "p95Union": {
+        "v1": 0.1301542583775365,
+        "v2": 0.10750486969656552
+      },
+      "maxRatioUnion": {
+        "v1": 1.2981545733304227,
+        "v2": 1.2198294565853967
+      },
+      "v2MinAnalyticalJacobian": 0.7161189008313361,
+      "v2ZeroAreaTriangles": 0,
+      "v2TailRegionDisplacement": 0
+    }
+  ],
+  "asset": {
+    "file": "jade-dragon-01-head-skin-probe-v2.glb",
+    "bytes": 8696876,
+    "sha256": "080a4facc7569804fac239a299a40a0cfd7f6e479aa328f299fd3e3ea0b72449",
+    "skins": 1,
+    "joints": 2,
+    "clips": 4,
+    "originalBinaryPrefixUnchanged": true,
+    "restSkinIdentityVerified": true
+  },
+  "limitations": "Analytical position tests only, not PBR or visual acceptance. Wider upper-chest transition must be visually checked. No self-intersection test, final skin normal validation, retopology, independent eyes, full rig or .blend source."
+}
