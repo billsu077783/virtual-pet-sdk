@@ -1,0 +1,69 @@
+{
+  "sourceHash": "121952b88fa806ca9de5abc57f44d079208f4abe89254fdff2e0e5521d993a50",
+  "samplesPerMode": 449,
+  "edges": 69855,
+  "soleCounts": [
+    295,
+    327
+  ],
+  "stride": 0.05,
+  "distance": 0.3,
+  "walkSeconds": 4.2,
+  "routeSeconds": 17.8,
+  "localMathTests": 15,
+  "restMinimumY": -0.9505620002746582,
+  "modes": [
+    {
+      "mode": "walk",
+      "samples": 449,
+      "direction": 0,
+      "maxEdgesOver20": 460,
+      "maxRatio": 1.540282681294191,
+      "minRatio": 0.32821355004264857,
+      "maxTargetError": 2.7755575615628914e-16,
+      "maxPlantedSoleError": 4.1540741810552243e-16,
+      "maxActualStanceDrift": 5.667848928154234e-16,
+      "zeroArea": 0,
+      "clamps": 0,
+      "minimumY": -0.9505620050430301,
+      "maxFootYawError": 1.3322676295501878e-15
+    },
+    {
+      "mode": "route",
+      "samples": 449,
+      "direction": -1,
+      "maxEdgesOver20": 458,
+      "maxRatio": 1.5398385035918314,
+      "minRatio": 0.3300300794840134,
+      "maxTargetError": 3.379462171739212e-16,
+      "maxPlantedSoleError": 5.23691153334427e-16,
+      "maxActualStanceDrift": 6.004449063730082e-16,
+      "zeroArea": 0,
+      "clamps": 0,
+      "minimumY": -0.9505620050430302,
+      "maxFootYawError": 1.5543122344752192e-15
+    },
+    {
+      "mode": "route",
+      "samples": 449,
+      "direction": 1,
+      "maxEdgesOver20": 458,
+      "maxRatio": 1.5398390083867843,
+      "minRatio": 0.330030693075737,
+      "maxTargetError": 3.379462171739212e-16,
+      "maxPlantedSoleError": 5.558049685633556e-16,
+      "maxActualStanceDrift": 6.080941944488118e-16,
+      "zeroArea": 0,
+      "clamps": 0,
+      "minimumY": -0.9505620050430301,
+      "maxFootYawError": 1.5543122344752192e-15
+    }
+  ],
+  "limitations": [
+    "CPU reference sampled; not browser visual acceptance, collision detection or dynamic balance",
+    "Conservative finite 0.30-unit walk, not natural final gait or arbitrary navigation",
+    "Some local edges compress to 0.328 and stretch to 1.540 times original",
+    "No change to V4.2 GLB or prior baked animations",
+    "Three adapter new regression and full project precheck pending"
+  ]
+}

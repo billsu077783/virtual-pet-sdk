@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {solveWalk,createWalkRoute,WALK_DISTANCE,ROUTE_DURATION} from '../apps/pet-lab/src/walk-ik.ts';
+import {rotateY} from '../apps/pet-lab/src/turn-ik.ts';import {SEQUENCE_DURATION} from '../apps/pet-lab/src/turn-sequence.ts';
+const legs=[{hip:[.24,-.59,.28],knee:[.26,-.74,.39],ankle:[.26,-.88,.32]},{hip:[-.24,-.59,.28],knee:[-.26,-.74,.39],ankle:[-.26,-.88,.32]}],pivot=[0,-.7,.32];
+const d=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));const close=(a,b,e=1e-8)=>assert.ok(Math.abs(a-b)<e,String(a)+' vs '+String(b));
+function check(solve,yaw){let prev;for(let i=0;i<=5600;i++){const p=solve(i/5600);assert.ok(p.support.some(Boolean));for(let k=0;k<2;k++){const s=p.solutions[k];assert.ok(!s.clamped);const world=rotateY(s.ankle.map((v,j)=>v-pivot[j]),p.yaw).map((v,j)=>v+p.center[j]);close(d(world,p.targets[k]),0);if(prev&&prev.support[k]&&p.support[k]){close(d(prev.targets[k],p.targets[k]),0);close(prev.footYaw[k],p.footYaw[k]);}}if(prev)assert.ok(p.travel>=prev.travel-1e-10);prev=p;}close(prev.yaw,yaw);close(prev.travel,WALK_DISTANCE);close(d(prev.offset,rotateY([0,0,WALK_DISTANCE],yaw)),0);assert.ok(prev.support.every(Boolean));assert.deepEqual(solve(.72),solve(.72));}
+test('straight walk: real displacement, foot locks, no reach clamp, final stance',()=>check(t=>solveWalk(legs,pivot,t),0));
+for(const dir of [-1,1])test('turn then walk '+dir+': world frame and seam continuity',()=>{const solve=createWalkRoute(legs,pivot,dir);check(solve,dir*Math.PI/2);const t=SEQUENCE_DURATION/ROUTE_DURATION,a=solve(t-1e-9),b=solve(t+1e-9);close(d(a.center,b.center),0);close(d(a.tailYaw,b.tailYaw),0,1e-7);for(let i=0;i<2;i++)close(d(a.targets[i],b.targets[i]),0);});

@@ -1,9 +1,13 @@
 import * as T from 'three';
 import {solveMotion} from './foot-ik.ts';
-import {solveTurn} from './turn-ik.ts';
-import {createTurnSequence} from './turn-sequence.ts';
+import {solveTurn,TURN_DURATION} from './turn-ik.ts';
+import {createTurnSequence,SEQUENCE_DURATION} from './turn-sequence.ts';
+import {solveWalk,createWalkRoute,WALK_DURATION,ROUTE_DURATION} from './walk-ik.ts';
 import type {Leg,Mode} from './foot-ik.ts';
-export type RuntimeMode=Mode|'turn-neg'|'turn-pos'|'sequence-neg'|'sequence-pos';
+export type RuntimeMode=Mode|'turn-neg'|'turn-pos'|'sequence-neg'|'sequence-pos'|'walk'|'route-neg'|'route-pos';
+export function isTravel(mode:string):mode is 'walk'|'route-neg'|'route-pos'{return mode==='walk'||mode==='route-neg'||mode==='route-pos';}
+export function isFiniteMotion(mode:string):mode is Exclude<RuntimeMode,Mode>{return isTurn(mode)||isTravel(mode);}
+export function finiteMotionDuration(mode:string){return mode==='walk'?WALK_DURATION:mode==='route-neg'||mode==='route-pos'?ROUTE_DURATION:isSequence(mode)?SEQUENCE_DURATION:TURN_DURATION;}
 export function isSequence(mode:string):mode is 'sequence-neg'|'sequence-pos'{return mode==='sequence-neg'||mode==='sequence-pos';}
 export function isTurn(mode:string):mode is 'turn-neg'|'turn-pos'|'sequence-neg'|'sequence-pos'{return mode==='turn-neg'||mode==='turn-pos'||isSequence(mode);}
 export const IK_ASSET_HASH='c7766915c3bc41d0719ff7f58dec375965d6e7b780e3565ce002ac9a949f4081';
@@ -27,12 +31,15 @@ export function createFootRuntime(root:T.Object3D){
  if(chains.some(([h,k,a])=>h.parent!==pelvis||k.parent!==h||a.parent!==k))throw Error('Unexpected leg hierarchy');
  const legs=chains.map(([h,k,a])=>{const hip=rest.clone().add(h.position),knee=hip.clone().add(k.position),ankle=knee.clone().add(a.position);return {hip:hip.toArray(),knee:knee.toArray(),ankle:ankle.toArray()};}) as [Leg,Leg];
  const sequences=new Map<number,ReturnType<typeof createTurnSequence>>();
+ const routes=new Map<number,ReturnType<typeof createWalkRoute>>();
  const reset=()=>{pelvis.position.copy(rest);for(const b of bones)b.quaternion.identity();root.updateMatrixWorld(true);};
  function apply(mode:RuntimeMode,phase:number){
-  if(isTurn(mode)){
-   const dir=mode==='turn-neg'||mode==='sequence-neg'?-1:1;
+  if(isFiniteMotion(mode)){
+   const dir=mode==='turn-neg'||mode==='sequence-neg'||mode==='route-neg'?-1:1;
    let pose;
-   if(isSequence(mode)){let sequence=sequences.get(dir);if(!sequence){sequence=createTurnSequence(legs,rest.toArray(),dir);sequences.set(dir,sequence);}pose=sequence(phase);}else pose=solveTurn(legs,rest.toArray(),dir,phase);
+   if(mode==='walk')pose=solveWalk(legs,rest.toArray(),phase);
+   else if(isTravel(mode)){let route=routes.get(dir);if(!route){route=createWalkRoute(legs,rest.toArray(),dir);routes.set(dir,route);}pose=route(phase);}
+   else if(isSequence(mode)){let sequence=sequences.get(dir);if(!sequence){sequence=createTurnSequence(legs,rest.toArray(),dir);sequences.set(dir,sequence);}pose=sequence(phase);}else pose=solveTurn(legs,rest.toArray(),dir,phase);
    pelvis.position.copy(rest).add(new T.Vector3(...pose.offset));pelvis.rotation.set(0,pose.yaw,0);
    const yAxis=new T.Vector3(0,1,0);
    for(let i=0;i<2;i++){

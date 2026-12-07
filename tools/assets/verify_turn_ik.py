@@ -4,10 +4,11 @@ from verify_body_v4 import load
 from prepare_body_v3 import edges
 import numpy as np
 from scipy.spatial.transform import Rotation
-src=Path(sys.argv[1]); h=hashlib.sha256(src.read_bytes()).hexdigest();assert h in ['c7766915c3bc41d0719ff7f58dec375965d6e7b780e3565ce002ac9a949f4081','121952b88fa806ca9de5abc57f44d079208f4abe89254fdff2e0e5521d993a50'];samples=json.load(open(sys.argv[2]))['modes'];assert len(samples)==2 and len(samples[0]['samples'])==len(samples[1]['samples'])
+src=Path(sys.argv[1]); h=hashlib.sha256(src.read_bytes()).hexdigest();assert h in ['c7766915c3bc41d0719ff7f58dec375965d6e7b780e3565ce002ac9a949f4081','121952b88fa806ca9de5abc57f44d079208f4abe89254fdff2e0e5521d993a50'];samples=json.load(open(sys.argv[2]))['modes'];assert len(samples)>0 and all(len(d['samples'])==len(samples[0]['samples']) for d in samples)
 j,b,p,f,nodes,w,parents,local,ibm=load(src);names=[j['nodes'][i]['name'] for i in nodes];chains=[[names.index(s+'_'+k) for k in ['hip','knee','ankle']] for s in ['posX','negX']];tails=[names.index('tail_'+s) for s in ['base','mid','bend','tip']];sole=[(w[:,a]>.999999)&(p[:,1]<-.88) for _,_,a in chains];piv=np.linalg.inv(ibm)[:,:3,3];s,e=edges(f).T;l=np.linalg.norm(p[s]-p[e],axis=1);ok=l>1e-10;s,e,l=s[ok],e[ok],l[ok];out={'sourceHash':h,'samplesPerDirection':len(samples[0]['samples']),'edges':len(s),'soleCounts':[int(x.sum()) for x in sole],'modes':[]}
 for d in samples:
  row=dict(direction=d['dir'],maxEdgesOver20=0,maxRatio=1.,minRatio=1.,maxTargetError=0.,maxPlantedSoleError=0.,maxActualStanceDrift=0.,zeroArea=0,clamps=0,minimumY=1.,maxFootYawError=0.);prev=None
+ if 'mode' in d:row.update(mode=d['mode'],samples=len(d['samples']))
  for pose in d['samples']:
   R=np.repeat(np.eye(3)[None],len(nodes),axis=0); tr=local.copy();R[0]=Rotation.from_rotvec([0,pose['yaw'],0]).as_matrix();tr[0]+=pose['offset']
   for i,(hh,k,a) in enumerate(chains):
