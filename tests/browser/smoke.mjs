@@ -41,7 +41,7 @@ const probe=String.raw`
     let id=request(t=>{
       p.pending.delete(id);p.frames++;const before=p.draws;cb(t);
       if(p.wantSample&&p.draws>before){
-        const canvas=document.querySelector('#stage canvas'),gl=canvas?.getContext('webgl2');
+        const canvas=document.querySelector(p.selector||'#stage canvas'),gl=canvas?.getContext('webgl2');
         if(gl&&!gl.isContextLost()){
           const pixel=new Uint8Array(4), w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;
           let opaque=0,transparent=0,corner=0,center=null;
@@ -169,6 +169,20 @@ try{
   await evaluate("HTMLCanvasElement.prototype.getContext=window.__oldGetContext");
   await click('#reset');await waitFor(async()=> (await status())?.includes('ready'),'recover from unsupported context');
   await advancing('recover after failed initialization');await screenshot('recovered');
+  await cdp('Emulation.clearDeviceMetricsOverride');
+  await cdp('Page.navigate',{url:url+'comparison.html'});
+  await waitFor(async()=>{try{return (await status())==='ready';}catch{return false;}},'comparison ready',30000);
+  await waitFor(async()=>Number(await evaluate("document.querySelector('#status').dataset.frames||0"))>2,'comparison rendered');
+  check('comparison two independent canvases',await evaluate("document.querySelectorAll('.view canvas').length===2"),null);
+  const a=await sample();check('A visible',a.opaque>8,a);
+  await evaluate("__petProbe.selector='#stage-b canvas'");
+  const b=await sample();check('B fused visible',b.opaque>8,b);
+  check('comparison reports triangle counts',await evaluate("document.querySelector('#metrics-a').textContent.includes('triangles')&&document.querySelector('#metrics-b').textContent.includes('triangles')"),null);
+  await screenshot('comparison-front');
+  await click('[data-angle="1.571"]');await delay(400);await screenshot('comparison-side');
+  await click('[data-angle="3.142"]');await delay(400);await screenshot('comparison-back');
+  await click('[data-angle="0"]');await click('[data-action="jump"]');await delay(300);await screenshot('comparison-jump');
+  await click('[data-action="idle"]');
   assert.deepEqual(report.errors,[],'uncaught browser errors');
   report.success=true;
 }catch(e){

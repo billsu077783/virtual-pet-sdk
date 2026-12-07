@@ -40,3 +40,5 @@ export function createPet(container:HTMLElement,options:PetOptions={}):PetContro
   schedule();queueMicrotask(()=>{if(!disposed)emit({type:'ready'});});
   return {play,setRotation(r){if(!disposed&&Number.isFinite(r))rotation=clamp(r,-Math.PI*2,Math.PI*2);},pause(){if(disposed)return;manualPaused=true;stop();},resume(){if(disposed)return;manualPaused=false;schedule();},getState(){return {motion,paused:blocked()};},dispose(){if(disposed)return;disposed=true;stop();observer.disconnect();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',pageHide);window.removeEventListener('pageshow',pageShow);canvas.removeEventListener('pointerdown',onPointer);canvas.removeEventListener('webglcontextlost',contextLost);canvas.removeEventListener('webglcontextrestored',contextRestored);pet.dispose();renderer.dispose();renderer.forceContextLoss();canvas.remove();}};
 }
+
+export { createDragonComparison } from './comparison';

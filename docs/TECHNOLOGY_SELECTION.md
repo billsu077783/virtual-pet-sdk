@@ -17,6 +17,16 @@
 
 不把候选引擎的独立 App 或 Web 导出能力等同于可嵌入 SDK。先查阅官方文档与许可证，再用实际 demo 验证，不假设所有目标均已支持。
 
+## M0-TECH-01 第一轮：造型方法对照（非最终引擎选择）
+
+A = 组合椭球网格，B = 隐式平滑融合场经 Three.js MarchingCubes 提取静态三角网格。相同体块、细节、尺寸、颜色、光照和姿态；两个方案均使用同一渲染器，用于隔离造型方法差异，不声称是跨语言或跨引擎对比。融合在初始化时执行一次，不每帧重新网格化。第一轮仅全身压缩/跳跃、眼睛和尾须运动，不是完整骨骼或站立动作。后续按轮廓人工反馈再筛选 Native/WASM 候选。
+
+候选初筛资料（官方）：
+- Filament: https://github.com/google/filament — 支持 C++/Android/iOS/WASM 等；重点验证透明宿主视图、原生桥、浏览器资源与形变，不假定已支持完整 SDK。
+- Godot Android library: https://docs.godotengine.org/en/stable/tutorials/platform/android/android_library.html — 有 Android View 嵌入示例；iOS 局部透明视图及 Web 嵌入仍须验证。
+- Unity as a Library: https://docs.unity.com/en-us/engine/6000.3/manual/platform-specific/cross-platform-features/unityasa-library — 官方列出全屏限制，暂不优先投入局部桌宠验证。
+- Three.js MarchingCubes: https://threejs.org/docs/pages/MarchingCubes.html — 现有依赖的隐式曲面提取能力。
+
 ## M0 决策步骤
 1. 保留现有原型作为工程回归基准，避免无理由重写；旧绿色占位模型不再作为造型比较基准。
 2. 对候选进行轻量可行性筛选：目标平台、嵌入接口、构建与授权、模型与运动能力。淘汰明显不满足约束的方案。

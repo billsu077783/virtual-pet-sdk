@@ -1,0 +1,12 @@
+import { createDragonComparison } from '@virtual-pet/core';
+import './comparison.css';
+const status=document.querySelector<HTMLElement>('#status')!;
+try {
+ const lab=createDragonComparison([document.querySelector<HTMLElement>('#stage')!,document.querySelector<HTMLElement>('#stage-b')!]);
+ const slider=document.querySelector<HTMLInputElement>('#rotation')!;
+ slider.addEventListener('input',()=>lab.rotate(Number(slider.value)));
+ document.querySelectorAll<HTMLButtonElement>('[data-angle]').forEach(b=>b.addEventListener('click',()=>{slider.value=b.dataset.angle!;lab.rotate(Number(slider.value));}));
+ document.querySelectorAll<HTMLButtonElement>('[data-action]').forEach(b=>b.addEventListener('click',()=>lab.play(b.dataset.action as 'still'|'idle'|'jump')));
+ const tick=()=>{const s=lab.stats();for(const [i,id] of ['#metrics-a','#metrics-b'].entries()){const m=s.models[i];document.querySelector<HTMLElement>(id)!.textContent=m.triangles.toLocaleString()+' triangles · '+m.buildMs+' ms 生成';}status.dataset.frames=String(s.frames);};
+ tick();const timer=setInterval(tick,250);status.textContent='ready';window.addEventListener('pagehide',e=>{if(!e.persisted){clearInterval(timer);lab.dispose();}});
+}catch(e){status.textContent='初始化失败：'+String(e);}
