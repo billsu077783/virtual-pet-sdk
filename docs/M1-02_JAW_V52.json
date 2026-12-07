@@ -1,0 +1,73 @@
+{
+  "sourceHash": "95c204485118486fcd240f11d164fbee59a26d6344e48fdb9da38e1c68689425",
+  "asset": {
+    "sha256": "02bc6a09ae89118f52928a8a2cd775eca8775f189687e6bcae02b10c9655ad8e",
+    "bytes": 16913392,
+    "joints": 25,
+    "clips": 35,
+    "triangles": 40038,
+    "correctiveMorphs": 2,
+    "repeatHashIdentical": true
+  },
+  "jaw": {
+    "pivot": [
+      0,
+      0.025,
+      0.49
+    ],
+    "maximumDegrees": 10,
+    "primitives": [
+      {
+        "primitive": 0,
+        "jawWeightedVertices": 124,
+        "familyMassError": 5.21540641784668e-8
+      },
+      {
+        "primitive": 1,
+        "jawWeightedVertices": 57,
+        "familyMassError": 2.9802322387695312e-8
+      }
+    ]
+  },
+  "oldClips": {
+    "count": 31,
+    "samplesPerClip": 9,
+    "maxVertexDelta": 3.7998783902218284e-8
+  },
+  "mouthClips": [
+    {
+      "name": "Jaw open small (probe)",
+      "samples": 81,
+      "maxVertexDelta": 0.0002985929906034653,
+      "maxNormalVectorDelta": 0.010971076950701396,
+      "zeroAreaTriangles": 0
+    },
+    {
+      "name": "Jaw open full (probe)",
+      "samples": 81,
+      "maxVertexDelta": 0.0002987844123097256,
+      "maxNormalVectorDelta": 0.010982753347500575,
+      "zeroAreaTriangles": 0
+    },
+    {
+      "name": "Call mouth pulse (probe)",
+      "samples": 81,
+      "maxVertexDelta": 0.0002987852746875521,
+      "maxNormalVectorDelta": 0.01098960264152001,
+      "zeroAreaTriangles": 0
+    },
+    {
+      "name": "Head +60 and jaw call (hybrid)",
+      "samples": 81,
+      "maxVertexDelta": 0.0005293346533933371,
+      "maxNormalVectorDelta": 0.01098960264152002,
+      "zeroAreaTriangles": 0
+    }
+  ],
+  "limits": [
+    "CPU morph then LBS reference sampled; not PBR/Three playback or exhaustive collision validation",
+    "Provisional jaw hinge and original V5.1 cavity preserved; no teeth, tongue or final lip sculpt",
+    "Old three mouth clips re-authored, first31 clips identical; not runtime IK allowlisted",
+    "No eye, eyelid or expression changes in this increment; no Blender source"
+  ]
+}
