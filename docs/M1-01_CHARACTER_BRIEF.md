@@ -14,3 +14,7 @@ asset-review.html 导入本地未压缩自包含 GLB，不上传；支持旋转�
 https://docs.meshy.ai/en/api/v2/multi-image-to-3d
 https://developers.tripo3d.com/en/docs/generation-multiview-to-model/standard
 https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1
+
+
+## 选型冻结（2026-12-07）
+Meshy 7.1 F1 master-v1 已获用户确认，Tripo F2 双尾淘汰。冻结 SHA-256 与开发范围详见 [母版冻结记录](M1-01_MASTER_FREEZE.md)。
