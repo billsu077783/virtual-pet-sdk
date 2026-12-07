@@ -1,5 +1,6 @@
 """Compose a Pages snapshot from trusted main dist and same-repo CI artifacts."""
 import html
+import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -118,7 +119,14 @@ def compose(repo, main_dist, site, main_sha, run_id):
                          status="current" if run["head_sha"] == pr["head"]["sha"] else "previous")
         entries.append(entry)
         print(f"PR #{n}: {entry['status']} {entry['preview_sha']}", flush=True)
-    manifest = {"main_sha": main_sha, "deployment_run_id": str(run_id), "previews": entries}
+    # Capture expected bytes for every built HTML/JS/CSS/WASM file, including nested pages.
+    verified_files = [
+        {"path": p.relative_to(site).as_posix(), "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
+        for p in sorted(site.rglob("*"))
+        if p.is_file() and p.suffix.lower() in {".html", ".js", ".mjs", ".css", ".wasm"}
+    ]
+    manifest = {"main_sha": main_sha, "deployment_run_id": str(run_id), "previews": entries,
+                "verified_files": verified_files}
     (previews / "index.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     rows = []
     for e in entries:

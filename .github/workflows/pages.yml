@@ -63,12 +63,12 @@ jobs:
       - name: Deploy verified snapshot
         id: deployment
         uses: actions/deploy-pages@v4
-      - name: Verify live preview manifest and all published index pages
+      - name: Verify live preview pages and static assets
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           python3 - <<'PY'
-          import json, os, time, urllib.request
+          import hashlib, json, os, time, urllib.parse, urllib.request
           base=os.environ["PAGE_URL"].rstrip("/")+"/"
           run_id=os.environ["GITHUB_RUN_ID"]
           def get(path):
@@ -84,6 +84,11 @@ jobs:
                       if p["preview_sha"]:
                           assert get("previews/"+p["path"]+"?run="+run_id)
                           print("LIVE "+base+"previews/"+p["path"]+" "+p["preview_sha"]+" "+p["status"])
+                  for f in m["verified_files"]:
+                      path=urllib.parse.quote(f["path"],safe="/")
+                      data=get(path+"?run="+run_id)
+                      assert hashlib.sha256(data).hexdigest()==f["sha256"], "Unexpected bytes: "+path
+                      print("VERIFIED "+base+path)
                   print("LIVE "+base+"previews/")
                   break
               except Exception as exc:
