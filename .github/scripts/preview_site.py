@@ -29,6 +29,7 @@ def pages(endpoint, key=None):
 def choose_runs(pr, runs, repository):
     for run in runs:
         if (run.get("event") == "pull_request"
+                and run.get("path", "").split("@", 1)[0] == ".github/workflows/ci.yml"
                 and run.get("status") == "completed"
                 and run.get("conclusion") == "success"
                 and (run.get("head_repository") or {}).get("full_name") == repository
@@ -95,7 +96,7 @@ def compose(repo, main_dist, site, main_sha, run_id):
         n = pr["number"]
         branch = urllib.parse.quote(pr["head"]["ref"], safe="")
         # Fetch latest successful runs, allowing a previous revision while new CI runs.
-        runs = pages(f"repos/{repo}/actions/workflows/ci.yml/runs?event=pull_request&status=success&branch={branch}", "workflow_runs")
+        runs = pages(f"repos/{repo}/actions/runs?event=pull_request&branch={branch}", "workflow_runs")
         selected = None
         for run in choose_runs(pr, runs, repo):
             artifact = artifact_for(repo, run)

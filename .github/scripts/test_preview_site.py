@@ -25,8 +25,8 @@ class PreviewTest(unittest.TestCase):
                 self.assertFalse((p/f"pr-{i}").exists())
     def test_only_matching_successful_same_repo(self):
         pr={"number":3,"head":{"ref":"feat/example"}}
-        run={"event":"pull_request","status":"completed","conclusion":"success","head_repository":{"full_name":"o/r"},"head_branch":"feat/example","pull_requests":[{"number":3,"base":{"ref":"main"}}]}
-        bad=[dict(run,conclusion="failure"),dict(run,head_repository={"full_name":"fork/r"}),dict(run,pull_requests=[{"number":4,"base":{"ref":"main"}}]),dict(run,head_branch="other")]
+        run={"event":"pull_request","path":".github/workflows/ci.yml","status":"completed","conclusion":"success","head_repository":{"full_name":"o/r"},"head_branch":"feat/example","pull_requests":[{"number":3,"base":{"ref":"main"}}]}
+        bad=[dict(run,conclusion="failure"),dict(run,head_repository={"full_name":"fork/r"}),dict(run,pull_requests=[{"number":4,"base":{"ref":"main"}}]),dict(run,head_branch="other"),dict(run,path=".github/workflows/pages.yml")]
         self.assertEqual(list(choose_runs(pr,bad+[run],"o/r")),[run])
     def test_missing_index(self):
         with tempfile.TemporaryDirectory() as d:
