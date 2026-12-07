@@ -28,6 +28,8 @@ jobs:
           node-version-file: '.nvmrc'
       - run: npm ci --no-audit --no-fund
       - run: npm run precheck
+      - name: Chromium WebGL and lifecycle smoke
+        run: npm run test:browser
       - uses: actions/upload-pages-artifact@v3
         with:
           path: apps/pet-lab/dist

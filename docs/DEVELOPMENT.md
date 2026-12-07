@@ -16,6 +16,10 @@
 - [ ] Flutter iOS、Android、Web demo；RN iOS、Android、Web demo。离线启动、消息桥、触摸与手势、宿主生命周期、透明测试。
 - [ ] 性能：记录真实设备、分辨率、DPR、帧率、帧时间 P50/P95、内存和持续运行功耗/温升；至少 30 分钟测试，阈值在基线测试后冻结。
 
+## M0-02 浏览器预检
+
+`npm run precheck` 构建后执行 `npm run test:browser`；本地须安装 Chrome/Chromium（可用 CHROME_BIN 指定可执行文件），CI 使用 runner 的 Chrome 与软件 WebGL。测试对 production dist 启动本地 HTTP 服务，通过 CDP 操作真实浏览器，不增加 SDK 或 npm 依赖。验证像素、命中、动作、尺寸、手动暂停、模拟 visibility/pagehide/pageshow、WebGL context loss/restore、重复挂载与销毁、初始化失败提示；截图及 JSON 报告由 CI 上传。模拟生命周期并不替代实际切换标签页、BFCache、手机原生生命周期和 GPU/功耗实测。人工确认 Web Lab 透明背景、旋转与运动后记录验收。
+
 ## M3 头饰验收增量
 
 - [ ] Lab 提供无头饰、帽子、头冠三种选择，并显示当前 ID；单插槽始终最多一个饰品。
