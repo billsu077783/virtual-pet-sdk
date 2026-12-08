@@ -225,6 +225,12 @@ try{
   await waitFor(async()=>{try{return await evaluate("!document.querySelector('#head-motion').hidden&&document.querySelector('#head-play').disabled&&document.querySelectorAll('.stage canvas').length===2");}catch{return false;}},'head motion empty viewer');
   check('head controls disabled without real asset',await evaluate("document.querySelector('#ik-mode').disabled"),null);
   check('facial controls disabled without exact asset',await evaluate("document.querySelector('#face-enable').disabled&&document.querySelector('#face-preset').disabled&&document.querySelectorAll('#face-inputs input:disabled').length===12&&document.querySelector('#face-play').disabled&&document.querySelector('#face-time').disabled&&document.querySelector('#r2-style').disabled&&document.querySelectorAll('#r2-hand-inputs input:disabled').length===8&&document.querySelector('#r2-hand-reset').disabled"),null);
+  check('both control panels default collapsed',await evaluate("!document.querySelector('#r2-panel').open&&!document.querySelector('#face-panel').open&&document.querySelector('#face-follow').value==='follow'&&document.querySelector('#face-follow').disabled"),null);
+  const collapsedHeight=await evaluate("document.querySelector('#head-motion').getBoundingClientRect().height");
+  await click('#r2-panel summary');await click('#face-panel summary');
+  check('control panels expand independently',await evaluate("document.querySelector('#r2-panel').open&&document.querySelector('#face-panel').open"),null);
+  check('expand reveals panel content',(await evaluate("document.querySelector('#head-motion').getBoundingClientRect().height"))>collapsedHeight,null);
+  await click('#r2-panel summary');check('collapse one leaves other open',await evaluate("!document.querySelector('#r2-panel').open&&document.querySelector('#face-panel').open"),null);await click('#face-panel summary');
   const motionFixture=(()=>{
     const arrays=[new Float32Array([-1,-1,0,1,-1,0,0,1,0]),new Float32Array([0,.5,1]),new Float32Array([0,0,0,0,.3,0,0,0,0])];
     let offset=0;const views=arrays.map(a=>{const v={buffer:0,byteOffset:offset,byteLength:a.byteLength};offset+=a.byteLength;return v});
@@ -237,6 +243,8 @@ try{
   check('unverified animation fixture cannot activate facial override',await evaluate("document.querySelector('#face-enable').disabled&&!document.querySelector('#face-enable').checked&&document.querySelector('#face-neutral').disabled&&document.querySelector('#r2-style').disabled&&document.querySelectorAll('#ik-mode option[data-r2]:disabled').length===16"),null);
   await click('#head-play');
   await waitFor(async()=>await evaluate("Number(document.querySelector('#head-time').value)>0.02"),'animation play progresses');
+  await click('#face-panel summary');await click('#face-panel summary');
+  check('collapse does not stop main playback',await evaluate("document.querySelector('#head-play').textContent==='暂停'"),null);
   await click('#head-play');
   const paused=await evaluate("document.querySelector('#head-time').value");await delay(200);
   check('animation pauses',paused===await evaluate("document.querySelector('#head-time').value"),null);
