@@ -62,5 +62,37 @@
       "bytes": 90886412,
       "role": "editable packed static diagnostic; NLA muted, not production"
     }
-  ]
+  ],
+  "latest_diagnostic_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-torso-checkpoint.zip",
+    "bytes": 212003566,
+    "sha256": "1e412e7b1d7ca7ec8d977e90cfe0c7579f6f9a9bd42387a3f2a5a03297c845fe",
+    "status": "static gate NOT PASSED; keep B direction and original runtime",
+    "assets": [
+      {
+        "name": "jade-dragon-r26h-torso-envelope-diagnostic.glb",
+        "bytes": 62310116,
+        "sha256": "36eac9d8a720d07abea5a9352930e15a0a4e708fa6211210e9283f89fba052c6",
+        "role": "next geometry diagnostic reference, not approved"
+      },
+      {
+        "name": "jade-dragon-r26h-torso-baked-diagnostic.glb",
+        "bytes": 65309396,
+        "sha256": "4d0efe456e568edce69b3918578316b6078b941437fcb708bca4c740cf7a7af3",
+        "role": "relief and bake trial; rejected"
+      },
+      {
+        "name": "r26h-torso-envelope-diagnostic.blend",
+        "bytes": 88358063,
+        "sha256": "5d5ab218201c5ce2b4bb53988ad730e176ae03185482a8578f7f2ce030f09c78",
+        "role": "editable static geometry diagnostic"
+      },
+      {
+        "name": "r26h-torso-baked-diagnostic.blend",
+        "bytes": 90837629,
+        "sha256": "69f0241a144168cbc5ecdb10e02f023a0e7ea224feb6f22a14b261150322fb42",
+        "role": "editable rejected bake trial"
+      }
+    ]
+  }
 }
