@@ -13,13 +13,14 @@ export function isTurn(mode:string):mode is 'turn-neg'|'turn-pos'|'sequence-neg'
 export const IK_ASSET_HASH='c7766915c3bc41d0719ff7f58dec375965d6e7b780e3565ce002ac9a949f4081';
 export const IK_ASSET_V42_HASH='121952b88fa806ca9de5abc57f44d079208f4abe89254fdff2e0e5521d993a50';
 export const IK_ASSET_V62_HASH='59b3051161bc2addb86adab746d200d5f965d519c72735c8cb7a2f1291f84f27';
-export type VerifiedIK=false|'v41'|'v42'|'v62';
-export function supportsTravel(version:VerifiedIK){return version==='v42'||version==='v62';}
+export const IK_ASSET_R2_HASH='808bd0aa677b62c493427d1fc0acc382995366d24074e4fd29d734e87438038a';
+export type VerifiedIK=false|'v41'|'v42'|'v62'|'r2';
+export function supportsTravel(version:VerifiedIK){return version==='v42'||version==='v62'||version==='r2';}
 export async function isIKAsset(buf:ArrayBuffer):Promise<VerifiedIK>{
- if((buf.byteLength!==10225936&&buf.byteLength!==10966416&&buf.byteLength!==23196056)||!globalThis.crypto?.subtle)return false;
+ if((buf.byteLength!==10225936&&buf.byteLength!==10966416&&buf.byteLength!==23196056&&buf.byteLength!==25314776)||!globalThis.crypto?.subtle)return false;
  const digest=await crypto.subtle.digest('SHA-256',buf);
  const hash=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
- return hash===IK_ASSET_HASH?'v41':hash===IK_ASSET_V42_HASH?'v42':hash===IK_ASSET_V62_HASH?'v62':false;
+ return hash===IK_ASSET_HASH?'v41':hash===IK_ASSET_V42_HASH?'v42':hash===IK_ASSET_V62_HASH?'v62':hash===IK_ASSET_R2_HASH?'r2':false;
 }
 // Exact V4.1/V4.2/V6.2 only; their verified local rest joint axes and pelvis parent frame are identity.
 export function createFootRuntime(root:T.Object3D){

@@ -1,0 +1,59 @@
+{
+  "status": "candidate_pending_ci_and_visual_acceptance",
+  "source": {
+    "sha256": "59b3051161bc2addb86adab746d200d5f965d519c72735c8cb7a2f1291f84f27",
+    "joints": 27,
+    "clips": 56
+  },
+  "asset": {
+    "sha256": "808bd0aa677b62c493427d1fc0acc382995366d24074e4fd29d734e87438038a",
+    "bytes": 25314776,
+    "joints": 29,
+    "clips": 76,
+    "triangles": 49482,
+    "newFrames": 3800,
+    "reproducible": true
+  },
+  "wrist": {
+    "changedVertices": 654,
+    "positiveX": 339,
+    "negativeX": 315,
+    "weightMerges": 441,
+    "maxRemovedWeight": 0.017980221658945084
+  },
+  "solver": {
+    "samples": 36060,
+    "reachClamps": 0,
+    "maxError": 1.110223e-16,
+    "unitTests": 6
+  },
+  "mesh": {
+    "samples": 1996,
+    "zeroAreaTriangles": 0,
+    "rigidSoleVertices": 754,
+    "maxSupportHeightError": 3.795702e-8,
+    "maxPenetration": 8.84124e-9,
+    "maxEdgeRatio": 2.7340623584906654,
+    "minEdgeRatio": 0.03418372339488959
+  },
+  "regression": {
+    "oldClipSamples": 280,
+    "maxOldPositionDelta": 0.001498301303250682,
+    "outsideWristDelta": 0,
+    "faceSamples": 99,
+    "faceDelta": 0,
+    "combinedSamples": 363,
+    "combinedZeroArea": 0,
+    "combinedSoleDelta": 0,
+    "bakedScalarComparisons": 315400,
+    "bakedMaxError": 5.92124485e-8,
+    "adapterMaxError": 0
+  },
+  "limits": [
+    "visual acceptance pending; sampled CPU LBS not collision or PBR proof",
+    "small local edges compress at leg root; rejected leg reweighting candidate; retain original leg weights",
+    "hand partially fused with abdomen; no precise target contact or individual digits",
+    "fixed paths, no autonomous navigation or physics balance",
+    "full npm precheck unavailable locally due to dependencies and DNS"
+  ]
+}
