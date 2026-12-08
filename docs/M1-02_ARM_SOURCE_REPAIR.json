@@ -1,0 +1,67 @@
+{
+  "status": "not_complete_no_new_runtime_asset",
+  "baselineSHA": "b220e9909238512a6cf5c32f61ccf48400c1694c74719b88091a48cd4864b408",
+  "masterSHA": "2f3ee044c81967cfa911f8fe0164c290fe6f207db288efb65dc5821781ad794a",
+  "masterTriangles": 1297934,
+  "masterWeldedVertices": 648965,
+  "sourceContact": {
+    "masterBandVertices": [
+      12226,
+      12373
+    ],
+    "restoredBandVertices": [
+      391,
+      375
+    ],
+    "bothSidesConnectedWithinBand": true
+  },
+  "staticGate": {
+    "referenceVsR2": {
+      "pass": true,
+      "maxDelta": 0
+    },
+    "referenceVsR3": {
+      "pass": true,
+      "maxDelta": 2.0955976065550885e-8
+    },
+    "referenceVsR6": {
+      "pass": false,
+      "modifiedSurfacePrimitives": [
+        "dragon_mesh:0"
+      ],
+      "addedSurfacePrimitives": 12,
+      "materialTextureIdentity": false
+    }
+  },
+  "arap": {
+    "activeVertices": 2237,
+    "freeVertices": 1988,
+    "sampledSevenPeakPoses": true,
+    "raiseOriginalMaxRatio": 6.371172218387444,
+    "raiseCorrectedMaxRatio": 5.401584728238588,
+    "weakAnchorRaiseMaxRatio": 3.809845787809076,
+    "weakAnchorMaxHighInfluenceTargetDelta": 0.04698516345739655,
+    "rejected": true
+  },
+  "sourceSplit": {
+    "positiveX": {
+      "exteriorFaces": 1290,
+      "weldedPatchVertices": 683,
+      "boundaryVertices": 74
+    },
+    "negativeX": {
+      "exteriorFaces": 1266,
+      "weldedPatchVertices": 673,
+      "boundaryVertices": 78
+    },
+    "rejected": true,
+    "reason": "CPU previews retain exterior silhouette at rest but expose irregular inner closure, shoulder seams, palm and claw artifacts when raised/held."
+  },
+  "baselinePrecheck": 48016416527,
+  "baselineDeployment": 48016566470,
+  "limitations": [
+    "Static checker is conservative identity fast path, not PBR or dynamic test, not wired to remote CI for private assets.",
+    "Source-band connectivity is local geometric evidence, not exact anatomical segmentation or continuous collision proof.",
+    "ARAP and split experiments local only; no new accepted GLB; no Blender executable or editable source present in current environment."
+  ]
+}
