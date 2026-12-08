@@ -94,5 +94,28 @@
         "role": "editable rejected bake trial"
       }
     ]
+  },
+  "scale_diagnostic_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-scale-checkpoint.zip",
+    "bytes": 167621992,
+    "sha256": "541727b4ed574bdeb02e2f83689eedd7fa59e23ef9b1d7a022c8855e74856cbf",
+    "status": "not accepted; no runtime change; use envelope geometry baseline",
+    "assets": [
+      {
+        "name": "jade-dragon-r26h-scale-chart-diagnostic.glb",
+        "bytes": 64804052,
+        "sha256": "275b561266f175dc617c968c6fbe8f66ab7253268c0a1b3050ec1fd01a5080b6"
+      },
+      {
+        "name": "jade-dragon-r26h-scale-guard-diagnostic.glb",
+        "bytes": 64783304,
+        "sha256": "8009bce1cede3feeb11e8fa193b829e8c310b059f981010b291e68eb241643ed"
+      },
+      {
+        "name": "r26h-scale-guard-diagnostic.blend",
+        "bytes": 93192450,
+        "sha256": "24c3f5b78b532053d81a7e2688d114e71229e311d05eeb43fdce691e5eecc988"
+      }
+    ]
   }
 }
