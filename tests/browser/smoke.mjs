@@ -234,7 +234,7 @@ try{
   await evaluate("(()=>{const b=Uint8Array.from(atob("+JSON.stringify(motionFixture)+"),c=>c.charCodeAt(0));const d=new DataTransfer();d.items.add(new File([b],'synthetic-animation.glb'));const i=document.querySelector('[data-slot=f2] input');i.files=d.files;i.dispatchEvent(new Event('change'));})()");
   await waitFor(async()=>await evaluate("!document.querySelector('#head-play').disabled&&document.querySelector('#head-clip').options.length===1"),'local animation fixture loaded');
   check('unverified animation fixture cannot activate IK',await evaluate("document.querySelector('#ik-mode').disabled"),null);
-  check('unverified animation fixture cannot activate facial override',await evaluate("document.querySelector('#face-enable').disabled&&!document.querySelector('#face-enable').checked&&document.querySelector('#face-neutral').disabled&&document.querySelector('#r2-style').disabled&&document.querySelectorAll('#ik-mode option[data-r2]:disabled').length===11"),null);
+  check('unverified animation fixture cannot activate facial override',await evaluate("document.querySelector('#face-enable').disabled&&!document.querySelector('#face-enable').checked&&document.querySelector('#face-neutral').disabled&&document.querySelector('#r2-style').disabled&&document.querySelectorAll('#ik-mode option[data-r2]:disabled').length===16"),null);
   await click('#head-play');
   await waitFor(async()=>await evaluate("Number(document.querySelector('#head-time').value)>0.02"),'animation play progresses');
   await click('#head-play');
