@@ -1,5 +1,5 @@
 {
-  "status": "integrated_candidate_pending_ci_and_visual_acceptance",
+  "status": "rejected_static_visual_regression_and_browser_ci_failure",
   "sourceSHA": "15d2200677579c8fcd5131bde2c8eb46167c85c2efa55382dac0cf915814e26d",
   "assetSHA": "b176ffb2e0b5ee637beb6b94ad32d317d476531e57577e061f6e532669a55d30",
   "bytes": 43023320,
@@ -41,5 +41,6 @@
     "Whole paw curl, not independently articulated fingers; hand actions are authored gestures, no object contact solver.",
     "R6 exact asset lab admission only; no final SDK performance or device verification, no freeze/merge, no three lines.",
     "Full local npm dependency environment unavailable; remote CI pending."
-  ]
+  ],
+  "runtimeAdmissionRevoked": true
 }
