@@ -19,3 +19,6 @@
 | M1–M9 其他任务 | 未开始 | 无 |
 
 远程仓库已初始化；初始及头饰需求提交 CI 已成功（runs/47719221828、runs/47719550633）；依赖锁文件已由 PR #1 CI 真实生成并通过 npm ci 安装（runs/47719797088）；已提交 lockfile 并移除临时生成逻辑，锁定依赖版本的 CI 已通过（runs/47719915584）；用户已确认 Pages 设置，自动部署首次成功（runs/47720413997），用户确认部署成功。核心语言不限，当前 Three.js 原型暂保留；M0 技术选型需完成验证。M0 跨端仍未通过；资产生产 M1 现允许优先推进，不等于 M0 完成。2026-12-07 路线重置，见 ROADMAP、CHARACTER_REFERENCE、ASSET_PIPELINE。
+
+### R26H 最新检查点（覆盖旧上肢实验状态，不代表 M1-02 完成）
+B 局部肩臂融合几何方向获用户认可，材质 V2 接缝未通过。Blender 4.5.17 本地七项能力验收及恢复脚本复跑通过；两种体素尺度与局部投射实验、六视图 Cycles 对照均已执行，接缝仍有明显折陷，候选淘汰。静态五项整改未通过；原 81 段运行基线不变，PR #5 保持 Draft，不开始下一里程碑。私有 ZIP 检查点已保存，见 [CHECKPOINT.md](CHECKPOINT.md)、[ENVIRONMENT.md](ENVIRONMENT.md)、[ASSET_MANIFEST.json](ASSET_MANIFEST.json)。

@@ -1,0 +1,66 @@
+{
+  "private_storage": "ChatGPT file library, never public GitHub",
+  "archive": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-checkpoint-20261209.zip",
+    "bytes": 181118667,
+    "sha256": "72b3749d56440ac1708f24b697d5af16beb6bb456d2705b16dd53cba2bbaa506"
+  },
+  "inputs": [
+    {
+      "name": "blender-4.5.17-linux-x64.tar.xz",
+      "bytes": 377826816,
+      "sha256": "b7d09d1aa7c346fed1e56390e815dbf1589d47324734fbad9e2007fe75ca0b8d",
+      "role": "installer; existing Library upload"
+    },
+    {
+      "name": "jade-dragon-01-restored-jump.glb",
+      "bytes": 25559252,
+      "sha256": "b220e9909238512a6cf5c32f61ccf48400c1694c74719b88091a48cd4864b408",
+      "role": "unchanged runtime baseline / 81 clips"
+    },
+    {
+      "name": "HKVklrxI6Q5m3WQ_esqR6_model.glb",
+      "bytes": 43672312,
+      "sha256": "86fc3158a92628937167e7f514132ac3ffa000f5c8c48c92ea7481560ed23cb0",
+      "role": "new master"
+    },
+    {
+      "name": "jade-dragon-import-check.blend",
+      "bytes": 49406628,
+      "sha256": "168e3666d8a09677600c44ef9ba0cbbed0c113a3fac34590c764c337ebda9714",
+      "role": "older import smoke project"
+    }
+  ],
+  "checkpoint_assets": [
+    {
+      "name": "jade-dragon-r26h-local-tight.glb",
+      "sha256": "a9ada2e06458d4d02f7539bec819322828d86687cfc7741e3a85f3b1e326d645",
+      "bytes": 42593736,
+      "role": "user-approved B geometry, not runtime"
+    },
+    {
+      "name": "jade-dragon-r26h-b-material-v2.glb",
+      "sha256": "f2c65af046ad4855afca6676927d92c88d5026cf914dda22995c3d3312717f01",
+      "bytes": 51944856,
+      "role": "B geometry with V2 material; seam not accepted"
+    },
+    {
+      "name": "jade-dragon-r26h-b-integrated-diagnostic.glb",
+      "sha256": "4092e85aba31526544a88ded43e38538729b40fe287272d9cfe3e79d98f9fad0",
+      "bytes": 56183940,
+      "role": "five-stage attempt, rejected"
+    },
+    {
+      "name": "jade-dragon-r26h-blender-projection-diagnostic.glb",
+      "sha256": "9a00d214a56f28f3294a6a09e995051b81216c83eebf0d8147bed8b8e8081081",
+      "bytes": 56748204,
+      "role": "Blender projection experiment, rejected"
+    },
+    {
+      "name": "r26h-blender-diagnostic.blend",
+      "sha256": "a067142531e4f4f42e3b154bb33aa59c296723a25533d4524b6500fc4a0dc760",
+      "bytes": 90886412,
+      "role": "editable packed static diagnostic; NLA muted, not production"
+    }
+  ]
+}
