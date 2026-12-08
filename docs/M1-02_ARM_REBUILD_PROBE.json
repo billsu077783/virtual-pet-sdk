@@ -1,0 +1,50 @@
+{
+  "status": "structural_diagnostic_not_visual_passed",
+  "sourceHash": "0aee0162f4d5e11ddd3b5b50182abc44f86c1a2327f32e9569a4ab8f4206c133",
+  "assetHash": "15d2200677579c8fcd5131bde2c8eb46167c85c2efa55382dac0cf915814e26d",
+  "bytes": 29472080,
+  "triangles": 67610,
+  "joints": 31,
+  "clips": 101,
+  "repeatIdentical": true,
+  "removedUpperFaces": [
+    1290,
+    1266
+  ],
+  "capBoundaryVertices": [
+    74,
+    78
+  ],
+  "localBodyWeightVertices": 1257,
+  "originalAndR3AnimationsUnchanged": true,
+  "meshSamples": 425,
+  "legacyClipSamples": 303,
+  "combinedFaceSamples": 231,
+  "zeroArea": 0,
+  "unchangedOriginalMaxDelta": 0,
+  "soleVertices": 1097,
+  "soleMaxDelta": 0,
+  "faceVertices": 17888,
+  "faceMaxDelta": 0,
+  "initialCapBoundaryMaxDelta": 0.09230461000570073,
+  "capBoundaryMaxDelta": 0,
+  "initialCapMaxEdgeRatio": 16.245436928953392,
+  "capMinEdgeRatio": 0.7955224625125233,
+  "capMaxEdgeRatio": 1.1537227967826773,
+  "rigidArmEdgeRatioApprox": [
+    0.9999999999997902,
+    1.0000000000002098
+  ],
+  "palmEdgeRatio": [
+    0.2511547949496856,
+    1.401226277562707
+  ],
+  "holdMinPalmVertexDistance": 0.0968783500391314,
+  "limitations": [
+    "Separate overlapping rigid components are visibly segmented, smooth shading/vertex colors differ from original scale PBR, remaining outline and claw/contact artifacts; visual acceptance not passed.",
+    "Rest of original body still contains sampled small-edge distortions (max 3.1066); no continuous collision proof or exact surface contact.",
+    "New 67,610-triangle diagnostic exceeds budget, no production topology/LOD approval.",
+    "No runtime SHA admission for R4 or R3 diagnostic; original accepted R2 and face gates unchanged.",
+    "CPU base-color skin projections, not actual renderer visual acceptance."
+  ]
+}
