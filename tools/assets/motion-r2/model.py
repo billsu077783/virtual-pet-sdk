@@ -55,7 +55,7 @@ class Model:
   mats={}
   def calc(i):
    if i in mats:return mats[i]
-   q=over.get((i,'rotation'),self.baserot[i]);pos=over.get((i,'translation'),self.basepos[i]);m=np.eye(4);m[:3,:3]=Rotation.from_quat(q).as_matrix()*np.array(self.nodes[i].get('scale',[1,1,1]));m[:3,3]=pos
+   q=over.get((i,'rotation'),self.baserot[i]);pos=over.get((i,'translation'),self.basepos[i]);m=np.eye(4);m[:3,:3]=Rotation.from_quat(q).as_matrix()*np.array(over.get((i,'scale'),self.nodes[i].get('scale',[1,1,1])));m[:3,3]=pos
    if i in self.parent:m=calc(self.parent[i])@m
    mats[i]=m;return m
   for i in range(len(self.nodes)):calc(i)
