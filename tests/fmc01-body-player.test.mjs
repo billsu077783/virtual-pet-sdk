@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createBodyPlayer,placeBodySegment,bodySeam} from '../apps/pet-lab/src/fmc01-body-player.mjs';
+import {BODY_JOINTS,BODY_MODES,BODY_STYLES,bodyGeometry} from '../apps/pet-lab/src/fmc01-body-layer.mjs';
+import {createR3Solver} from '../apps/pet-lab/src/motion-r3.ts';
+const translations={pelvis_probe:[0,-.7,.32],spine_probe:[0,.05,.04],chest_probe:[0,.23,-.01],neck_probe:[0,.18,-.005],posX_hip:[.24,.11,-.04],posX_knee:[.02,-.15,.11],posX_ankle:[0,-.14,-.07],negX_hip:[-.24,.11,-.04],negX_knee:[-.02,-.15,.11],negX_ankle:[0,-.14,-.07],tail_base:[0,0,-.28],tail_mid:[0,-.03,-.3],tail_bend:[-.015,.12,-.23],tail_tip:[-.01,.24,-.13]};
+const parents={spine_probe:'pelvis_probe',chest_probe:'spine_probe',neck_probe:'chest_probe',posX_hip:'pelvis_probe',posX_knee:'posX_hip',posX_ankle:'posX_knee',negX_hip:'pelvis_probe',negX_knee:'negX_hip',negX_ankle:'negX_knee',tail_base:'pelvis_probe',tail_mid:'tail_base',tail_bend:'tail_mid',tail_tip:'tail_bend'};
+const g=bodyGeometry(Object.fromEntries(Object.entries(translations).map(([n,translation])=>[n,{translation,parent:parents[n]??'',rotation:[0,0,0,1],scale:[1,1,1]}]))),solve=createR3Solver(g.legs,g.pivot);
+const c=(mode,style='natural')=>({mode,style});
+const close=(a,b)=>assert.ok(Math.hypot(...a.map((v,i)=>v-b[i]))<1e-9);
+test('all R2/R3 segment endpoints gate in every mode/style pairing',()=>{
+ let ok=0,max=0;
+ for(const m of BODY_MODES)for(const s of BODY_STYLES)for(const n of BODY_MODES)for(const t of BODY_STYLES){
+ const p=createBodyPlayer(solve,g.pivot);p.seek(c(m,s),1);const before=p.sample();p.request(c(n,t));const after=p.sample(),gate=bodySeam(before,after);
+ assert.ok(gate.ok,m+' '+s+' -> '+n+' '+t+' '+gate.error);assert.equal(p.state().config.mode,n);assert.equal(p.state().blocked,null);max=Math.max(max,gate.error);ok++;
+ }assert.equal(ok,1296);
+});
+test('walk to turn to run retains world position and heading at seams',()=>{
+ const p=createBodyPlayer(solve,g.pivot);p.request(c('walk'));p.advance(.8);const before=p.sample();p.request(c('turn-pos'));close(before.offset,p.sample().offset);assert.equal(p.state().queued.mode,'turn-pos');
+ p.advance(2.7);assert.equal(p.state().config.mode,'turn-pos');const turnStart=p.sample();assert.ok(turnStart.offset[2]>.5);
+ p.advance(1.8);const turned=p.sample();p.request(c('run'));close(turned.offset,p.sample().offset);assert.ok(Math.abs(turned.yaw-p.sample().yaw)<1e-9);
+ p.advance(2.4);const end=p.sample();assert.ok(end.offset[0]>.2&&end.offset[2]>turnStart.offset[2]);assert.ok(end.yaw>.4);
+});
+test('stop request while airborne waits for endpoint, then preserves location',()=>{
+ const p=createBodyPlayer(solve,g.pivot);p.request(c('jump-forward'));p.advance(.6);const before=p.sample();assert.ok(before.airborne);p.stop();close(before.offset,p.sample().offset);assert.ok(p.state().stopping);
+ p.advance(.1);assert.ok(p.state().playing);p.advance(1);assert.equal(p.state().playing,false);assert.equal(p.state().phase,1);assert.ok(p.sample().offset[2]>.2);assert.ok(p.sample().support.every(Boolean));p.clear();assert.equal(p.sample(),undefined);
+});
+test('paused queue holds and unsafe seam rejects',()=>{
+ const p=createBodyPlayer(solve,g.pivot);p.seek(c('walk'),.4);p.request(c('run'));const before=p.sample();p.advance(1);close(before.offset,p.sample().offset);p.resume();p.advance(10);assert.equal(p.state().config.mode,'run');
+ const bad=(m,t,s)=>{const x=solve(m,t,s);return m==='run'?{...x,support:[false,true]}:x;};const b=createBodyPlayer(bad,g.pivot);b.seek(c('walk'),1);const prev=b.sample();b.request(c('run'));assert.notEqual(b.state().blocked,null);assert.equal(b.state().config.mode,'walk');close(prev.offset,b.sample().offset);
+ assert.throws(()=>p.advance(-1));assert.throws(()=>p.seek(c('run'),NaN));
+});
+test('time step subdivision preserves trajectory across queued seam',()=>{
+ const a=createBodyPlayer(solve,g.pivot),b=createBodyPlayer(solve,g.pivot);
+ for(const p of [a,b]){p.request(c('walk'));p.request(c('run'));}
+ a.advance(4);for(let i=0;i<240;i++)b.advance(1/60);
+ close(a.sample().offset,b.sample().offset);assert.ok(Math.abs(a.state().phase-b.state().phase)<1e-9);
+});

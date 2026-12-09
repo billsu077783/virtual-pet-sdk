@@ -295,7 +295,7 @@ try{
       check('FMC transition locks outgoing and incoming arms',await evaluate("document.querySelector('[data-channel=\\\"R26H_posX_shoulder.x\\\"]').disabled&&document.querySelector('[data-channel=\\\"R26H_negX_shoulder.x\\\"]').disabled"),null);
       await evaluate("(()=>{const p=document.querySelector('#body-phase');p.value='.5';p.dispatchEvent(new Event('input'));})()");
       check('FMC body owns leg but not face or inactive arm',await evaluate("document.querySelector('[data-channel=\\\"posX_hip.x\\\"]').disabled&&!document.querySelector('[data-channel=\\\"face.jaw\\\"]').disabled"),null);
-      await click('#body-stop');
+      await click('#body-reset');
       check('FMC body releases leg after stop',await evaluate("!document.querySelector('[data-channel=\\\"posX_hip.x\\\"]').disabled"),null);
       await click('#gesture-stop');
       await waitFor(async()=>await evaluate("!document.querySelector('[data-channel=\\\"R26H_posX_shoulder.x\\\"]').disabled"),'FMC gesture fade releases arm',5000);
