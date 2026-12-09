@@ -393,5 +393,18 @@
         "sha256": "904fa84d852c631a3f8d1a516d62b4d3cdaf20a476ba935c3ab07adec4b44af2"
       }
     ]
+  },
+  "r26h_gesture_intent_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-gesture-intent-checkpoint.zip",
+    "bytes": 54063023,
+    "sha256": "1e901156861a05256abb6118a5ffdf0ca6537affe4522f09252faa4be4969ad8",
+    "status": "diagnostic only; 08ABC remains open; keep prior locomotion/jump development baseline",
+    "assets": [
+      {
+        "name": "08AB-ik-diagnostic.glb",
+        "bytes": 115954688,
+        "sha256": "897dd6a7928b9f5e30e9d9ca1e28547f7c63645cd40e4251230d3c4d8a80452d"
+      }
+    ]
   }
 }
