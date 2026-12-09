@@ -10,3 +10,5 @@ export function isChannelAvailable(c:Channel,profile?:ProbeProfile):boolean;
 export function normalizeControls(p?:ProbeValues,profile?:ProbeProfile):ProbeValues;
 export function resetGroup(p:ProbeValues,group:string,profile?:ProbeProfile):ProbeValues;
 export function resolvePose(p?:ProbeValues,profile?:ProbeProfile):{rotations:Record<string,[number,number,number,number]>;translation:[number,number,number];rootYaw:number;tongue:[number,number,number];morphs:Record<string,number[]>};
+
+export function sampleProbeSweep(channel:Channel,start:number,phase:number):number;

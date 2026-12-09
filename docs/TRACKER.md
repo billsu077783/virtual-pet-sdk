@@ -118,3 +118,6 @@ FMC-01 second actual diagnostic: 236 Idle-based reference poses; equal-angle hea
 
 ### FMC-01 incremental Morph export
 真实融合GLB增量导出21主网格+4舌部Morph，原100动画/35骨骼保留，15条权重轨道1406关键帧扩展兼容，原值及二进制前缀保持。两次生成SHA一致，Blender真实重导入形变误差≤7.5e-9。Web增加双版本门禁及92项诊断控制支持（新版本仍需实际浏览器验证），PSD未自动激活、法线和动态视觉未验收。不替换正式资产或合并，FMC-01仍进行中。
+
+### FMC-01 dual-profile audit / motion sweep
+真实双GLB结构及历史权重扩展复核通过；28个控制骨骼绑定名称、100动画、Idle及Morph名称结构一致。Web新增6秒独立通道扫描、暂停、拖动、复位及可选私有资产浏览器测试；9292标量采样自检通过，未实际执行浏览器或完整本地预检（npm网络不可用）。安全范围/视觉/正式准入均未通过，FMC-01进行中。

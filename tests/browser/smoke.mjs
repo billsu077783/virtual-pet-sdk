@@ -261,6 +261,35 @@ try{
   await waitFor(async()=>await evaluate("document.querySelector('#probe-status').textContent.includes('文件大小与冻结母版不一致')"),'wrong master rejected');
   check('probe refuses wrong original',await evaluate("document.querySelector('#download').disabled"),null);
   await screenshot('mesh-probe-reject');
+  await cdp('Page.navigate',{url:url+'fmc01.html'});
+  await waitFor(async()=>{try{return await evaluate("document.querySelectorAll('#panel input[data-channel]').length===92");}catch{return false;}},'FMC diagnostic page ready');
+  check('FMC controls locked before verified asset',await evaluate("Array.from(document.querySelectorAll('#panel input')).every(i=>i.disabled)&&document.querySelector('#scan-play').disabled"),null);
+  await evaluate("(()=>{const d=new DataTransfer();d.items.add(new File([new Uint8Array(24)],'invalid.glb'));const i=document.querySelector('#asset');i.files=d.files;i.dispatchEvent(new Event('change'));})()");
+  await waitFor(async()=> (await status())?.includes('拒绝加载'),'FMC rejects invalid file');
+  check('FMC invalid file keeps controls locked',await evaluate("Array.from(document.querySelectorAll('#panel input')).every(i=>i.disabled)&&document.querySelector('#scan-play').disabled"),null);
+  report.fmcPrivateProfiles=[];
+  for(const [profileName,path,count] of [['base',process.env.FMC_BASE_GLB,78],['integrated',process.env.FMC_INTEGRATED_GLB,92]]){
+    if(!path){report.fmcPrivateProfiles.push({profile:profileName,status:'skipped: private asset path not supplied'});continue;}
+    await access(resolve(path));
+    await cdp('DOM.enable');
+    const dom=await cdp('DOM.getDocument');
+    const input=await cdp('DOM.querySelector',{nodeId:dom.root.nodeId,selector:'#asset'});
+    await cdp('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[resolve(path)]});
+    await waitFor(async()=> (await status())?.includes('已绑定'),'FMC private '+profileName+' load',120000);
+    check('FMC private '+profileName+' channel count',await evaluate("document.querySelectorAll('#panel input:not(:disabled)').length")==count,await status());
+    const before=await state();
+    await evaluate("(()=>{const i=document.querySelector('[data-channel=\"face.jaw\"]');i.value='.5';i.dispatchEvent(new Event('input'));const s=document.querySelector('#scan-channel');s.value='head.yaw';s.dispatchEvent(new Event('change'));const p=document.querySelector('#scan-phase');p.value='.75';p.dispatchEvent(new Event('input'));})()");
+    check('FMC '+profileName+' scan preserves face',await evaluate("Number(document.querySelector('[data-channel=\"face.jaw\"]').value)===.5&&Number(document.querySelector('[data-channel=\"head.yaw\"]').value)===90"),null);
+    check('FMC '+profileName+' real draw calls',(await state()).draws>before.draws,await state());
+    await click('#scan-reset');
+    check('FMC '+profileName+' reset isolates other channels',await evaluate("Number(document.querySelector('[data-channel=\"head.yaw\"]').value)===0&&Number(document.querySelector('[data-channel=\"face.jaw\"]').value)===.5"),null);
+    if(profileName==='integrated'){
+      await evaluate("(()=>{const i=document.querySelector('[data-channel=\"extra.lip\"]');i.value='.5';i.dispatchEvent(new Event('input'));})()");
+      check('FMC integrated supplemental control enabled',await evaluate("!document.querySelector('[data-channel=\"extra.lip\"]').disabled&&Number(document.querySelector('[data-channel=\"extra.lip\"]').value)===.5"),null);
+    }
+    await screenshot('fmc-'+profileName);
+    report.fmcPrivateProfiles.push({profile:profileName,status:'pass'});
+  }
   assert.deepEqual(report.errors,[],'uncaught browser errors');
   report.success=true;
 }catch(e){

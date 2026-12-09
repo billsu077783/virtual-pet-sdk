@@ -1627,3 +1627,10 @@ if(profile==="integrated"){
  morphs.tongue=INTEGRATED_TONGUE_KEYS.map(k=>w.get(k)??0);
 }
 return {rotations,translation:[get("root.x"),get("root.y"),get("root.z")],rootYaw:get("root.yaw")*Math.PI/180,tongue:[0,.35*z,z],morphs};}
+
+export function sampleProbeSweep(channel,start,phase){
+ if(!Number.isFinite(start)||!Number.isFinite(phase))throw Error("Invalid sweep input");
+ const [lo,hi]=channel.probeRange,clamp=v=>Math.max(lo,Math.min(hi,v)),initial=clamp(start);
+ const points=[initial,lo,channel.neutral,hi,initial],t=Math.max(0,Math.min(1,phase))*4,i=Math.min(3,Math.floor(t)),u=t-i,s=u*u*(3-2*u);
+ return points[i]+(points[i+1]-points[i])*s;
+}
