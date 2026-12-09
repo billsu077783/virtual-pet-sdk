@@ -33,5 +33,43 @@
     "flight switch does not affect regular profile or non-run motions"
   ],
   "scope": "Existing flight timing unchanged; common vertical displacement only, no physically simulated flight, default-off enhanced bench; source solver actual JS isolate with type annotations removed",
-  "mesh": "pending"
+  "mesh": {
+    "source": "Actual expressive run natural solver, float32 transfer of 19 frames at 30Hz from .24 to .84s, positive w reconstructed from sign-normalized xyz, both sides 1x gait retarget",
+    "matchedPairs": 19,
+    "poses": 38,
+    "peakExtremeBoth": 252,
+    "newDegenerate": 0,
+    "allMatchedExtremeCountsIdentical": true,
+    "maxRigidSupportedVertexDelta": 0,
+    "maxCommonMeshTranslationResidual": 5.578076500700746e-9
+  },
+  "blender": {
+    "version": "4.5.17 LTS",
+    "build": "2f5ec98689b8",
+    "startupExit": 0,
+    "diagnosticAnimatedCopies": 2,
+    "joints": 35,
+    "actionsPerCopy": 1,
+    "channelsPerCopy": 21,
+    "frameRange": [
+      0,
+      18
+    ],
+    "fps": 30,
+    "actualRenderedFrames": 38,
+    "resolution": 224,
+    "cyclesSamples": 3,
+    "maxPlaybackPelvisDeltaResidual": 7.028863677424642e-8,
+    "renderExit": 0,
+    "preview": "15 fps side-by-side, half-speed 0.6s segment"
+  },
+  "limits": [
+    "No change to existing flight timing; 45mm in model space is not physical scale (0.045 model units)",
+    "Common flight translation is kinematic, not ballistic dynamics; short flight window may produce abrupt acceleration",
+    "19 sampled animation keys and 38 rendered frames, not entire 2.4s run or independent browser/runtime playback",
+    "No full continuous collision, new BVH test, full visual acceptance or certified safe ranges",
+    "Enhanced run remains default-off, two-step landing mutually exclusive; other styles numerically tested but not visually replayed"
+  ],
+  "evidenceSha256": "f5893db24bb020c8ebb6fb7282733497bfc30452dd043b37bcbdcf0a40c4e532",
+  "evidenceFile": "virtual-pet-fmc01-run-flight-evidence.zip"
 }
