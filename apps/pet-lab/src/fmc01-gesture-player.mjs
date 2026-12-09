@@ -33,7 +33,7 @@ function blend(base,values,a,b,t){
  return {rotations,paws,jaw:lerp(a.jaw,b.jaw,t),breath:lerp(a.breath,b.breath,t)};
 }
 function validate(c){
- if(c.assetSha256!==GESTURE_ASSET_SHA||!['posX','negX'].includes(c.side)||![15,30,45].includes(c.amplitude)||typeof c.faceOverlay!=='boolean'||!['forward','raised'].includes(c.kind??'forward'))throw Error('Invalid diagnostic config');
+ if(c.assetSha256!==GESTURE_ASSET_SHA||!['posX','negX'].includes(c.side)||![15,30,45].includes(c.amplitude)||typeof c.faceOverlay!=='boolean'||!['forward','raised','shoulder'].includes(c.kind??'forward'))throw Error('Invalid diagnostic config');
  return {...c,kind:c.kind??'forward'};
 }
 export function createGesturePlayer(){

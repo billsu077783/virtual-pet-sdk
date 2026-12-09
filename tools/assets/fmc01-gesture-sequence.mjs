@@ -14,6 +14,17 @@ const ease=t=>t*t*(3-2*t);
 // Fixed diagnostic path; amplitude is not extrapolated beyond sampled targets.
 const raised={"posX":[[[-0.102242083050951,-0.108255544655849,0.115386785112157,0.982096320798601],[-0.575486728619688,-0.351215989715324,0.134214952931649,0.726256635192031],[0.060113124068428,0.388796291284409,0.291062819810882,0.872070118237038]],[[-0.045107605905479,0.006080294329272,0.138269720032599,0.989348178566298],[-0.575440432627163,-0.210737705191718,0.415187219995731,0.672367087579849],[0.006183663806319,-0.407419613871832,0.081700637482904,-0.909558148976384]],[[-0.144716543618296,-0.179074011404771,0.121384240742033,0.965533783221518],[-0.519468348586399,-0.382274150742206,-0.021531472271014,0.763908046948772],[0.030533662061646,0.376147783032875,0.464513346288433,0.801129135608287]]],"negX":[[[-0.102242083050951,0.108255544655849,-0.115386785112157,0.982096320798601],[-0.575486728619688,0.351215989715324,-0.134214952931649,0.726256635192031],[0.054109406791067,-0.386773281396944,-0.28484405330895,0.875409884676137]],[[-0.045107605905479,-0.006080294329272,-0.138269720032599,0.989348178566298],[-0.575440432627163,0.210737705191718,-0.415187219995731,0.672367087579849],[0.012570169631453,0.407950283787321,-0.0881922140857,-0.908647726111689]],[[-0.144716543618296,0.179074011404771,-0.121384240742033,0.965533783221518],[-0.519468348586399,0.382274150742206,0.021531472271014,0.763908046948772],[0.025720856623834,-0.37181460169523,-0.4589506067222,0.806508946069465]]]};
 const raisedPhases=[0,.2,.35,.5,.65,.8,1];
+// Whole-arm raise: move only the shoulder, retaining the measured Idle elbow and wrist.
+// Endpoint upper-arm elevation +25 degrees, azimuth 30 degrees toward front.
+const shoulderRaise={
+ posX:[-.23093733384048437,-.17840833509727833,.36790138940989303,.8828855993143938],
+ negX:[-.23093733384048437,.17840833509727833,-.36790138940989303,.8828855993143938]
+};
+function shoulderWave(side,p){
+ const keys=['shoulder','elbow','wrist'].map(n=>'R26H_'+side+'_'+n);
+ const amount=ease(Math.min(1,p/.4,(1-p)/.4));
+ return {[keys[0]]:slerp(CONTRACT.idle[keys[0]],shoulderRaise[side],amount),[keys[1]]:[...CONTRACT.idle[keys[1]]],[keys[2]]:[...CONTRACT.idle[keys[2]]]};
+}
 function raisedWave(side,p){
  const names=['shoulder','elbow','wrist'].map(n=>'R26H_'+side+'_'+n),idle=names.map(k=>CONTRACT.idle[k]),[c,d,b]=raised[side];
  const qs=[idle,c,d,b,d,c,idle];const i=Math.min(5,raisedPhases.findIndex((x,j)=>j>0&&p<=x)-1);
@@ -24,8 +35,9 @@ function raisedWave(side,p){
 // Output controls are a diagnostic overlay, not a runtime mixer or safety clamp.
 export function sampleGesture({side,phase,amplitude=30,assetSha256,kind='forward'}){
  if(assetSha256!==GESTURE_ASSET_SHA)throw Error('Unverified gesture asset');
- if(!Object.hasOwn(endpoints,side)||!Number.isFinite(phase)||phase<0||phase>1||![15,30,45].includes(amplitude)||!['forward','raised'].includes(kind))throw Error('Invalid gesture input');
+ if(!Object.hasOwn(endpoints,side)||!Number.isFinite(phase)||phase<0||phase>1||![15,30,45].includes(amplitude)||!['forward','raised','shoulder'].includes(kind))throw Error('Invalid gesture input');
  const p=phase,e=endpoints[side],rotations={},controls={'extra.breath':.3*(1-Math.cos(2*Math.PI*p)),'face.jaw':.25*Math.sin(Math.PI*p)**2};
+ if(kind==='shoulder'){controls['extra.'+side+'_paw']=0;return {rotations:shoulderWave(side,p),controls};}
  if(kind==='raised'){controls['extra.'+side+'_paw']=0;return {rotations:raisedWave(side,p),controls};}
  let amount=1,twist=0,paw=0;
  if(p<=.2)amount=ease(p/.2);

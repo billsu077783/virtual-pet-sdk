@@ -1,7 +1,7 @@
 import type {ProbeValues} from '../../../packages/pet-core/src/fmc01-contract.mjs';
 import type {resolvePose} from '../../../packages/pet-core/src/fmc01-contract.mjs';
 import type {GestureSide} from './fmc01-gesture-bench.mjs';
-export type GestureConfig={side:GestureSide;amplitude:number;assetSha256:string;faceOverlay:boolean;kind?:'forward'|'raised'};
+export type GestureConfig={side:GestureSide;amplitude:number;assetSha256:string;faceOverlay:boolean;kind?:'forward'|'raised'|'shoulder'};
 type BaseRotations=ReturnType<typeof resolvePose>['rotations'];
 export const TRANSITION_SECONDS:number;
 export const GESTURE_SECONDS:number;
