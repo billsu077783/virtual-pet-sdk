@@ -100,7 +100,7 @@ function bind(model:T.Object3D,profile:ProbeProfile,bodyEnabled=false){
  // The exact bilateral SHA gate is checked before binding and again before playback.
  if(bodyEnabled){
   const geometry=bodyGeometry(Object.fromEntries(BODY_JOINTS.map(n=>{const b=bones.get(n)!;return [n,{parent:b.parent?.name??'',translation:b.position.toArray(),rotation:b.quaternion.toArray(),scale:b.scale.toArray()}];})));
-  const ordinary=createR3Solver(geometry.legs,geometry.pivot),expressive=createR3Solver(geometry.legs,geometry.pivot,true);
+  const ordinary=createR3Solver(geometry.legs,geometry.pivot),expressive=createR3Solver(geometry.legs,geometry.pivot,true,true);
   bodyPlayer=createBodyPlayer((mode,phase,style,hands)=>(bodyExpressive.checked?expressive:ordinary)(mode,phase,style,hands),geometry.pivot,geometry);
  }
  return {bones,tongue,tongueRest:tongue.position.clone(),morphs,pelvis,pelvisRest,bodyPlayer};

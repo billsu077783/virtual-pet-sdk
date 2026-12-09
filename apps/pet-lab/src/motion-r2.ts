@@ -63,7 +63,7 @@ function handPose(mode:R2Mode,t:number,side:number):HandControls{
  if(mode.startsWith('wave'))return {swing:-.48*e,raise:.64*e,elbow:.50*e,wrist:.75*e*w};
  return {swing:-.55*e,raise:.8*e,elbow:.25*e,wrist:0};
 }
-export function createR2Solver(legs:[Leg,Leg],pivot:Vec3,profiles: [FootProfile,FootProfile]=FOOT_PROFILE,expressiveRun=false){
+export function createR2Solver(legs:[Leg,Leg],pivot:Vec3,profiles: [FootProfile,FootProfile]=FOOT_PROFILE,expressiveRun=false,runFlight=false){
  const cache=new Map<string,Track>();
  function plan(mode:R2Mode,style:Style){const key=mode+style,cached=cache.get(key);if(cached)return cached;
   const c=configs[style],stages:Stage[]=[],swings:Swing[]=[],feet:Mark[]=legs.map(l=>({position:l.ankle,yaw:0}));let center:Vec3=[0,0,0],yaw=0,time=0,stepIndex=0;
@@ -99,6 +99,15 @@ export function createR2Solver(legs:[Leg,Leg],pivot:Vec3,profiles: [FootProfile,
   }else if(mode==='shift'){env=Math.sin(Math.PI*t)**2;sway=Math.sin(2*Math.PI*t)*env;offset=[.040*sway,-.044*env,0];}
   // Cap upward pelvis motion by the available reach of both legs; keep a flexion margin.
   if(p.stages.length){let cap=Infinity;for(let i=0;i<2;i++){const h=add(add(pivot,offset),ry(sub(legs[i].hip,pivot),yaw)),f=feet[i].target,L=Math.hypot(...sub(legs[i].knee,legs[i].hip))+Math.hypot(...sub(legs[i].ankle,legs[i].knee))-.006;const d=(h[0]-f[0])**2+(h[2]-f[2])**2;cap=Math.min(cap,f[1]+Math.sqrt(Math.max(0,L*L-d))-legs[i].hip[1]);}offset[1]=Math.min(offset[1],cap);}
+  // Diagnostic common vertical displacement during the existing double-flight window.
+  // Preserve both support targets and relative IK geometry; never lift a planted foot.
+  if(expressiveRun&&runFlight&&mode==='run'&&feet.every(f=>!f.support)){
+   const active=p.swings.filter(s=>time>s.start+.09*(s.end-s.start)&&time<s.start+.91*(s.end-s.start));
+   if(active.length===2){const first=Math.max(...active.map(s=>s.start+.09*(s.end-s.start))),last=Math.min(...active.map(s=>s.start+.91*(s.end-s.start)));
+    const h=.045*Math.sin(Math.PI*clamp((time-first)/(last-first)))**2;
+    offset[1]+=h;for(const foot of feet){foot.target=add(foot.target,[0,h,0]);foot.lift+=h;}
+   }
+  }
   const center=add(pivot,offset),solutions=legs.map((l,i)=>solveLeg(l,[0,0,0],add(pivot,ry(sub(feet[i].target,center),-yaw))));
   const rotations:Record<string,Quat>={pelvis_probe:axis(1,yaw),spine_probe:xyz(lean*.45,0,-sway*3),chest_probe:xyz(lean*.55,0,-sway*2),neck_probe:xyz(-lean*.30,0,sway*2)};
   const arm=Math.sqrt(env)*c.arm*(run?1.25:1);for(let i=0;i<2;i++){const sign=i===0?1:-1,n=i===0?'posX':'negX',s=solutions[i],q=s.hipRotation,k=s.kneeRotation;rotations[n+'_hip']=q;rotations[n+'_knee']=mulQ(inverse(q),k);rotations[n+'_ankle']=mulQ(inverse(k),mulQ(axis(1,feet[i].yaw-yaw),axis(0,feet[i].pitch)));

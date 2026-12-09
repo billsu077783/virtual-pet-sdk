@@ -1,0 +1,37 @@
+{
+  "status": "diagnostic-only",
+  "assetSha256": "6feebf06000a13724a2827511884b00ced5bbb17a03b072fbbc30b8bfa623d5d",
+  "solver": {
+    "samples": 2163,
+    "stats": {
+      "gentle": {
+        "air": 126,
+        "maxY": 0.02818479047582028,
+        "minY": -0.034,
+        "maxH": 0.044994581532275334
+      },
+      "natural": {
+        "air": 126,
+        "maxY": 0.03005141547480529,
+        "minY": -0.034,
+        "maxH": 0.044994581532275334
+      },
+      "lively": {
+        "air": 126,
+        "maxY": 0.03180500636157272,
+        "minY": -0.034,
+        "maxH": 0.044994581532275334
+      }
+    },
+    "maxQ": 8.143035949618399e-16,
+    "maxError": 1.1102230246251565e-16,
+    "clamps": 0,
+    "maxSupport": 0
+  },
+  "checks": [
+    "flight changes only common vertical translation in airborne frames",
+    "flight switch does not affect regular profile or non-run motions"
+  ],
+  "scope": "Existing flight timing unchanged; common vertical displacement only, no physically simulated flight, default-off enhanced bench; source solver actual JS isolate with type annotations removed",
+  "mesh": "pending"
+}
