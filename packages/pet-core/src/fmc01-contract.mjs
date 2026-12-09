@@ -1594,7 +1594,7 @@ export const CONTRACT={
   },
   "notes": [
     "No safe ranges certified; probe limits are not safety limits.",
-    "No runtime IK, contact protection, PSD or animation mixing in this isolated diagnostic view.",
+    "No runtime IK, contact protection or animation mixing in this isolated diagnostic view; PSD is opt-in for the integrated profile only.",
     "Fourteen supplemental controls are disabled on base and enabled only on integrated diagnostic profile.",
     "Old arm chain remains at serialized rest; new R26H arms use clip 82 at t=0."
   ]
@@ -1611,7 +1611,7 @@ function xyz(x,y,z){return mul(mul(axis(2,z),axis(1,y)),axis(0,x));}
 function corrective(amount,count){const t=amount*count,i=Math.min(count-1,Math.floor(t)),u=t-i,w=Array(count).fill(0);if(i)w[i-1]=1-u;w[i]+=u;return w;}
 export function normalizeControls(p={},profile="base"){const v={};for(const [id,value] of Object.entries(p)){const c=CONTRACT.controls.find(c=>c.id===id);if(!c)throw Error("Unknown FMC channel "+id);if(!isChannelAvailable(c,profile))throw Error("Channel not exported: "+id);if(typeof value!=="number"||!Number.isFinite(value))throw Error("Nonfinite FMC channel "+id);v[id]=Math.max(c.probeRange[0],Math.min(c.probeRange[1],value));}return v;}
 export function resetGroup(p,group,profile="base"){const v=normalizeControls(p,profile);for(const c of CONTRACT.controls)if(c.group===group)delete v[c.id];return v;}
-export function resolvePose(p={},profile="base"){const v=normalizeControls(p,profile),get=id=>v[id]??0,rotations={};
+export function resolvePose(p={},profile="base",options={}){const v=normalizeControls(p,profile),get=id=>v[id]??0,rotations={};
 for(const n of JOINTS)rotations[n]=mul(CONTRACT.idle[n]??[0,0,0,1],xyz(get(n+".x"),get(n+".y"),get(n+".z")));
 rotations.head_probe=xyz(get("head.pitch"),get("head.yaw"),get("head.roll"));
 const f=n=>get("face."+n),jaw=f("jaw");rotations.jaw_probe=axis(0,10*jaw);
@@ -1623,8 +1623,9 @@ if(profile==="integrated"){
  for(const side of ["negX","posX"]){pair("extra."+side+".brow","FMC_"+side+"_browUp","FMC_"+side+"_browDown");pair("extra."+side+".corner","FMC_"+side+"_cornerUp","FMC_"+side+"_cornerDown");for(const k of ["cheekPuff","cheekLift"])w.set("FMC_"+side+"_"+k,get("extra."+side+"."+k));pair("extra."+side+"_paw","FMC_"+side+"_paw_curl","FMC_"+side+"_paw_extend");}
  pair("extra.lip","FMC_lipWide","FMC_lipRound");w.set("FMC_breath",get("extra.breath"));
  pair("extra.tongue_vertical","FMC_tongue_up","FMC_tongue_down");pair("extra.tongue_lateral","FMC_tongue_right","FMC_tongue_left");
- morphs.dragon_mesh.push(...INTEGRATED_BODY_KEYS.slice(5).map(k=>w.get(k)??0)); // PSD targets stay neutral until their driver is validated on Web.
+ morphs.dragon_mesh.push(...INTEGRATED_BODY_KEYS.slice(5).map(k=>w.get(k)??0));
  morphs.tongue=INTEGRATED_TONGUE_KEYS.map(k=>w.get(k)??0);
+ if(options.psd===true){const weights=poseCorrectiveWeights(poseCorrectiveFeature(rotations));for(let i=0;i<2;i++)morphs.dragon_mesh[INTEGRATED_BODY_KEYS.indexOf(PSD_KEYS[i])]=weights[i];}
 }
 return {rotations,translation:[get("root.x"),get("root.y"),get("root.z")],rootYaw:get("root.yaw")*Math.PI/180,tongue:[0,.35*z,z],morphs};}
 
@@ -1634,3 +1635,11 @@ export function sampleProbeSweep(channel,start,phase){
  const points=[initial,lo,channel.neutral,hi,initial],t=Math.max(0,Math.min(1,phase))*4,i=Math.min(3,Math.floor(t)),u=t-i,s=u*u*(3-2*u);
  return points[i]+(points[i+1]-points[i])*s;
 }
+
+export const PSD_KEYS=["FMC01_corrective_92","FMC01_corrective_95"];
+const PSD_ARMS=["R26H_posX_shoulder","R26H_posX_elbow","R26H_posX_wrist","R26H_negX_shoulder","R26H_negX_elbow","R26H_negX_wrist"];
+const PSD_ANCHORS=[[0.29925941716041754,0.15345526852253663,0.7426357799769744,0.42859265589163614,0.547590471558604,1.017213873379927,-0.1409214490911903,-0.8309584270888715,0.18167571210205666,0.29925941716041754,-0.15345526852253663,-0.7426357799769744,0.42859265589163614,-0.547590471558604,-1.017213873379927,-0.1409214490911903,0.8309584270888715,-0.18167571210205666],[-0.08762238070540573,-0.21732389492428486,-0.036948547873006665,-0.06168072439136876,-0.06905119171345275,0.04436125313860526,0.12229551630456853,-0.8780548469591282,-0.04856815665336244,-0.08762238070540573,0.21732389492428486,0.036948547873006665,-0.06168072439136876,0.06905119171345275,0.04436125313860526,0.12229551630456853,0.8780548469591282,0.04856815665336244]];
+const PSD_WIDTH=0.45;
+function unitQuat(q){if(!Array.isArray(q)||q.length!==4||!q.every(Number.isFinite))throw Error("Invalid diagnostic quaternion");const n=Math.hypot(...q);if(n<1e-12||!Number.isFinite(n))throw Error("Invalid diagnostic quaternion norm");return q.map(x=>x/n);}
+export function poseCorrectiveFeature(rotations){const f=[];for(const n of PSD_ARMS){const [x,y,z,w]=unitQuat(CONTRACT.idle[n]);let q=unitQuat(mul([-x,-y,-z,w],unitQuat(rotations[n])));if(q[3]<0)q=q.map(x=>-x);const m=Math.hypot(q[0],q[1],q[2]);const scale=m>1e-12?2*Math.atan2(m,q[3])/m:2;f.push(q[0]*scale,q[1]*scale,q[2]*scale);}return f;}
+export function poseCorrectiveWeights(f){if(!Array.isArray(f)||f.length!==18||!f.every(Number.isFinite)||f.some(x=>Math.abs(x)>Math.PI+1e-9))throw Error("Invalid diagnostic rotation vector");const clamp=x=>Math.max(0,Math.min(1,x));const smooth=x=>x*x*(3-2*x);const out=PSD_ANCHORS.map(a=>{const norm=a.reduce((s,x)=>s+x*x,0),s=f.reduce((r,x,i)=>r+x*a[i],0)/norm;const residual=Math.sqrt(f.reduce((r,x,i)=>r+(x-s*a[i])**2,0)/norm);return smooth(clamp(s))*smooth(clamp(1-residual/PSD_WIDTH))*clamp(1-Math.max(0,s-1)/.25);});const total=Math.max(1,out[0]+out[1]);return out.map(x=>x/total);}

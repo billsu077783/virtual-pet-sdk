@@ -121,3 +121,6 @@ FMC-01 second actual diagnostic: 236 Idle-based reference poses; equal-angle hea
 
 ### FMC-01 dual-profile audit / motion sweep
 真实双GLB结构及历史权重扩展复核通过；28个控制骨骼绑定名称、100动画、Idle及Morph名称结构一致。Web新增6秒独立通道扫描、暂停、拖动、复位及可选私有资产浏览器测试；9292标量采样自检通过，未实际执行浏览器或完整本地预检（npm网络不可用）。安全范围/视觉/正式准入均未通过，FMC-01进行中。
+
+### FMC-01 Web PSD diagnostic driver
+移植两锚点关节空间修形，新增版GLB显式开关/实时权重，默认关闭，旧版不受影响。1024组扰动姿态数学测试及中立/锚点断言通过；实际网格、跨运行时及浏览器视觉未验证（本地容器不可用）。不替换正式资产，FMC-01继续。
