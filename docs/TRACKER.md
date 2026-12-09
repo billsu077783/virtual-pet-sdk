@@ -124,3 +124,6 @@ FMC-01 second actual diagnostic: 236 Idle-based reference poses; equal-angle hea
 
 ### FMC-01 Web PSD diagnostic driver
 移植两锚点关节空间修形，新增版GLB显式开关/实时权重，默认关闭，旧版不受影响。1024组扰动姿态数学测试及中立/锚点断言通过；实际网格、跨运行时及浏览器视觉未验证（本地容器不可用）。不替换正式资产，FMC-01继续。
+
+### FMC-01 range matrix evaluator
+新增私有GLB离线CPU位置Morph/蒙皮/FK/刚体网格逐通道扫描工具，输出相对Idle边长、退化面、位移及关节位置变化，安全范围保持null；92项预计780离散采样，9项合成夹具断言实测通过。当前容器ClientError，真实GLB尚未执行本轮扫描，不属于安全范围验收。上一轮远程预检通过，FMC-01继续。
