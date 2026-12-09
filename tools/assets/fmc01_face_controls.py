@@ -31,6 +31,7 @@ def bind():
         prefix=("Basis",)+expected
         extras=names[len(prefix):]
         allowed={"FMC01_corrective_92","FMC01_corrective_95","FMC_lipRound","FMC_lipWide"} | {"FMC_"+side+"_"+kind for side in ("negX","posX") for kind in ("browUp","browDown","cornerUp","cornerDown","cheekPuff","cheekLift")}
+        allowed |= {"FMC_breath"} | {"FMC_"+side+"_paw_"+kind for side in ("posX","negX") for kind in ("curl","extend")}
         if names[:len(prefix)]!=prefix or (name=="Mesh_0" and not set(extras)<=allowed) or (name!="Mesh_0" and extras):
             raise RuntimeError("Morph binding mismatch: "+name)
         keys[name]=o.data.shape_keys

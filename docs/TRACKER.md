@@ -100,3 +100,6 @@ FMC-01 second actual diagnostic: 236 Idle-based reference poses; equal-angle hea
 
 ### FMC-01 face shape / remaining body diagnostics
 真实融合Blender工程追加14个局部表情shape key（9个独立标量入口）；70单项+54组合采样无新增退化面或超0.5–2边长比；9张Cycles静帧，嘴角/唇形可见变化、眉弓鼓腮仍偏弱。新增骨盆/髋膝踝/尾巴33旋转轴及4个物体位姿诊断控制，三个模块实际注册及隔离复位测试通过。原35骨骼/100动作/正式GLB保留。掌爪、完整脸部组合、通用上肢修形及动态验收仍未完成，FMC-01进行中。详见CHECKPOINT.md。
+
+### FMC-01 supplementary paw / breathing / tongue diagnostics
+淘汰点式枢轴屈曲，保持标称32度屈曲/18度反向舒展探针采用圆柱弯曲，追加双掌爪4键、腹部呼吸1键、舌尖四向4键，共5标量控制。45单项+30腕部/掌爪/呼吸+27下颌/舌部组合离散采样无新增退化面或超0.5–2边长比。6张真实Cycles静帧效果偏细微；四面板隔离测试及工程重开通过，35骨骼100动作不变。仍待掌爪接触、呼吸时序、舌遮挡、关节安全范围及统一动态验收，不新增正式GLB或合并。FMC-01进行中；详见CHECKPOINT.md。
