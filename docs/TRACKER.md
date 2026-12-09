@@ -103,3 +103,6 @@ FMC-01 second actual diagnostic: 236 Idle-based reference poses; equal-angle hea
 
 ### FMC-01 supplementary paw / breathing / tongue diagnostics
 淘汰点式枢轴屈曲，保持标称32度屈曲/18度反向舒展探针采用圆柱弯曲，追加双掌爪4键、腹部呼吸1键、舌尖四向4键，共5标量控制。45单项+30腕部/掌爪/呼吸+27下颌/舌部组合离散采样无新增退化面或超0.5–2边长比。6张真实Cycles静帧效果偏细微；四面板隔离测试及工程重开通过，35骨骼100动作不变。仍待掌爪接触、呼吸时序、舌遮挡、关节安全范围及统一动态验收，不新增正式GLB或合并。FMC-01进行中；详见CHECKPOINT.md。
+
+### FMC-01 joint-space correction / spine controls
+实际40姿态、两种驱动宽度，较宽候选对6条未参与修形生成的动作30采样异常焊接边累计8423→5850，20改善10不变；24胸腰轴采样及6轴Blender组合/复位、两锚点Morph激活测试通过。仍未验证真正过头举手/掌心、连续碰撞、安全范围或视觉；原GLB、35骨骼、100动作不变。FMC-01进行中，见CHECKPOINT.md。
