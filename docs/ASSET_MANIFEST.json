@@ -406,5 +406,18 @@
         "sha256": "897dd6a7928b9f5e30e9d9ca1e28547f7c63645cd40e4251230d3c4d8a80452d"
       }
     ]
+  },
+  "r26h_gesture_select_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-gesture-select-checkpoint.zip",
+    "bytes": 56689646,
+    "sha256": "fb631cd22f66c954f592df6f2300dafddf734d276a2e1bb788e2e362990283d9",
+    "status": "diagnostic only; 08ABC remains open",
+    "assets": [
+      {
+        "name": "08AB-ik-diagnostic.glb",
+        "bytes": 115984204,
+        "sha256": "593a714868226f9513419e91d9dc9f054d91925fdecf4aceb787401a46c99d2e"
+      }
+    ]
   }
 }
