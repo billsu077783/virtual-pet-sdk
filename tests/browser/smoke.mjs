@@ -263,12 +263,12 @@ try{
   await screenshot('mesh-probe-reject');
   await cdp('Page.navigate',{url:url+'fmc01.html'});
   await waitFor(async()=>{try{return await evaluate("document.querySelectorAll('#panel input[data-channel]').length===92");}catch{return false;}},'FMC diagnostic page ready');
-  check('FMC controls locked before verified asset',await evaluate("Array.from(document.querySelectorAll('#panel input')).every(i=>i.disabled)&&document.querySelector('#scan-play').disabled"),null);
+  check('FMC controls locked before verified asset',await evaluate("Array.from(document.querySelectorAll('#panel input')).every(i=>i.disabled)&&document.querySelector('#scan-play').disabled&&document.querySelector('#gesture-play').disabled"),null);
   await evaluate("(()=>{const d=new DataTransfer();d.items.add(new File([new Uint8Array(24)],'invalid.glb'));const i=document.querySelector('#asset');i.files=d.files;i.dispatchEvent(new Event('change'));})()");
   await waitFor(async()=> (await status())?.includes('拒绝加载'),'FMC rejects invalid file');
-  check('FMC invalid file keeps controls locked',await evaluate("Array.from(document.querySelectorAll('#panel input')).every(i=>i.disabled)&&document.querySelector('#scan-play').disabled"),null);
+  check('FMC invalid file keeps controls locked',await evaluate("Array.from(document.querySelectorAll('#panel input')).every(i=>i.disabled)&&document.querySelector('#scan-play').disabled&&document.querySelector('#gesture-play').disabled"),null);
   report.fmcPrivateProfiles=[];
-  for(const [profileName,path,count] of [['base',process.env.FMC_BASE_GLB,78],['integrated',process.env.FMC_INTEGRATED_GLB,92]]){
+  for(const [profileName,path,count] of [['base',process.env.FMC_BASE_GLB,78],['integrated',process.env.FMC_INTEGRATED_GLB,92],['bilateral',process.env.FMC_BILATERAL_GLB,92]]){
     if(!path){report.fmcPrivateProfiles.push({profile:profileName,status:'skipped: private asset path not supplied'});continue;}
     await access(resolve(path));
     await cdp('DOM.enable');
@@ -283,9 +283,16 @@ try{
     check('FMC '+profileName+' real draw calls',(await state()).draws>before.draws,await state());
     await click('#scan-reset');
     check('FMC '+profileName+' reset isolates other channels',await evaluate("Number(document.querySelector('[data-channel=\"head.yaw\"]').value)===0&&Number(document.querySelector('[data-channel=\"face.jaw\"]').value)===.5"),null);
-    if(profileName==='integrated'){
+    if(profileName!=='base'){
       await evaluate("(()=>{const i=document.querySelector('[data-channel=\"extra.lip\"]');i.value='.5';i.dispatchEvent(new Event('input'));})()");
       check('FMC integrated supplemental control enabled',await evaluate("!document.querySelector('[data-channel=\"extra.lip\"]').disabled&&Number(document.querySelector('[data-channel=\"extra.lip\"]').value)===.5"),null);
+    }
+    check('FMC gesture exact candidate gate',await evaluate("document.querySelector('#gesture-play').disabled")===(profileName!=='bilateral'),null);
+    if(profileName==='bilateral'){
+      await evaluate("(()=>{const i=document.querySelector('[data-channel=\"R26H_posX_shoulder.x\"]');i.value='12';i.dispatchEvent(new Event('input'));const g=document.querySelector('#gesture-phase');g.value='.5';g.dispatchEvent(new Event('input'));})()");
+      check('FMC gesture preserves manual face and owns only active arm',await evaluate("Number(document.querySelector('[data-channel=\"face.jaw\"]').value)===.5&&document.querySelector('[data-channel=\"R26H_posX_shoulder.x\"]').disabled&&!document.querySelector('[data-channel=\"R26H_negX_shoulder.x\"]').disabled&&document.querySelector('#psd-enable').disabled"),null);
+      await click('#gesture-stop');
+      check('FMC gesture stop restores manual arm',await evaluate("!document.querySelector('[data-channel=\"R26H_posX_shoulder.x\"]').disabled&&Number(document.querySelector('[data-channel=\"R26H_posX_shoulder.x\"]').value)===12&&Number(document.querySelector('[data-channel=\"face.jaw\"]').value)===.5"),null);
     }
     await screenshot('fmc-'+profileName);
     report.fmcPrivateProfiles.push({profile:profileName,status:'pass'});
