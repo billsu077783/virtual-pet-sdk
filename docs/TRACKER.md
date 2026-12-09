@@ -97,3 +97,6 @@ FMC-01 second actual diagnostic: 236 Idle-based reference poses; equal-angle hea
 
 ### FMC-01 localized arm corrective diagnostic
 实际焊接网格定位胸侧/肩肘过渡的形变集中区域；同等骨骼动作下，局部修形令高举手探针异常焊接边2919→1630、抱腹734→307，18组离散姿态均无主网格零面积面。新增两个仅诊断用的 Blender shape key，原100动作/35骨骼保留，真实Cycles四帧与工程重开通过。高举手仍只到肩高、未达头顶，通用驱动/连续动态/缺失面部和掌爪控制仍未完成；不进入运行资产、不合并，不按历史动画逐段建立修形。详见 CHECKPOINT.md。
+
+### FMC-01 face shape / remaining body diagnostics
+真实融合Blender工程追加14个局部表情shape key（9个独立标量入口）；70单项+54组合采样无新增退化面或超0.5–2边长比；9张Cycles静帧，嘴角/唇形可见变化、眉弓鼓腮仍偏弱。新增骨盆/髋膝踝/尾巴33旋转轴及4个物体位姿诊断控制，三个模块实际注册及隔离复位测试通过。原35骨骼/100动作/正式GLB保留。掌爪、完整脸部组合、通用上肢修形及动态验收仍未完成，FMC-01进行中。详见CHECKPOINT.md。

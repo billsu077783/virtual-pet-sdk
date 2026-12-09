@@ -25,7 +25,13 @@ def bind():
     keys={}
     for name,expected in KEYS.items():
         o=bpy.data.objects.get(name)
-        if not o or not o.data.shape_keys or tuple(k.name for k in o.data.shape_keys.key_blocks)!=("Basis",)+expected:
+        if not o or not o.data.shape_keys:
+            raise RuntimeError("Morph binding mismatch: "+name)
+        names=tuple(k.name for k in o.data.shape_keys.key_blocks)
+        prefix=("Basis",)+expected
+        extras=names[len(prefix):]
+        allowed={"FMC01_corrective_92","FMC01_corrective_95","FMC_lipRound","FMC_lipWide"} | {"FMC_"+side+"_"+kind for side in ("negX","posX") for kind in ("browUp","browDown","cornerUp","cornerDown","cheekPuff","cheekLift")}
+        if names[:len(prefix)]!=prefix or (name=="Mesh_0" and not set(extras)<=allowed) or (name!="Mesh_0" and extras):
             raise RuntimeError("Morph binding mismatch: "+name)
         keys[name]=o.data.shape_keys
     for obj in [arm,tongue,*keys.values()]:
