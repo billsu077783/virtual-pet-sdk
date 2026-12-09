@@ -106,3 +106,6 @@ FMC-01 second actual diagnostic: 236 Idle-based reference poses; equal-angle hea
 
 ### FMC-01 joint-space correction / spine controls
 实际40姿态、两种驱动宽度，较宽候选对6条未参与修形生成的动作30采样异常焊接边累计8423→5850，20改善10不变；24胸腰轴采样及6轴Blender组合/复位、两锚点Morph激活测试通过。仍未验证真正过头举手/掌心、连续碰撞、安全范围或视觉；原GLB、35骨骼、100动作不变。FMC-01进行中，见CHECKPOINT.md。
+
+### FMC-01 fixed-length reach / palm-side proxy
+固定胸肩及原骨长时腕部理论高度上界.17435，接近眼部但远低于龙角。实际18组IK目标、7组腕部扭转、18组路径采样；新脸颊侧举腕高-.11150→-.045，掌爪下表面几何代理朝前夹角约78°→24°，末端异常焊接边2919→2485，路径累计7924→5252。实际5帧Cycles及10个BVH姿态：新终点交叉96低于旧118，但75%过渡139高于旧94，直插路径不准入。原资产保留，候选仅目标配方；FMC-01继续，详见CHECKPOINT.md。
