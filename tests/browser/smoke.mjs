@@ -291,7 +291,10 @@ try{
     if(profileName==='bilateral'){
       await evaluate("(()=>{const i=document.querySelector('[data-channel=\"R26H_posX_shoulder.x\"]');i.value='12';i.dispatchEvent(new Event('input'));const g=document.querySelector('#gesture-phase');g.value='.5';g.dispatchEvent(new Event('input'));})()");
       check('FMC gesture preserves manual face and owns only active arm',await evaluate("Number(document.querySelector('[data-channel=\"face.jaw\"]').value)===.5&&document.querySelector('[data-channel=\"R26H_posX_shoulder.x\"]').disabled&&!document.querySelector('[data-channel=\"R26H_negX_shoulder.x\"]').disabled&&document.querySelector('#psd-enable').disabled"),null);
+      await evaluate("(()=>{const s=document.querySelector('#gesture-side');s.value='negX';s.dispatchEvent(new Event('change'));})()");
+      check('FMC transition locks outgoing and incoming arms',await evaluate("document.querySelector('[data-channel=\\\"R26H_posX_shoulder.x\\\"]').disabled&&document.querySelector('[data-channel=\\\"R26H_negX_shoulder.x\\\"]').disabled"),null);
       await click('#gesture-stop');
+      await waitFor(async()=>await evaluate("!document.querySelector('[data-channel=\\\"R26H_posX_shoulder.x\\\"]').disabled"),'FMC gesture fade releases arm',5000);
       check('FMC gesture stop restores manual arm',await evaluate("!document.querySelector('[data-channel=\"R26H_posX_shoulder.x\"]').disabled&&Number(document.querySelector('[data-channel=\"R26H_posX_shoulder.x\"]').value)===12&&Number(document.querySelector('[data-channel=\"face.jaw\"]').value)===.5"),null);
     }
     await screenshot('fmc-'+profileName);
