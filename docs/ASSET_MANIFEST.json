@@ -176,5 +176,23 @@
         "sha256": "2327b60f23bdba1ad6a4cabbddbd70f3f4d2b0f9c1c61f914dceaf76ad261397"
       }
     ]
+  },
+  "donor_patch_diagnostic_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-donor-patch-checkpoint.zip",
+    "bytes": 93680812,
+    "sha256": "fa00de75ca99b56c3c95a4aa244f6b33b80bbf3d6d702d4778b8b9e7fb5693a5",
+    "status": "not accepted; diagnostic only; retain prior dual-source baseline",
+    "assets": [
+      {
+        "name": "donor-patch.glb",
+        "bytes": 85146652,
+        "sha256": "d97203aa59b23292039696118fd0b4de50a562fcf3680bbe0ba34583d7bc2174"
+      },
+      {
+        "name": "donor-patch-diagnostic.blend",
+        "bytes": 93413869,
+        "sha256": "509cd94875d3e6f741d04e5a77fc8462fe2e44dcb0fea3c8b34faa5d1de7d8c9"
+      }
+    ]
   }
 }
