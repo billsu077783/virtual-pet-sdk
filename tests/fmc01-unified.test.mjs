@@ -22,7 +22,7 @@ test('all unified scene modes, sides, intensities and styles yield finite normal
  for(const weights of Object.values(x.pose.morphs))assert.ok(weights.every(Number.isFinite));
  assert.ok(x.pose.pelvisOffset.every(Number.isFinite));
  if(x.body)assert.ok(x.body.solutions.every(q=>!q.clamped&&q.error<1e-7));
- }assert.equal(count,15*3*3*3*33);
+ }assert.equal(count,Object.keys(UNIFIED_SCENES).length*3*3*3*33);
 });
 test('full body recipes preserve face-only controls and return arms to Idle endpoints',()=>{
  for(const id of Object.keys(UNIFIED_SCENES)){
