@@ -47,7 +47,9 @@ export function sampleFaceV2(config){
  if(mouth==='round'&&jawDegrees===undefined)g.jawDegrees=25*I;
  if(mouth==='wide'&&jawDegrees===undefined)g.jawDegrees=32*I;
  if(jawDegrees!==undefined)g.jawDegrees=jawDegrees;
- if(id==='sleep'&&mouth==='auto'&&jawDegrees===undefined)g.jawDegrees=0;
+ // Sleep owns the closed oral pose even when manual diagnostic mouth settings linger.
+ // Use a non-sleep expression to probe explicit mouth/jaw overrides.
+ if(id==='sleep'){mouthSet('neutral');g.jawDegrees=0;}
  const geo=normalizeGeometry(g);
  // New cheek, brow, and mouth targets replace rather than double the old deformation.
  for(const p of ['posX','negX']){
