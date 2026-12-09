@@ -367,5 +367,18 @@
         "sha256": "f4412d364e22e115e5819cd1aafa9325c6dfba1cde0087ed9355d89616dcb0bf"
       }
     ]
+  },
+  "r26h_08abc_pose_local_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-08abc-pose-local-checkpoint.zip",
+    "bytes": 55499482,
+    "sha256": "302230aaae4d4a71d835b3ce8b4c405480b2e16180525c154a44ead1e4f5cd95",
+    "status": "diagnostic only; not accepted",
+    "assets": [
+      {
+        "name": "guarded-local-pose.glb",
+        "bytes": 144375612,
+        "sha256": "7a2257604687aac6dc4112b1708d9d8fd6d285a9acdd4b22fa6bf877ddb8080b"
+      }
+    ]
   }
 }
