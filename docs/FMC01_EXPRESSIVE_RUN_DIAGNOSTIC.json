@@ -54,5 +54,42 @@
   "checks": [
     "expressive run increases lift without changing planted targets or horizontal travel",
     "expressive run has no impact on other motion modes including run-jump"
-  ]
+  ],
+  "mesh": {
+    "source": "Actual R3 source solver xyz components manually transferred at nine decimals, positive w reconstructed; existing 1x gait-arm retarget applied to baseline and expressive samples",
+    "phases": [
+      0.06,
+      0.16,
+      0.21,
+      0.36
+    ],
+    "style": "natural",
+    "samples": 8,
+    "newDegenerate": 0,
+    "peakExtreme": {
+      "baseline": 173,
+      "expressive": 256
+    },
+    "selectedBVHOverlaps": 0,
+    "maxMatchedSupportedRigidVertexDelta": 8.225661287957736e-7,
+    "maxSupportedAbsFloorDelta": 3.836383122290954e-8,
+    "renderFrames": 8,
+    "resolution": 192,
+    "cyclesSamples": 4,
+    "blenderExit": 0
+  },
+  "integration": {
+    "defaultEnabled": false,
+    "runOnly": true,
+    "mutuallyExclusiveWithLanding": true,
+    "lockedWhileBodyOrGestureActive": true
+  },
+  "limits": [
+    "Only four sampled natural-run phases, not continuous or all-style mesh validation",
+    "Height cap prevents meaningful positive pelvis lift; increased downward excursion rather than increased jump height",
+    "Visual effect remains subtle at full-body scale",
+    "No actual Web playback or full local npm precheck"
+  ],
+  "evidenceSha256": "82d32f13e17f0d26fac844e3017336d82462452b4588a26b41cc6056d2cbcbf3",
+  "evidenceFile": "virtual-pet-fmc01-expressive-run-evidence.zip"
 }
