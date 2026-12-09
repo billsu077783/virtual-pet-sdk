@@ -263,10 +263,10 @@ try{
   await screenshot('mesh-probe-reject');
   await cdp('Page.navigate',{url:url+'fmc01.html'});
   await waitFor(async()=>{try{return await evaluate("document.querySelectorAll('#panel input[data-channel]').length===92");}catch{return false;}},'FMC diagnostic page ready');
-  check('FMC controls locked before verified asset',await evaluate("Array.from(document.querySelectorAll('#panel input')).every(i=>i.disabled)&&document.querySelector('#scan-play').disabled&&document.querySelector('#gesture-play').disabled"),null);
+  check('FMC controls locked before verified asset',await evaluate("Array.from(document.querySelectorAll('#panel input')).every(i=>i.disabled)&&document.querySelector('#scan-play').disabled&&document.querySelector('#gesture-play').disabled&&document.querySelector('#body-play').disabled"),null);
   await evaluate("(()=>{const d=new DataTransfer();d.items.add(new File([new Uint8Array(24)],'invalid.glb'));const i=document.querySelector('#asset');i.files=d.files;i.dispatchEvent(new Event('change'));})()");
   await waitFor(async()=> (await status())?.includes('拒绝加载'),'FMC rejects invalid file');
-  check('FMC invalid file keeps controls locked',await evaluate("Array.from(document.querySelectorAll('#panel input')).every(i=>i.disabled)&&document.querySelector('#scan-play').disabled&&document.querySelector('#gesture-play').disabled"),null);
+  check('FMC invalid file keeps controls locked',await evaluate("Array.from(document.querySelectorAll('#panel input')).every(i=>i.disabled)&&document.querySelector('#scan-play').disabled&&document.querySelector('#gesture-play').disabled&&document.querySelector('#body-play').disabled"),null);
   report.fmcPrivateProfiles=[];
   for(const [profileName,path,count] of [['base',process.env.FMC_BASE_GLB,78],['integrated',process.env.FMC_INTEGRATED_GLB,92],['bilateral',process.env.FMC_BILATERAL_GLB,92]]){
     if(!path){report.fmcPrivateProfiles.push({profile:profileName,status:'skipped: private asset path not supplied'});continue;}
@@ -293,6 +293,10 @@ try{
       check('FMC gesture preserves manual face and owns only active arm',await evaluate("Number(document.querySelector('[data-channel=\"face.jaw\"]').value)===.5&&document.querySelector('[data-channel=\"R26H_posX_shoulder.x\"]').disabled&&!document.querySelector('[data-channel=\"R26H_negX_shoulder.x\"]').disabled&&document.querySelector('#psd-enable').disabled"),null);
       await evaluate("(()=>{const s=document.querySelector('#gesture-side');s.value='negX';s.dispatchEvent(new Event('change'));})()");
       check('FMC transition locks outgoing and incoming arms',await evaluate("document.querySelector('[data-channel=\\\"R26H_posX_shoulder.x\\\"]').disabled&&document.querySelector('[data-channel=\\\"R26H_negX_shoulder.x\\\"]').disabled"),null);
+      await evaluate("(()=>{const p=document.querySelector('#body-phase');p.value='.5';p.dispatchEvent(new Event('input'));})()");
+      check('FMC body owns leg but not face or inactive arm',await evaluate("document.querySelector('[data-channel=\\\"posX_hip.x\\\"]').disabled&&!document.querySelector('[data-channel=\\\"face.jaw\\\"]').disabled"),null);
+      await click('#body-stop');
+      check('FMC body releases leg after stop',await evaluate("!document.querySelector('[data-channel=\\\"posX_hip.x\\\"]').disabled"),null);
       await click('#gesture-stop');
       await waitFor(async()=>await evaluate("!document.querySelector('[data-channel=\\\"R26H_posX_shoulder.x\\\"]').disabled"),'FMC gesture fade releases arm',5000);
       check('FMC gesture stop restores manual arm',await evaluate("!document.querySelector('[data-channel=\"R26H_posX_shoulder.x\"]').disabled&&Number(document.querySelector('[data-channel=\"R26H_posX_shoulder.x\"]').value)===12&&Number(document.querySelector('[data-channel=\"face.jaw\"]').value)===.5"),null);
