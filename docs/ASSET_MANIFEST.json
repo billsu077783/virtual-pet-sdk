@@ -321,5 +321,33 @@
         "contains": "117 actual final BVH counts, pose map, summary, reproduction scripts and observed numerical summaries"
       }
     ]
+  },
+  "r26h_08abc_contact_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-08abc-contact-checkpoint.zip",
+    "bytes": 199242093,
+    "sha256": "3070cc185075c3abf9498e9d746268706fc0707d55a265da7dfccc853fcfc30b",
+    "status": "diagnostic; NOT PASSED; no runtime admission",
+    "assets": [
+      {
+        "name": "08A-weight-diagnostic.glb",
+        "bytes": 107435524,
+        "sha256": "22342c4d90965002587cdb64a114f4898a675547a28f48a75e27ab3022f6f914"
+      },
+      {
+        "name": "08AB-ik-diagnostic.glb",
+        "bytes": 107487780,
+        "sha256": "66cec9bf0b63b3f5a64483dd53a3675e35413c1d1c51e18e4e45f56bd546c8d6"
+      },
+      {
+        "name": "clearance-diagnostic.glb",
+        "bytes": 107580412,
+        "sha256": "12ed8798d7941c5a3e4c027829df105ffe4c7d9376ba00ddb792ff9b4aa87c01"
+      },
+      {
+        "name": "review/clearance-diagnostic.blend",
+        "bytes": 105049526,
+        "sha256": "f3e0f4906fca77d9347365a4da52540b1596b4aa626ecbb72a576244f2211746"
+      }
+    ]
   }
 }
