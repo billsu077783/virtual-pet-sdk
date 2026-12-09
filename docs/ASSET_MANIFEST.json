@@ -287,5 +287,39 @@
         "sha256": "d426e191632de532d6287425a3e788a466e80095508fcdac01d0ee03bf98e4ff"
       }
     ]
+  },
+  "r26h_08abc_diagnostic_checkpoints": {
+    "status": "08A/B implemented, 08C sampled regression executed, acceptance NOT PASSED; no runtime replacement",
+    "archives": [
+      {
+        "path": "/Virtual Pet SDK/virtual-pet-r26h-08abc-first-pass.zip",
+        "bytes": 96077092,
+        "sha256": "1e3d67abe5ad765a232af4c1327984e432565010d308b93c535817fcd90ab8d4",
+        "candidate_sha256": "c0066a460f0899fb4fd6484fb1e4216d8e95d81101e887e7ba74f4f9464a6c3d"
+      },
+      {
+        "path": "/Virtual Pet SDK/virtual-pet-r26h-08abc-body-only.zip",
+        "bytes": 99677487,
+        "sha256": "3885b502b05541eacc76a8c050b2a54131a323ee812a012813843ddff56471b8",
+        "assets": [
+          {
+            "name": "body-only/08A-weight-diagnostic.glb",
+            "bytes": 99672040,
+            "sha256": "41db35f0ee8ec899c5c20e18bf5278d16ea92b7d18bb996675e94e66e7ba3705"
+          },
+          {
+            "name": "body-only/08AB-ik-diagnostic.glb",
+            "bytes": 99724292,
+            "sha256": "2eace49f57e9b369e662d5a5eb7e8195ad06c4ec9564870561bf0663fc56ab7d"
+          }
+        ]
+      },
+      {
+        "path": "/Virtual Pet SDK/virtual-pet-r26h-08abc-final-audit.zip",
+        "bytes": 10599,
+        "sha256": "a49025e3c9aa071703e1aa421969dcb0e993495543c7b365487b0c94a1ea38b3",
+        "contains": "117 actual final BVH counts, pose map, summary, reproduction scripts and observed numerical summaries"
+      }
+    ]
   }
 }
