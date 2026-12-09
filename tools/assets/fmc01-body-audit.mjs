@@ -6,8 +6,10 @@ import {createR3Solver} from '../../apps/pet-lab/src/motion-r3.ts';
 import {BODY_MODES,BODY_STYLES,bodyGeometry,composeBody} from '../../apps/pet-lab/src/fmc01-body-layer.mjs';
 import {BILATERAL_ASSET,composeGesture} from '../../apps/pet-lab/src/fmc01-gesture-bench.mjs';
 import {createEvaluator,compareSurfaces} from './fmc01-range-evaluator.mjs';
-const [source,destination,modeFilter,styleFilter,countArg]=process.argv.slice(2);
-if(!source||!destination)throw Error('Usage: node --experimental-strip-types tools/assets/fmc01-body-audit.mjs INPUT.glb OUTPUT.json [mode|all] [style|all] [intervals=32]');
+import {auditGesturePhases,matchedFootDelta} from './fmc01-body-audit-phases.mjs';
+const [source,destination,modeFilter,styleFilter,countArg,phaseMode='synchronized']=process.argv.slice(2);
+if(!source||!destination)throw Error('Usage: node --experimental-strip-types tools/assets/fmc01-body-audit.mjs INPUT.glb OUTPUT.json [mode|all] [style|all] [intervals=32] [synchronized|independent]');
+if(!['synchronized','independent'].includes(phaseMode))throw Error('Invalid phase mode');
 const count=countArg===undefined?32:Number(countArg);
 if(!Number.isInteger(count)||count<1||count>600)throw Error('Invalid intervals');
 const modes=modeFilter&&modeFilter!=='all'?[modeFilter]:BODY_MODES;
@@ -35,14 +37,17 @@ for(const side of ['posX','negX']){
  feet[side]={refs,floor:Math.min(...refs.map(([k,i])=>neutral.surfaces[k][3*i+1]))};
 }
 const measure=current=>Object.fromEntries(Object.entries(feet).map(([side,{refs,floor}])=>[side,Math.min(...refs.map(([k,i])=>current.surfaces[k][3*i+1]))-floor]));
-const report={schemaVersion:1,assetSha256:sha,status:'diagnostic-only',safeRange:null,scope:'live R2/R3 solver and composed local rotations, rigid ankle-weight >.999 referenced vertices; relative to neutral minimum, no full ground surface, collision, visual or safety proof',feet:Object.fromEntries(Object.entries(feet).map(([k,v])=>[k,{vertices:v.refs.length,neutralFloor:v.floor}])),modes:[]};
+const report={schemaVersion:1,assetSha256:sha,status:'diagnostic-only',safeRange:null,phaseMode,scope:'live R2/R3 solver and composed local rotations, rigid ankle-weight >.999 referenced vertices; relative to neutral minimum, no full ground surface, collision, visual or safety proof',feet:Object.fromEntries(Object.entries(feet).map(([k,v])=>[k,{vertices:v.refs.length,neutralFloor:v.floor}])),modes:[]};
 for(const mode of modes)for(const style of styles){
  const rows=[];
  for(let i=0;i<=count;i++){
   const phase=i/count,s=solve(mode,phase,style),base=e.evaluate(composeBody(manual,s),names);
-  const control=composeGesture({'face.jaw':.5,'face.blinkPlus':.25,'extra.breath':.6},'posX',phase,30,sha,false);
-  const overlay=e.evaluate(composeBody(control,s),names),a=measure(base),b=measure(overlay),m=compareSurfaces(e.primitives,neutral,base),o=compareSurfaces(e.primitives,neutral,overlay);
-  rows.push({phase,support:s.support,airborne:s.airborne,solverMaxError:Math.max(...s.solutions.map(x=>x.error)),solverClamps:s.solutions.filter(x=>x.clamped).length,footRelativeY:a,overlayFootRelativeY:b,maxOverlayFootFloorDelta:Math.max(...Object.keys(a).map(k=>Math.abs(a[k]-b[k]))),baseExtreme:m.totalExtreme,overlayExtreme:o.totalExtreme,baseNewDegenerate:m.totalNewDegenerate,overlayNewDegenerate:o.totalNewDegenerate});
+  const a=measure(base),m=compareSurfaces(e.primitives,neutral,base);
+  for(const g of auditGesturePhases(phase,s.duration,phaseMode)){
+   const control=composeGesture({'face.jaw':.5,'face.blinkPlus':.25,'extra.breath':.6},g.side,g.phase,30,sha,false);
+   const overlay=e.evaluate(composeBody(control,s),names),b=measure(overlay),o=compareSurfaces(e.primitives,neutral,overlay);
+   rows.push({phase,gesturePhase:g.phase,gestureSide:g.side,support:s.support,airborne:s.airborne,solverMaxError:Math.max(...s.solutions.map(x=>x.error)),solverClamps:s.solutions.filter(x=>x.clamped).length,footRelativeY:a,overlayFootRelativeY:b,maxOverlayFootFloorDelta:Math.max(...Object.keys(a).map(k=>Math.abs(a[k]-b[k]))),maxOverlayFootVertexDelta:matchedFootDelta(feet,base.surfaces,overlay.surfaces),baseExtreme:m.totalExtreme,overlayExtreme:o.totalExtreme,baseNewDegenerate:m.totalNewDegenerate,overlayNewDegenerate:o.totalNewDegenerate});
+  }
  }
  report.modes.push({mode,style,rows});await writeFile(destination,JSON.stringify(report,null,2)+'\n');console.log(mode,style,rows.length);
 }

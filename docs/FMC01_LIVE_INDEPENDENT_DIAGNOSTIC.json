@@ -1,0 +1,54 @@
+{
+  "status": "diagnostic-only",
+  "assetSha256": "6feebf06000a13724a2827511884b00ced5bbb17a03b072fbbc30b8bfa623d5d",
+  "solver": {
+    "modes": 12,
+    "styles": 3,
+    "phases": 121,
+    "samples": 4356,
+    "clamps": 0,
+    "maxError": 1.1102230246251565e-16,
+    "maxQuaternionNormError": 5.551115123125783e-16,
+    "execution": "repository source, mechanically removed TS annotations in JS isolate"
+  },
+  "mesh": {
+    "samples": 9,
+    "phasePairs": [
+      [
+        0.21,
+        0.67
+      ],
+      [
+        0.48,
+        0.36
+      ],
+      [
+        0.79,
+        0.55
+      ]
+    ],
+    "styles": {
+      "walk": "natural",
+      "run": "lively",
+      "jump": "gentle"
+    },
+    "overlapSamples": 0,
+    "newDegenerate": 0,
+    "rigidFootReferencedVertices": 755,
+    "maxFootDelta": 0,
+    "maxAbsSupportedFloor": 3.745059795612349e-8,
+    "maxSupportedPenetration": 4.803941133779688e-9,
+    "peakExtreme": {
+      "walk": 785,
+      "run": 878,
+      "jump": 757
+    }
+  },
+  "limits": [
+    "Manual transfer of 12-decimal xyz quaternion samples, reconstructed positive w",
+    "Nine discrete samples; not full live CLI execution or continuous independent clocks",
+    "Eight selected BVH region pairs; not whole-mesh collision or visual validation",
+    "No safe range approval"
+  ],
+  "evidenceSha256": "15667aadc4a7e33020b30a0652082e946dcafb31e25b4181ce9b86c10935f4fb"
+}
