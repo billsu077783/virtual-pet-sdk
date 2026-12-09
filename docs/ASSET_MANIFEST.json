@@ -194,5 +194,23 @@
         "sha256": "509cd94875d3e6f741d04e5a77fc8462fe2e44dcb0fea3c8b34faa5d1de7d8c9"
       }
     ]
+  },
+  "sculpt_outline_diagnostic_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-sculpt-outline-checkpoint.zip",
+    "bytes": 98826498,
+    "sha256": "ab2c89385e7bb10f9dbf68aed546a6eb63d2c121e8b96023c3aa99fc8b74fe20",
+    "status": "both rejected; do not promote; retains dual-source baseline",
+    "assets": [
+      {
+        "name": "sculpt-outline.glb",
+        "bytes": 85133552,
+        "sha256": "fc9c457f9b3b9f0c99d15c10abb94e11c7b22ca6236bb40a6648fc43e6d4aee4"
+      },
+      {
+        "name": "sculpt-cell.glb",
+        "bytes": 85263704,
+        "sha256": "d744403054181266ce300ea51b8a5ea262127efb2fcd85ef42d3da822dd08cce"
+      }
+    ]
   }
 }
