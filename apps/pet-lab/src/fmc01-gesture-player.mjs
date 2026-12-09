@@ -38,40 +38,40 @@ function validate(c){
 }
 export function createGesturePlayer(){
  let config=null,phase=0,playing=false,from=null,elapsed=0;
- function layer(values){
+ function layer(values,baseRotations={}){
   const target=sampleLayer(config,phase);
   if(!from)return target;
-  return blend(resolvePose(values,'integrated',{psd:false}),values,from,target,smooth(clamp(elapsed/TRANSITION_SECONDS)));
+  const base=resolvePose(values,'integrated',{psd:false});return blend({...base,rotations:{...base.rotations,...baseRotations}},values,from,target,smooth(clamp(elapsed/TRANSITION_SECONDS)));
  }
  function state(){return {active:!!config||!!from,playing,phase,transitioning:!!from,releasing:!config&&!!from,config:config?{...config}:null};}
  function clear(){config=null;phase=0;playing=false;from=null;elapsed=0;}
- function transition(next,p,values,run){
-  const snapshot=layer(values);
+ function transition(next,p,values,run,baseRotations){
+  const snapshot=layer(values,baseRotations);
   config=next;phase=p;from=snapshot;elapsed=0;playing=run;
  }
- function start(next,values){transition(validate(next),0,values,true);}
- function change(next,values){
+ function start(next,values,baseRotations){transition(validate(next),0,values,true,baseRotations);}
+ function change(next,values,baseRotations){
   next=validate(next);
   if(!config)return;
   const p=next.side===config.side?phase:0;
   // A paused selection change still fades to the selected held pose, then pauses.
-  transition(next,p,values,playing);
+  transition(next,p,values,playing,baseRotations);
  }
  function seek(next,p){
   if(!Number.isFinite(p)||p<0||p>1)throw Error('Invalid phase');
   config=validate(next);phase=p;from=null;elapsed=0;playing=false;
  }
- function stop(values){if(!config&&!from)return;transition(null,phase,values,true);}
+ function stop(values,baseRotations){if(!config&&!from)return;transition(null,phase,values,true,baseRotations);}
  function pause(){playing=false;}
  function resume(){if(config||from)playing=true;}
- function advance(dt,values){
+ function advance(dt,values,baseRotations){
   if(!Number.isFinite(dt)||dt<0)throw Error('Invalid delta');
   if(!playing)return;
   if(config){
    const step=Math.min(dt,(1-phase)*GESTURE_SECONDS);
    phase=clamp(phase+step/GESTURE_SECONDS);
    if(from){elapsed+=step;if(elapsed>=TRANSITION_SECONDS)from=null;}
-   if(phase>=1){stop(values);dt-=step;}else return;
+   if(phase>=1){stop(values,baseRotations);dt-=step;}else return;
   }
   if(from){elapsed+=dt;if(elapsed>=TRANSITION_SECONDS)clear();}
   else clear();
@@ -80,12 +80,12 @@ export function createGesturePlayer(){
   const keys=[...Object.keys(from?.rotations??{}),...Object.keys(sampleLayer(config,phase).rotations)];
   return ['posX','negX'].some(side=>keys.some(k=>k.startsWith('R26H_'+side+'_'))&&(id.startsWith('R26H_'+side+'_')||id==='extra.'+side+'_paw'));
  }
- function pose(values){
-  const l=layer(values),v={...values,...l.paws};
+ function pose(values,baseRotations={}){
+  const l=layer(values,baseRotations),v={...values,...l.paws};
   v['face.jaw']=(v['face.jaw']??0)+l.jaw;
   v['extra.breath']=(v['extra.breath']??0)+l.breath;
   const p=resolvePose(normalizeControls(v,'integrated'),'integrated',{psd:false});
-  return {...p,rotations:{...p.rotations,...l.rotations}};
+  return {...p,rotations:{...p.rotations,...baseRotations,...l.rotations}};
  }
  return {state,clear,start,change,seek,stop,pause,resume,advance,owns,pose};
 }

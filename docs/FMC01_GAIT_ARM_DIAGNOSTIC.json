@@ -1,0 +1,73 @@
+{
+  "status": "diagnostic-only",
+  "assetSha256": "6feebf06000a13724a2827511884b00ced5bbb17a03b072fbbc30b8bfa623d5d",
+  "basis": "Preserved run clip 65 actual body and legacy arm deltas; 15 sampled phases per candidate; positional CPU LBS and selected region BVH",
+  "samples": 75,
+  "additionalBVHSamples": 30,
+  "rigidFootDelta": 0,
+  "newDegenerate": 0,
+  "metrics": [
+    {
+      "method": "idle",
+      "peakExtreme": 131,
+      "wristZSpan": [
+        0,
+        0
+      ]
+    },
+    {
+      "method": "retained",
+      "peakExtreme": 161,
+      "wristZSpan": [
+        0.04035962,
+        0.04219848
+      ]
+    },
+    {
+      "method": "retarget1",
+      "peakExtreme": 180,
+      "wristZSpan": [
+        0.13337607,
+        0.13322198
+      ],
+      "overlapSamples": 0
+    },
+    {
+      "method": "retarget1.6",
+      "peakExtreme": 788,
+      "wristZSpan": [
+        0.19012514,
+        0.19006016
+      ],
+      "overlapSamples": 0
+    },
+    {
+      "method": "retarget2.2",
+      "peakExtreme": 2227,
+      "wristZSpan": [
+        0.22594856,
+        0.22607811
+      ]
+    }
+  ],
+  "selected": "retarget1",
+  "renderFrames": 18,
+  "renderResolution": 192,
+  "cyclesSamples": 4,
+  "blenderExit": 0,
+  "tests": [
+    "retarget matches six actual preserved-run quaternion fixtures",
+    "gesture takes priority over gait and returns smoothly to changing gait base",
+    "start, change side, repeated interruption and stop have no instantaneous pose jump",
+    "paused transition holds pose, resume releases outgoing arm; unrelated controls remain live",
+    "elapsed time gives same phase and pose across different frame rates and completion",
+    "invalid config and time rejected, explicit seek and clear deterministic",
+    "rapid retarget stress keeps finite unit rotations and exact interruption continuity"
+  ],
+  "limits": [
+    "Baked comparator rather than exact live solver mesh test",
+    "No complete visual acceptance or continuous collision",
+    "Opt-in run only, new gait/gesture combination not yet mesh validated",
+    "Nonuniform sampled phase preview, not real-time playback"
+  ]
+}
