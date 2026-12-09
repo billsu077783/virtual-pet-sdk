@@ -5,3 +5,5 @@ export function verifySupportBind(nodes:Record<string,{translation:number[];rota
 export function sampleBowPose(options:{amount:number;assetSha256:string}):{pose:Pose;controls:ProbeValues;targets:Record<string,number[]>;error:number};
 export const REGIONAL_SCENES:Readonly<Record<string,{label:string;duration:number}>>;
 export function sampleRegional(options:{id:string;phase:number;intensity?:number;side?:'posX'|'negX'|'both';assetSha256:string}):{pose:Pose;controls:ProbeValues};
+
+export function sampleSeatedContact(options:{amount:number;assetSha256:string;intensity?:number}):{pose:Pose;controls:ProbeValues;targets:Record<string,number[]>;support:boolean[];error:number};
