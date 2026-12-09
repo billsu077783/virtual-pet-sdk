@@ -42,3 +42,27 @@ export function sampleRegional({id,phase:p,intensity:I=1,side='posX',assetSha256
  const base=resolvePose(v,'integrated',{psd:false}),neck=mul(mul(axis(2,n[2]),axis(1,n[1])),axis(0,n[0]));
  return {pose:{...base,rotations:{...base.rotations,neck_probe:neck},pelvisOffset:[0,0,0]},controls:v};
 }
+
+const seatSoles={posX:[[-.07051801681518555,.14102301001548767],[-.07043898105621338,-.0007729828357696533],[-.07036900520324707,-.07678699493408203],[-.07020998001098633,-.10297799110412598]],negX:[[-.07056200504302979,.1619040071964264],[-.07046401500701904,-.037108004093170166],[-.07039499282836914,-.10027199983596802],[-.07014298439025879,-.10592399537563324]]};
+const seatFloor=-.9505620050430298;
+const seatClamp=x=>Math.max(0,Math.min(1,x)),seatEase=x=>{x=seatClamp(x);return x*x*(3-2*x);};
+// Exact-asset measured rigid sole support envelope for pitch 0 to -15 degrees.
+// Two forward steps then descend; reverse retraces this kinematic path, not physical balance.
+export function sampleSeatedContact({amount:t,assetSha256,intensity:I=1}){
+ gate(assetSha256);if(!amountOk(t)||!amountOk(I))throw Error('Invalid seat amount');
+ const sit=seatEase((t-.5)/.5)*I;
+ const controls={'pelvis_probe.x':-5*sit,'head.pitch':3.5*sit,'tail_base.x':14*sit,'tail_mid.x':-5*sit};
+ const pelvisOffset=[0,-.02832969935572094*sit,-.08*sit],base=resolvePose(controls,'integrated',{psd:false}),rotations={...base.rotations,neck_probe:[0,0,0,1]},w=fk(rotations,pelvisOffset),targets={},support=[];
+ for(const [s,start,end] of [['posX',0,.25],['negX',.25,.5]]){
+  const u=seatClamp((t-start)/(end-start)),a=seatEase(u)*I,leg=['hip','knee','ankle'].map(k=>s+'_'+k),origin=w0[leg[2]].p;
+  const q=axis(0,-15*a),r=-15*a*Math.PI/180;
+  const minY=Math.min(...seatSoles[s].map(([y,z])=>Math.cos(r)*y-Math.sin(r)*z));
+  const neutralGap=origin[1]+Math.min(...seatSoles[s].map(([y])=>y))-seatFloor;
+  const lift=.035*I*Math.sin(Math.PI*u)**2;
+  const target=[origin[0],seatFloor-minY+lift+(1-a)*neutralGap,origin[2]+.10*a];
+  targets[leg[2]]=target;support.push(I===0||!(u>0&&u<1));
+  Object.assign(rotations,chain(w,leg,target,q));
+ }
+ const actual=fk(rotations,pelvisOffset),error=Math.max(...Object.entries(targets).map(([k,v])=>norm(sub(actual[k].p,v))));
+ return {pose:{...base,rotations,pelvisOffset},controls,targets,support,error};
+}
