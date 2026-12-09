@@ -38,7 +38,7 @@ export function createEvaluator(doc,bin){
  }}
  function evaluate(pose,morphNames){
   const root=trs(pose.translation,[0,Math.sin(pose.rootYaw/2),0,Math.cos(pose.rootYaw/2)]),world=new Map();
-  function matrix(i){if(world.has(i))return world.get(i);const node=nodes[i],q=pose.rotations[node.name],tongue=node.name==='tongue'?pose.tongue:null;if(node.matrix&&(q||tongue))throw Error('Cannot override matrix node');let t=node.translation??[0,0,0];if(tongue)t=t.map((x,j)=>x+tongue[j]);const local=node.matrix??trs(t,q??node.rotation,node.scale);const m=multiply(parents[i]<0?root:matrix(parents[i]),local);world.set(i,m);return m;}
+  function matrix(i){if(world.has(i))return world.get(i);const node=nodes[i],q=pose.rotations[node.name],tongue=node.name==='tongue'?pose.tongue:null;if(node.matrix&&(q||tongue))throw Error('Cannot override matrix node');let t=node.translation??[0,0,0];if(tongue)t=t.map((x,j)=>x+tongue[j]);if(node.name==='pelvis_probe'&&pose.pelvisOffset!==undefined){const a=pose.pelvisOffset;if(node.matrix||a.length!==3||!a.every(Number.isFinite))throw Error('Invalid pelvis offset');t=t.map((x,j)=>x+a[j]);}const local=node.matrix??trs(t,q??node.rotation,node.scale);const m=multiply(parents[i]<0?root:matrix(parents[i]),local);world.set(i,m);return m;}
   for(const i of active)matrix(i);
   const skinMatrices=new Map(skins.map(s=>[s,s.joints.map((j,k)=>multiply(matrix(j),s.ibm[k]))]));
   const surfaces=primitives.map(pr=>{
