@@ -236,5 +236,28 @@
         "sha256": "885f70a72ca248b2eb0e6343aee9c1a57ed8013660bf43ba339d49b51a872cc9"
       }
     ]
+  },
+  "motion_corrective_diagnostic_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-motion-corrective-checkpoint.zip",
+    "bytes": 137707310,
+    "sha256": "74794e9233dca47485611142a7e13fc8c3f8ba4a21c0784c619fff7fa31a3da1",
+    "status": "diagnostic only; retain V3 rig and restored runtime",
+    "assets": [
+      {
+        "name": "guarded-corrective.glb",
+        "bytes": 100531080,
+        "sha256": "315fe7211db8ba188df13dac82ab6b38ef0b156b7b9ae40f8f87f79dc919af28"
+      },
+      {
+        "name": "guarded-corrective.blend",
+        "bytes": 102125941,
+        "sha256": "a5649a2db2d6016a595c46f1a856dc9ec5a091767ef238e1565752ee8850b6af"
+      },
+      {
+        "name": "swivel-candidate.glb",
+        "bytes": 83464244,
+        "sha256": "eef477a716fe0539c2520206c629b1f72260d68daa57ba7dd9e9c66c26be01bb"
+      }
+    ]
   }
 }
