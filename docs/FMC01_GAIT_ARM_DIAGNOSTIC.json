@@ -69,5 +69,7 @@
     "No complete visual acceptance or continuous collision",
     "Opt-in run only, new gait/gesture combination not yet mesh validated",
     "Nonuniform sampled phase preview, not real-time playback"
-  ]
+  ],
+  "evidenceSha256": "c668dec0b2fe0d8d330fc41aee5936a245ddf2c1434cf807003c251b40bcb8dc",
+  "evidenceFile": "virtual-pet-fmc01-gait-swing-evidence.zip"
 }
