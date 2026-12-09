@@ -117,5 +117,23 @@
         "sha256": "24c3f5b78b532053d81a7e2688d114e71229e311d05eeb43fdce691e5eecc988"
       }
     ]
+  },
+  "relief_diagnostic_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-relief-checkpoint.zip",
+    "bytes": 91301461,
+    "sha256": "243d62dd1c0cadb5451b5378b26704dab9b95a69d1eab0b800ca9252ac90d8d0",
+    "status": "not accepted; static visual gate not passed; no runtime change",
+    "assets": [
+      {
+        "name": "r26h-relief-rebaked-diagnostic.glb",
+        "bytes": 71484312,
+        "sha256": "62eaf6e4fbad9bd863c3328a1451a04ce2e421f49be93fe5e3056f3a0e220bbb"
+      },
+      {
+        "name": "r26h-relief-rebaked-diagnostic.blend",
+        "bytes": 93253614,
+        "sha256": "c316b87e061856e4bb815d3cd8ae432d704f1db8cf4c6a1537e605869304055e"
+      }
+    ]
   }
 }
