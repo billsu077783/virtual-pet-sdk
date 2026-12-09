@@ -89,3 +89,5 @@ Blender Exact Boolean 与局部圆柱参数曲面重建已实际完成并导出�
 详见 [M1-02_FULL_BODY_CAPABILITY.md](M1-02_FULL_BODY_CAPABILITY.md)。覆盖原08A/B/C及09的后续主线，保留历史验收证据；不以动画数量作为完成条件。
 
 FMC-01 初轮真实证据：Blender 4.5.17 七项环境检查通过，精确100段融合GLB导入、packed BLEND重开成功；35关节798轴角记录（762主网格有效采样，36眼部刚体空记录），胸颈/肩部风险和面部缺失控制待进一步语义映射、Idle耦合与实际视觉验证。见 CHECKPOINT.md；未改变GLB或正式运行时。
+
+FMC-01 second actual diagnostic: 236 Idle-based reference poses; equal-angle head-only comparator lowers severe edge-change counts vs historical allocation; old/new arm matched delta rejected (all eight peaks worsen). Actual 11 Blender Cycles views, local head/arm diagnostic sliders and reset callbacks passed. Facial translation evidence corrected (tongue tracks present); missing face controls, arm weight repair, continuous/whole-body visual and Web testbench remain open. See CHECKPOINT.md and FMC01_HEAD_ALLOCATION_DIAGNOSTIC.json. No asset replacement or new baked clips.
