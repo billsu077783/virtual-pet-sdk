@@ -1,6 +1,6 @@
 // Exact-asset diagnostic only. Source body baseline remains unchanged.
 import {CONTRACT,INTEGRATED_BODY_KEYS} from './fmc01-contract.mjs';
-import {sampleExpression,composeExpression,mixFaceControls} from './fmc01-expression.mjs';
+import {sampleExpression,composeExpression,mixFaceControls,VISEMES} from './fmc01-expression.mjs';
 export const FACE_V2_ASSET=Object.freeze({...CONTRACT.asset,bytes:187934628,sha256:'98e4a2a9f58e59f210f05bce5b4f1703ea68f100640a853d8c9959d01c51fc9b'});
 export const FACE_V2_BODY_KEYS=Object.freeze(['FMC2_cheek_posX','FMC2_cheek_negX','FMC2_mouthLine','FMC2_mouthFrown','FMC2_mouthRound','FMC2_brow_angry_posX','FMC2_brow_sad_posX','FMC2_brow_angry_negX','FMC2_brow_sad_negX']);
 export const FACE_V2_LID_KEY='FMC2_moonEye';
@@ -17,14 +17,16 @@ function normalizeGeometry(g){
  return out;
 }
 export function sampleFaceV2(config){
- const {id,time=0,intensity=1,side='posX',speech=0,viseme='neutral',mouth='auto',jawDegrees}=config;
+ const {id,time=0,intensity=1,side='posX',speech=0,viseme='neutral',blink=0,mouth='auto',jawDegrees}=config;
  if(!modes.includes(mouth)||jawDegrees!==undefined&&(!Number.isFinite(jawDegrees)||jawDegrees<0||jawDegrees>32))throw Error('Invalid mouth geometry');
  const c=sampleExpression(config),g=zero(),s=id==='sleep'?0:speech,I=intensity;
+ // Derive the expression-only jaw before arbitration; sampleExpression already blends speech.
+ const emotionJaw=s?sampleExpression({...config,speech:0})['face.jaw']:c['face.jaw'];
  const face=(kind,a=1)=>{for(const p of ['posX','negX'])g['FMC2_brow_'+kind+'_'+p]=a*I;};
  const puff=a=>{for(const p of ['posX','negX'])g['FMC2_cheek_'+p]=a*I;};
  const mouthSet=(kind,a=1)=>{g.FMC2_mouthLine=g.FMC2_mouthFrown=g.FMC2_mouthRound=0;if(['line','frown','round'].includes(kind))g['FMC2_mouth'+kind[0].toUpperCase()+kind.slice(1)]=a;};
- g.jawDegrees=22*(c['face.jaw']??0);
- if(id==='squint-laugh'){g.moonPlus=g.moonMinus=I;g.jawDegrees=(16+3*Math.sin(2*Math.PI*3.2*time))*I;}
+ g.jawDegrees=22*emotionJaw;
+ if(id==='squint-laugh'){g.moonPlus=g.moonMinus=I*(1-blink);g.jawDegrees=(16+3*Math.sin(2*Math.PI*3.2*time))*I;}
  if(id==='laugh'||id==='excited')g.jawDegrees=clip((20+6*Math.sin(2*Math.PI*3.2*time))*I,0,32);
  if(id==='puff'){puff(1);mouthSet('line',I);g.jawDegrees=0;}
  if(id==='angry'){puff(1);face('angry');mouthSet('frown',I);g.jawDegrees=0;}
@@ -34,14 +36,14 @@ export function sampleFaceV2(config){
  if(id==='sad')g.jawDegrees=0;
  if(id==='thinking'||id==='focused'||id==='skeptical'){mouthSet('line',I);g['FMC2_brow_angry_'+side]=.6*I;g.jawDegrees=0;}
  if(id==='confused'){mouthSet('round',.5*I);g['FMC2_brow_sad_'+side]=.8*I;g['FMC2_brow_angry_'+(side==='posX'?'negX':'posX')]=.55*I;g.jawDegrees=8*I;}
- if(['surprised','yawn','fear'].includes(id)){mouthSet('round',I);g.jawDegrees=Math.min(25,29*(c['face.jaw']??0));}
+ if(['surprised','yawn','fear'].includes(id)){mouthSet('round',I);g.jawDegrees=Math.min(25,29*emotionJaw);}
  if(id==='coy'){puff(.55);mouthSet('round',.4*I);}
  if(id==='dislike')mouthSet('frown',.7*I);
  // Speech overrides the expression mouth, never reopens sleeping eyes or mouth.
  for(const k of ['FMC2_mouthLine','FMC2_mouthFrown','FMC2_mouthRound'])g[k]*=1-s;
  if(['O','U'].includes(viseme))g.FMC2_mouthRound+=s;
  if(viseme==='M')g.FMC2_mouthLine+=s;
- g.jawDegrees=g.jawDegrees*(1-s)+Math.min(25,25*(c['face.jaw']??0))*s;
+ g.jawDegrees=g.jawDegrees*(1-s)+25*VISEMES[viseme][0]*s;
  if(mouth!=='auto')mouthSet(mouth,I);
  if(mouth==='line'||mouth==='frown'||mouth==='neutral')g.jawDegrees=0;
  if(mouth==='round'&&jawDegrees===undefined)g.jawDegrees=25*I;
@@ -59,7 +61,10 @@ export function sampleFaceV2(config){
  }
  c['extra.lip']*=1-clip(geo.FMC2_mouthLine+geo.FMC2_mouthFrown+geo.FMC2_mouthRound);
  c['face.jaw']=clip(geo.jawDegrees/10);
- if(geo.jawDegrees<2){c['face.tongue']=0;c['extra.tongue_lateral']=0;c['extra.tongue_vertical']=0;}
+ // Smoothly inhibit tongue articulation around closed jaw instead of a discontinuous cutoff.
+ // This is a control envelope, not measured oral collision clearance.
+ const tongueGate=ease((geo.jawDegrees-2)/4);
+ for(const k of ['face.tongue','extra.tongue_lateral','extra.tongue_vertical'])c[k]*=tongueGate;
  return {controls:c,geometry:geo};
 }
 function qmix(a,b,t){let d=a.reduce((s,x,i)=>s+x*b[i],0);if(d<0){b=b.map(x=>-x);d=-d;}d=Math.min(1,d);let q;if(d>.999999)q=a.map((x,i)=>x*(1-t)+b[i]*t);else{const h=Math.acos(d);q=a.map((x,i)=>(x*Math.sin((1-t)*h)+b[i]*Math.sin(t*h))/Math.sin(h));}const n=Math.hypot(...q);return q.map(x=>x/n);}
