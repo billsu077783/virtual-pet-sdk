@@ -33,8 +33,8 @@ function blend(base,values,a,b,t){
  return {rotations,paws,jaw:lerp(a.jaw,b.jaw,t),breath:lerp(a.breath,b.breath,t)};
 }
 function validate(c){
- if(c.assetSha256!==GESTURE_ASSET_SHA||!['posX','negX'].includes(c.side)||![15,30,45].includes(c.amplitude)||typeof c.faceOverlay!=='boolean')throw Error('Invalid diagnostic config');
- return {...c};
+ if(c.assetSha256!==GESTURE_ASSET_SHA||!['posX','negX'].includes(c.side)||![15,30,45].includes(c.amplitude)||typeof c.faceOverlay!=='boolean'||!['forward','raised'].includes(c.kind??'forward'))throw Error('Invalid diagnostic config');
+ return {...c,kind:c.kind??'forward'};
 }
 export function createGesturePlayer(){
  let config=null,phase=0,playing=false,from=null,elapsed=0;
@@ -53,7 +53,7 @@ export function createGesturePlayer(){
  function change(next,values,baseRotations){
   next=validate(next);
   if(!config)return;
-  const p=next.side===config.side?phase:0;
+  const p=next.side===config.side&&next.kind===config.kind?phase:0;
   // A paused selection change still fades to the selected held pose, then pauses.
   transition(next,p,values,playing,baseRotations);
  }
