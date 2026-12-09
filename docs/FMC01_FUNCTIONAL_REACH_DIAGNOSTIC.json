@@ -1,0 +1,139 @@
+{
+  "status": "diagnostic-only; not runtime-admitted",
+  "assetSha256": "6feebf06000a13724a2827511884b00ced5bbb17a03b072fbbc30b8bfa623d5d",
+  "coordinateSpace": "glTF world, mirrored x for negX; model units",
+  "armLengths": [
+    0.22282279955157194,
+    0.15652475842498528
+  ],
+  "quaternionOrder": "xyzw",
+  "wristPolicy": "preserve Idle local wrist quaternion; palm orientation not validated",
+  "safeRange": null,
+  "sampling": {
+    "endpoint": 20,
+    "bodyAssist": 12,
+    "path": 56,
+    "independentIntermediate": 24,
+    "overlays": 12,
+    "additionalProtectionPairs": 6
+  },
+  "targets": [
+    {
+      "id": "forward",
+      "posX": [
+        0.34,
+        -0.28,
+        0.7
+      ],
+      "swivel": 30,
+      "chestPitch": 0,
+      "preferredPath": "target_path",
+      "endpointExtreme": 536,
+      "pathSum": {
+        "jointSlerp": 830,
+        "targetPath": 759
+      },
+      "posXShoulder": [
+        -0.1766392039165073,
+        -0.29421550954533393,
+        0.025425810506359506,
+        0.9389298982047685
+      ],
+      "posXElbow": [
+        -0.3006010111700458,
+        -0.2810480713767973,
+        -0.19420919117228475,
+        0.8904683058498689
+      ]
+    },
+    {
+      "id": "side",
+      "posX": [
+        0.555,
+        -0.22,
+        0.415
+      ],
+      "swivel": 30,
+      "chestPitch": 0,
+      "preferredPath": "joint_slerp",
+      "endpointExtreme": 446,
+      "pathSum": {
+        "jointSlerp": 852,
+        "targetPath": 6934
+      },
+      "posXShoulder": [
+        -0.017049073023664377,
+        -0.005276699490298499,
+        0.03997002492158228,
+        0.9990414819512206
+      ],
+      "posXElbow": [
+        -0.28952696608501416,
+        0.018024404023845062,
+        0.3708363958894903,
+        0.8822299157548931
+      ]
+    },
+    {
+      "id": "belly",
+      "posX": [
+        0.115,
+        -0.42,
+        0.625
+      ],
+      "swivel": 0,
+      "chestPitch": 10,
+      "preferredPath": "target_path",
+      "endpointExtreme": 1501,
+      "pathSum": {
+        "jointSlerp": 3059,
+        "targetPath": 2512
+      },
+      "posXShoulder": [
+        -0.1272301377424655,
+        -0.3819309320407774,
+        -0.2575505316783061,
+        0.8784127610825779
+      ],
+      "posXElbow": [
+        -0.2588655097512259,
+        -0.3850299957476442,
+        -0.44520060800170885,
+        0.765857015944044
+      ]
+    },
+    {
+      "id": "face_high",
+      "posX": [
+        0.4,
+        0.065,
+        0.52
+      ],
+      "swivel": 30,
+      "chestPitch": 0,
+      "preferredPath": null,
+      "endpointExtreme": 6693,
+      "pathSum": {
+        "jointSlerp": 14980,
+        "targetPath": 15959
+      },
+      "posXShoulder": [
+        -0.23830840911522325,
+        -0.13991809199002367,
+        0.45133864667420437,
+        0.8484842106351422
+      ],
+      "posXElbow": [
+        -0.39183265244646415,
+        -0.16927856561959384,
+        0.16981626216428855,
+        0.8882422962250169
+      ]
+    }
+  ],
+  "notes": [
+    "NegX shoulder and elbow quaternions mirror posX by negating y and z; chest pitch is shared.",
+    "Path comparison is seven sampled points including endpoints, PSD disabled. No continuous collision, palm orientation, target device or actual runtime validation.",
+    "No new official GLB, no new animation clips. All safeRange values remain null."
+  ]
+}
