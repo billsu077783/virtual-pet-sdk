@@ -33,3 +33,17 @@ test('V2 mouth speech arbitration and smooth geometry interruption',()=>{
  }
  const p=createFaceV2Player();p.set({id:'angry'});p.advance(.13);const a=p.frame();p.set({id:'squint-laugh'});assert.deepEqual(p.frame(),a);p.advance(.12);const b=p.frame();p.stop();assert.deepEqual(p.frame(),b);p.advance(.25);assert.equal(p.state().active,false);
 });
+
+test('sleep wins over stale explicit mouth and jaw settings, without removing awake overrides',()=>{
+ for(const mouth of ['auto','neutral','line','frown','round','wide'])for(const jawDegrees of [undefined,0,16,25,32])for(const viseme of Object.keys(VISEMES))for(const intensity of [0,.5,1])for(const speech of [0,.5,1]){
+  const f=sampleFaceV2({id:'sleep',mouth,jawDegrees,viseme,intensity,speech,blink:1});
+  assert.equal(f.geometry.jawDegrees,0);
+  for(const k of ['FMC2_mouthLine','FMC2_mouthFrown','FMC2_mouthRound'])assert.equal(f.geometry[k],0);
+  for(const k of ['face.jaw','face.tongue','extra.tongue_lateral','extra.tongue_vertical'])assert.equal(f.controls[k],0);
+ }
+ assert.equal(sampleFaceV2({id:'neutral',mouth:'round',jawDegrees:32}).geometry.jawDegrees,32);
+ assert.equal(sampleFaceV2({id:'neutral',mouth:'round',jawDegrees:32}).geometry.FMC2_mouthRound,1);
+ const player=createFaceV2Player();player.set({id:'neutral',mouth:'round',jawDegrees:32});player.advance(.25);
+ player.set({id:'sleep',mouth:'round',jawDegrees:32});player.advance(.25);
+ assert.equal(player.frame().geometry.jawDegrees,0);assert.equal(player.frame().geometry.FMC2_mouthRound,0);
+});
