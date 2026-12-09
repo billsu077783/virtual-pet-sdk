@@ -1,0 +1,10 @@
+import type {ProbeValues,resolvePose} from './fmc01-contract.mjs';
+export const EXPRESSIONS:Readonly<Record<string,{label:string;group:string}>>;
+export const FACE_CONTROLS:readonly string[];
+export const FACE_BONES:readonly string[];
+export const VISEMES:Readonly<Record<string,readonly number[]>>;
+export type ExpressionConfig={id:string;intensity?:number;side?:'posX'|'negX';blink?:number;viseme?:string;speech?:number};
+export function sampleExpression(c:ExpressionConfig&{time?:number}):ProbeValues;
+export function mixFaceControls(a:ProbeValues,b:ProbeValues,t:number):ProbeValues;
+export function composeExpression<P extends ReturnType<typeof resolvePose>>(base:P,controls:ProbeValues,weight?:number):P;
+export function createExpressionPlayer():{set(c:ExpressionConfig):void;stop():void;advance(dt:number):void;clear():void;frame():{controls:ProbeValues;weight:number};pause():void;resume():void;state():{active:boolean;paused:boolean;time:number;config:ExpressionConfig|null}};
