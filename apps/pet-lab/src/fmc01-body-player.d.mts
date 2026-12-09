@@ -8,6 +8,6 @@ export const SEAM_TOLERANCE:number;
 export function placeBodySegment(sample:Sample,pivot:Vec3,origin:Vec3,yaw:number):Sample;
 export function bodySeam(a:Sample,b:Sample):{ok:boolean;error:number};
 export function createBodyPlayer(solve:Solve,pivot:Vec3):{
- state():{active:boolean;config:BodyConfig|null;queued:BodyConfig|null;phase:number;playing:boolean;blocked:number|null;stopping:boolean};
+ state():{active:boolean;config:BodyConfig|null;queued:BodyConfig|null;phase:number;playing:boolean;blocked:number|null;stopping:boolean;braking:boolean;heldEarly:boolean;brakeTarget:number|null};
  sample():Sample|undefined;clear():void;request(next:BodyConfig):void;stop():void;pause():void;resume():void;seek(next:BodyConfig,p:number):void;advance(dt:number):void;
 };

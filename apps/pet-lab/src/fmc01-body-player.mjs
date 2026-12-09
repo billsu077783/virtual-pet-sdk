@@ -1,5 +1,6 @@
 // Bench-only finite motion segments. No arbitrary mid-stride retarget or physics.
 import {BODY_JOINTS,BODY_MODES,BODY_STYLES} from './fmc01-body-layer.mjs';
+import {planBodyBrake,brakePhase,RESUME_SECONDS} from './fmc01-body-brake.mjs';
 const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]);
 const ry=(p,a)=>[p[0]*Math.cos(a)+p[2]*Math.sin(a),p[1],-p[0]*Math.sin(a)+p[2]*Math.cos(a)];
 const mul=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
@@ -9,6 +10,7 @@ export const SEAM_TOLERANCE=1e-6;
 function validate(c){if(!BODY_MODES.includes(c.mode)||!BODY_STYLES.includes(c.style))throw Error('Invalid body config');return {...c};}
 export function placeBodySegment(sample,pivot,origin,yaw){
  return {...sample,offset:add(origin,ry(sample.offset,yaw)),yaw:yaw+sample.yaw,
+ center:add(add(pivot,origin),ry(sub(sample.center,pivot),yaw)),footYaw:sample.footYaw.map(v=>v+yaw),
  targets:sample.targets.map(t=>add(add(pivot,origin),ry(sub(t,pivot),yaw))),
  rotations:{...sample.rotations,pelvis_probe:mul(yq(yaw),sample.rotations.pelvis_probe)}};
 }
@@ -17,11 +19,11 @@ export function bodySeam(a,b){
  return {ok:!a.airborne&&!b.airborne&&a.support.every(Boolean)&&b.support.every(Boolean)&&Number.isFinite(error)&&error<=SEAM_TOLERANCE,error};
 }
 export function createBodyPlayer(solve,pivot){
- let config=null,queued=null,phase=0,playing=false,origin=[0,0,0],yaw=0,blocked=null,stopping=false;
+ let config=null,queued=null,phase=0,playing=false,origin=[0,0,0],yaw=0,blocked=null,stopping=false,brake=null,heldEarly=false,ramp=null;
  function sample(){return config?placeBodySegment(solve(config.mode,phase,config.style),pivot,origin,yaw):undefined;}
- function state(){return {active:!!config,config:config?{...config}:null,queued:queued?{...queued}:null,phase,playing,blocked,stopping};}
- function clear(){config=null;queued=null;phase=0;playing=false;origin=[0,0,0];yaw=0;blocked=null;stopping=false;}
- function begin(next){config=validate(next);phase=0;playing=true;blocked=null;stopping=false;}
+ function state(){return {active:!!config,config:config?{...config}:null,queued:queued?{...queued}:null,phase,playing,blocked,stopping,braking:!!brake,heldEarly,brakeTarget:brake?.target??null};}
+ function clear(){config=null;queued=null;phase=0;playing=false;origin=[0,0,0];yaw=0;blocked=null;stopping=false;brake=null;heldEarly=false;ramp=null;}
+ function begin(next){config=validate(next);phase=0;playing=true;blocked=null;stopping=false;brake=null;heldEarly=false;ramp=null;}
  function chain(next){
   const a=sample(),local=solve(next.mode,0,next.style);
   // Solve the new anchor against its own phase-zero pose, not an assumed zero offset.
@@ -31,16 +33,27 @@ export function createBodyPlayer(solve,pivot){
   origin=nextOrigin;yaw=nextYaw;queued=null;begin(next);return true;
  }
  function request(next){next=validate(next);if(!config){begin(next);return;}
-  stopping=false;blocked=null;
+  blocked=null;
+  if(brake){queued=next;return;} // finish existing deceleration; resume explicitly from held stance
+  stopping=false;
   if(phase===1){chain(next);return;}
   queued=next;
  }
- function stop(){if(!config)return;queued=null;stopping=true;blocked=null;if(phase===1){playing=false;stopping=false;}else playing=true;}
+ function stop(){if(!config)return;queued=null;blocked=null;if(brake)return;if(heldEarly||phase===1){playing=false;stopping=false;return;}
+  const speed=ramp?Math.min(1,ramp.elapsed/RESUME_SECONDS):1;
+  // A paused pose is not treated as a moving one. Retain the normal endpoint fallback.
+  brake=playing?planBodyBrake(solve,config,phase,speed):null;ramp=null;stopping=true;playing=true;
+ }
  function pause(){playing=false;}
- function resume(){if(config&&phase<1)playing=true;}
- function seek(next,p){if(!Number.isFinite(p)||p<0||p>1)throw Error('Invalid phase');config=validate(next);phase=p;queued=null;playing=false;stopping=false;blocked=null;}
+ function resume(){if(config&&phase<1){if(heldEarly){heldEarly=false;ramp={elapsed:0};}playing=true;}}
+ function seek(next,p){if(!Number.isFinite(p)||p<0||p>1)throw Error('Invalid phase');config=validate(next);phase=p;queued=null;playing=false;stopping=false;blocked=null;brake=null;heldEarly=false;ramp=null;}
  function advance(dt){
   if(!Number.isFinite(dt)||dt<0)throw Error('Invalid delta');
+  if(playing&&brake){brake.elapsed=Math.min(brake.seconds,brake.elapsed+dt);phase=brakePhase(brake,brake.elapsed);
+   if(brake.elapsed>=brake.seconds){brake=null;heldEarly=true;playing=false;stopping=false;}return;}
+  if(playing&&ramp){const old=ramp.elapsed,used=Math.min(dt,RESUME_SECONDS-old),next=old+used;
+   // Integral of a linear speed ramp; independent of frame subdivision.
+   dt=dt-used+(next*next-old*old)/(2*RESUME_SECONDS);ramp.elapsed=next;if(next>=RESUME_SECONDS)ramp=null;}
   while(playing&&config){
    const duration=solve(config.mode,phase,config.style).duration;
    if(!(duration>0&&Number.isFinite(duration)))throw Error('Invalid segment duration');

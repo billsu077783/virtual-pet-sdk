@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createBodyPlayer,placeBodySegment,bodySeam} from '../apps/pet-lab/src/fmc01-body-player.mjs';
 import {BODY_JOINTS,BODY_MODES,BODY_STYLES,bodyGeometry} from '../apps/pet-lab/src/fmc01-body-layer.mjs';
 import {createR3Solver} from '../apps/pet-lab/src/motion-r3.ts';
+import {planBodyBrake,brakePhase,flatSupport} from '../apps/pet-lab/src/fmc01-body-brake.mjs';
 const translations={pelvis_probe:[0,-.7,.32],spine_probe:[0,.05,.04],chest_probe:[0,.23,-.01],neck_probe:[0,.18,-.005],posX_hip:[.24,.11,-.04],posX_knee:[.02,-.15,.11],posX_ankle:[0,-.14,-.07],negX_hip:[-.24,.11,-.04],negX_knee:[-.02,-.15,.11],negX_ankle:[0,-.14,-.07],tail_base:[0,0,-.28],tail_mid:[0,-.03,-.3],tail_bend:[-.015,.12,-.23],tail_tip:[-.01,.24,-.13]};
 const parents={spine_probe:'pelvis_probe',chest_probe:'spine_probe',neck_probe:'chest_probe',posX_hip:'pelvis_probe',posX_knee:'posX_hip',posX_ankle:'posX_knee',negX_hip:'pelvis_probe',negX_knee:'negX_hip',negX_ankle:'negX_knee',tail_base:'pelvis_probe',tail_mid:'tail_base',tail_bend:'tail_mid',tail_tip:'tail_bend'};
 const g=bodyGeometry(Object.fromEntries(Object.entries(translations).map(([n,translation])=>[n,{translation,parent:parents[n]??'',rotation:[0,0,0,1],scale:[1,1,1]}]))),solve=createR3Solver(g.legs,g.pivot);
@@ -35,4 +36,34 @@ test('time step subdivision preserves trajectory across queued seam',()=>{
  for(const p of [a,b]){p.request(c('walk'));p.request(c('run'));}
  a.advance(4);for(let i=0;i<240;i++)b.advance(1/60);
  close(a.sample().offset,b.sample().offset);assert.ok(Math.abs(a.state().phase-b.state().phase)<1e-9);
+});
+
+test('walk early stop reaches flat double support with zero terminal phase speed',()=>{
+ const p=createBodyPlayer(solve,g.pivot);p.request(c('walk'));p.advance(.2);
+ const before=p.sample(),start=p.state().phase;p.stop();assert.ok(p.state().braking);close(before.offset,p.sample().offset);
+ const plan=planBodyBrake(solve,c('walk'),start);assert.ok(plan&&plan.seconds<3.3);
+ const eps=1e-5;assert.ok(Math.abs((brakePhase(plan,eps)-start)*plan.duration/eps-1)<1e-4);
+ assert.ok(Math.abs((plan.target-brakePhase(plan,plan.seconds-eps))*plan.duration/eps)<1e-4);
+ p.advance(plan.seconds);assert.ok(p.state().heldEarly);assert.ok(flatSupport(p.sample()));assert.equal(p.state().playing,false);
+ const held=p.sample();p.advance(5);close(held.offset,p.sample().offset);for(let i=0;i<2;i++)close(held.targets[i],p.sample().targets[i]);
+ p.resume();p.advance(.1);assert.ok(Math.abs(p.state().phase-plan.target-.025/3.5)<1e-9);
+});
+test('brake and resume timing is invariant to frame subdivision',()=>{
+ const a=createBodyPlayer(solve,g.pivot),b=createBodyPlayer(solve,g.pivot);
+ for(const p of [a,b]){p.request(c('walk'));p.advance(.2);p.stop();}
+ a.advance(.3);for(let i=0;i<18;i++)b.advance(1/60);close(a.sample().offset,b.sample().offset);
+ a.advance(1);b.advance(1);for(const p of [a,b])p.resume();
+ a.advance(.37);for(let i=0;i<37;i++)b.advance(.01);close(a.sample().offset,b.sample().offset);
+});
+test('running flight falls back to endpoint; repeated stop does not restart braking',()=>{
+ const p=createBodyPlayer(solve,g.pivot);p.request(c('run'));p.advance(.5);p.stop();assert.equal(p.state().braking,false);assert.ok(p.state().stopping);p.advance(3);assert.equal(p.state().phase,1);
+ const a=createBodyPlayer(solve,g.pivot);a.request(c('walk'));a.advance(.2);a.stop();a.advance(.1);const phase=a.state().phase;a.stop();assert.equal(a.state().phase,phase);a.advance(1);assert.ok(a.state().heldEarly);
+});
+test('all proposed early brake endpoints are flat and earlier than original end',()=>{
+ for(const mode of BODY_MODES)for(const style of BODY_STYLES)for(let i=0;i<100;i++){
+ const p=i/100,config=c(mode,style),b=planBodyBrake(solve,config,p);
+ if(!b)continue;
+ assert.ok(b.target>p&&b.target<1);assert.ok(b.seconds<(1-p)*b.duration);assert.ok(flatSupport(solve(mode,b.target,style)));
+ assert.equal(brakePhase(b,0),p);assert.equal(brakePhase(b,b.seconds),b.target);
+ }
 });
