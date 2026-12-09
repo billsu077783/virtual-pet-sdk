@@ -1,2 +1,2 @@
 import { defineConfig } from 'vite';
-export default defineConfig({base:'./',build:{target:'es2022',rollupOptions:{input:{main:'index.html',assetReview:'asset-review.html',assetCompare:'asset-compare.html',meshProbe:'mesh-probe.html'}}}});
+export default defineConfig({base:'./',build:{target:'es2022',rollupOptions:{input:{main:'index.html',assetReview:'asset-review.html',assetCompare:'asset-compare.html',meshProbe:'mesh-probe.html',fmc01:'fmc01.html'}}}});

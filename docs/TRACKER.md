@@ -112,3 +112,6 @@ FMC-01 second actual diagnostic: 236 Idle-based reference poses; equal-angle hea
 
 ### FMC-01 same-target transition
 实际最新集成工程27节点/409候选顺序路径，错峰无峰值改善；双肩局部X正向20°正弦绕行候选17点BVH峰值139→97、累计1868→1293，终点不变。异常焊接边累计9120→12786（仍低于旧14240），保留候选不准入。9组脸部/掌爪/呼吸/舌部组合已验证，主网格峰46等于同控制Idle，未验证跨对象或连续碰撞及实际动态视觉。原GLB/BLEND/100动画未修改，FMC-01继续。见CHECKPOINT.md。
+
+### FMC-01 diagnostic contract / Web testbench
+92项诊断语义入口（现GLB支持78、Blender专有14禁用），安全范围统一null；新独立Web入口和SHA门禁，真实资产载入后可调已有骨骼/表情、分组复位、视角及契约导出。已做纯JS端点计算自检并提交Node回归测试；远程构建、真实浏览器加载与动态视觉尚未验证。未导出新增Morph、未替换运行资产，FMC-01未完成。
