@@ -1,0 +1,10 @@
+import type {ProbeValues,resolvePose} from './fmc01-contract.mjs';
+import type {ExpressionConfig} from './fmc01-expression.mjs';
+export const FACE_V2_ASSET:Readonly<{sha256:string;bytes:number;joints:number;clips:number;idleClipIndex:number;idleClipName:string}>;
+export const FACE_V2_BODY_KEYS:readonly string[];
+export const FACE_V2_LID_KEY:string;
+export function isFaceV2Asset(bytes:number,sha:string):boolean;
+export type FaceV2Config=ExpressionConfig&{mouth?:'auto'|'neutral'|'line'|'frown'|'round'|'wide';jawDegrees?:number};
+export function sampleFaceV2(c:FaceV2Config&{time?:number}):{controls:ProbeValues;geometry:Record<string,number>};
+export function composeFaceV2<P extends ReturnType<typeof resolvePose>>(base:P,controls:ProbeValues,geometry:Record<string,number>,weight?:number):P;
+export function createFaceV2Player():{set(c:FaceV2Config):void;stop():void;clear():void;advance(dt:number):void;frame():{controls:ProbeValues;geometry:Record<string,number>;weight:number};pause():void;resume():void;state():{active:boolean;paused:boolean;time:number;config:FaceV2Config|null}};
