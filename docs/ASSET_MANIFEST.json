@@ -419,5 +419,23 @@
         "sha256": "593a714868226f9513419e91d9dc9f054d91925fdecf4aceb787401a46c99d2e"
       }
     ]
+  },
+  "r26h_transition_intent_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-transition-intent-checkpoint.zip",
+    "bytes": 109516924,
+    "sha256": "5c7c0ef353e21cd2a1a7a6c8c220ada65ab5608c9bde0c05d1601894bf0174e4",
+    "status": "both diagnostic, not accepted; preserve previous development and production baselines",
+    "assets": [
+      {
+        "name": "A/08AB-ik-diagnostic.glb",
+        "bytes": 116237244,
+        "sha256": "36608f43ac4b3c3b1abc9f1cc524d907aad75cc5dbc35369da39eca7f4ab8065"
+      },
+      {
+        "name": "B/08AB-ik-diagnostic.glb",
+        "bytes": 116237244,
+        "sha256": "aac71cc4184e36f6c289d5191515f18b8dafe5430689f1564cd3f86e75b90224"
+      }
+    ]
   }
 }
