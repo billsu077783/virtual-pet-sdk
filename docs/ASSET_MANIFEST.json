@@ -437,5 +437,23 @@
         "sha256": "aac71cc4184e36f6c289d5191515f18b8dafe5430689f1564cd3f86e75b90224"
       }
     ]
+  },
+  "r26h_pose_library_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-pose-library-checkpoint.zip",
+    "bytes": 55183731,
+    "sha256": "ebd742de28f5e27bec67fc631d912e9631b1ffeb0243450c973b06510677bdc2",
+    "status": "development pose library only; not production admission",
+    "assets": [
+      {
+        "name": "composition/pose-probes.glb",
+        "bytes": 116121552,
+        "sha256": "e973ad9145d9127efed1af2a0da8232cd407b4621bf7325740eaf33e73a40703"
+      },
+      {
+        "name": "pose-bank-verified.json",
+        "role": "six-joint quaternion pose definitions, phase sequences, measured travel and sampled risk classifications"
+      }
+    ],
+    "base_sha256": "593a714868226f9513419e91d9dc9f054d91925fdecf4aceb787401a46c99d2e"
   }
 }
