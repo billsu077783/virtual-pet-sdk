@@ -1,0 +1,103 @@
+{
+  "status": "private-diagnostic-not-admitted",
+  "sourceSha256": "6feebf06000a13724a2827511884b00ced5bbb17a03b072fbbc30b8bfa623d5d",
+  "candidateSha256": "3e712bb7b85e139d5c13a2582d36614903b2a6f9577e009247d2e96a763760f7",
+  "vertexCount": 6510,
+  "uniqueGroups": 6003,
+  "protectedEligibleGroups": 13,
+  "iterations": 24,
+  "loss": [
+    0.0829695800922452,
+    0.0661147110316521
+  ],
+  "maxWeightDelta": 0.058571040630340576,
+  "maxBindPositionDelta": 0.005231778731732101,
+  "neutralMaxDelta": 2.985244320712222e-8,
+  "tests": {
+    "train": {
+      "count": 8,
+      "before": 13437,
+      "after": 11854
+    },
+    "holdout": {
+      "count": 44,
+      "before": 45077,
+      "after": 40569
+    },
+    "improved": 44,
+    "unchanged": 5,
+    "regressed": 3,
+    "newDegenerate": 0,
+    "regressions": [
+      [
+        "posX_front_03",
+        29,
+        30
+      ],
+      [
+        "posX_back_03",
+        370,
+        371
+      ],
+      [
+        "negX_front_03",
+        17,
+        25
+      ]
+    ],
+    "endpoints": [
+      [
+        "posX_front",
+        2533,
+        2460
+      ],
+      [
+        "posX_side",
+        694,
+        634
+      ],
+      [
+        "posX_back",
+        3524,
+        3005
+      ],
+      [
+        "posX_twist",
+        277,
+        155
+      ],
+      [
+        "negX_front",
+        2319,
+        2207
+      ],
+      [
+        "negX_side",
+        630,
+        545
+      ],
+      [
+        "negX_back",
+        3239,
+        2723
+      ],
+      [
+        "negX_twist",
+        221,
+        125
+      ]
+    ],
+    "untouchedVertexDelta": 0,
+    "faceBreathPatchedRegionMax": 1.9476580552784506e-7,
+    "lowerBodyPatchedRegionMax": 2.985244320712222e-8
+  },
+  "patchReplayShaVerified": true,
+  "limits": [
+    "First trial abandoned after 13 cross-primitive coincident seam vertices identified; new optimization freezes cross-primitive and ambiguous same-position groups.",
+    "Prior Blender normal-exit startup passed. Rendering/BVH session interrupted; final candidate has no new Blender collision or visual pass, environment binary absent after interruption. Source recovered from prior patches, exact hash verified.",
+    "Numerical CPU positional LBS, PSD off; endpoint fit and independent-from-fit intermediate and coupled holdout, not complete collision/safety validation.",
+    "Only POSITION and WEIGHTS_0 in primitive 2 changed; no new influence slots, no bones, morph, topology, texture or animation bytes edited; source and runtime SHA gates unchanged."
+  ],
+  "evidenceFile": "virtual-pet-fmc01-shoulder-seam-weight-evidence.zip",
+  "evidenceSha256": "1f5acd7cc88cdaa7fdb407b0bd05032b84cb3570a30a9abb78e9ea07489274da"
+}
