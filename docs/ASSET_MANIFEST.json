@@ -158,5 +158,23 @@
         "sha256": "15f6ce252ff62254d84cac139e3296aa70ebdf24b981882ba196683732b2a746"
       }
     ]
+  },
+  "scale_transition_diagnostic_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-scale-transition-checkpoint.zip",
+    "bytes": 94952982,
+    "sha256": "1d5a08415307f5e72c7979b5fffc081c93e2afc2907232fc19c0b851193d2cca",
+    "status": "static art gate not passed; diagnostic only",
+    "assets": [
+      {
+        "name": "transition-rebaked-diagnostic.glb",
+        "bytes": 75671316,
+        "sha256": "8f5abecb9cbb244e545257e23b07e25ec21bfebf9738d99b1782e46ede20f917"
+      },
+      {
+        "name": "transition-rebaked-diagnostic.blend",
+        "bytes": 93510982,
+        "sha256": "2327b60f23bdba1ad6a4cabbddbd70f3f4d2b0f9c1c61f914dceaf76ad261397"
+      }
+    ]
   }
 }
