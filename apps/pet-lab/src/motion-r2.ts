@@ -63,7 +63,7 @@ function handPose(mode:R2Mode,t:number,side:number):HandControls{
  if(mode.startsWith('wave'))return {swing:-.48*e,raise:.64*e,elbow:.50*e,wrist:.75*e*w};
  return {swing:-.55*e,raise:.8*e,elbow:.25*e,wrist:0};
 }
-export function createR2Solver(legs:[Leg,Leg],pivot:Vec3,profiles: [FootProfile,FootProfile]=FOOT_PROFILE){
+export function createR2Solver(legs:[Leg,Leg],pivot:Vec3,profiles: [FootProfile,FootProfile]=FOOT_PROFILE,expressiveRun=false){
  const cache=new Map<string,Track>();
  function plan(mode:R2Mode,style:Style){const key=mode+style,cached=cache.get(key);if(cached)return cached;
   const c=configs[style],stages:Stage[]=[],swings:Swing[]=[],feet:Mark[]=legs.map(l=>({position:l.ankle,yaw:0}));let center:Vec3=[0,0,0],yaw=0,time=0,stepIndex=0;
@@ -73,7 +73,7 @@ export function createR2Solver(legs:[Leg,Leg],pivot:Vec3,profiles: [FootProfile,
    const to:Mark={position:add(add(pivot,center),ry(sub(legs[side].ankle,pivot),yaw)),yaw};
    const start=time,end=time+sec;stages.push({start,end,from,to:center,yaw0,yaw1:yaw,side,run,kind});
    // Overlapping swings produce two real flight intervals per running cycle; start/end at rest.
-   const overlap=run?.23*sec:0;swings.push({side,start:start-(run&&i>0?overlap:0),end:end+(run&&i<count-1?overlap:0),from:feet[side],to,height:kind==='turn'?c.turnLift:run?c.runLift:c.lift,roll:c.roll*(run?1.35:1),run,extra:kind==='step'?.028:0});feet[side]=to;time=end;
+   const overlap=run?.23*sec:0;swings.push({side,start:start-(run&&i>0?overlap:0),end:end+(run&&i<count-1?overlap:0),from:feet[side],to,height:kind==='turn'?c.turnLift:run?c.runLift*(expressiveRun&&mode==='run'?1.35:1):c.lift,roll:c.roll*(run?1.35:1),run,extra:kind==='step'?.028:0});feet[side]=to;time=end;
   }};
   if(mode==='step')segment('step',2,0,1);
   else if(mode==='walk')segment('walk',7,c.stride,.5);
@@ -83,7 +83,7 @@ export function createR2Solver(legs:[Leg,Leg],pivot:Vec3,profiles: [FootProfile,
   else if(mode.startsWith('sequence-')||mode.startsWith('route-')){segment('turn',7,rad(mode.endsWith('neg')?-15:15),.6);if(mode.startsWith('route-'))segment('walk',7,c.stride,.5);}
   // Deterministic critical damping; same result when seeking or playing. No wall-clock state.
   const tail:number[][]=[[0,0,0,0]],count=Math.max(1,Math.ceil(time*120)),dt=time/count,velocity=[0,0,0,0],omega=[14,12,10,8];
-  for(let n=1;n<=count&&stages.length;n++){const at=(n-.5)*dt,k=stages.findIndex(s=>at<s.end),st=stages[Math.max(0,k)],u=clamp((at-st.start)/(st.end-st.start)),sway=(st.side===0?-1:1)*Math.sin(Math.PI*u)**2,turn=(st.yaw1-st.yaw0)/(st.end-st.start),target=(sway*(st.run?8:5)-turn*12*Math.sin(Math.PI*u)**2);const last=tail[tail.length-1];tail.push(last.map((x,i)=>{const w=omega[i],g=target*(1-i*.15),d=x-g,c=velocity[i]+w*d,e=Math.exp(-w*dt);velocity[i]=(velocity[i]-w*c*dt)*e;return g+(d+c*dt)*e;}));}
+  for(let n=1;n<=count&&stages.length;n++){const at=(n-.5)*dt,k=stages.findIndex(s=>at<s.end),st=stages[Math.max(0,k)],u=clamp((at-st.start)/(st.end-st.start)),sway=(st.side===0?-1:1)*Math.sin(Math.PI*u)**2,turn=(st.yaw1-st.yaw0)/(st.end-st.start),target=(sway*(st.run?(expressiveRun&&mode==='run'?12:8):5)-turn*12*Math.sin(Math.PI*u)**2);const last=tail[tail.length-1];tail.push(last.map((x,i)=>{const w=omega[i],g=target*(1-i*.15),d=x-g,c=velocity[i]+w*d,e=Math.exp(-w*dt);velocity[i]=(velocity[i]-w*c*dt)*e;return g+(d+c*dt)*e;}));}
   const p={stages,swings,duration:time,tail};cache.set(key,p);return p;
  }
  return (mode:R2Mode,phase:number,style:Style='natural',hands?:[Partial<HandControls>,Partial<HandControls>])=>{
@@ -93,9 +93,9 @@ export function createR2Solver(legs:[Leg,Leg],pivot:Vec3,profiles: [FootProfile,
   if(p.stages.length){const st=p.stages.find(s=>time<s.end)??p.stages[p.stages.length-1];step=p.stages.indexOf(st);u=clamp((time-st.start)/(st.end-st.start));side=st.side;run=st.run;
    yaw=pathValue(p.stages,step,u,s=>[s.yaw0,s.yaw1]);offset=[0,1,2].map(i=>pathValue(p.stages,step,u,s=>[s.from[i],s.to[i]])) as Vec3;env=Math.sin(Math.PI*u)**2;sway=(side===0?-1:1)*env;
    for(let i=0;i<2;i++){for(const swing of p.swings){if(swing.side!==i||time<swing.start)continue;feet[i]=footPose(swing,time,profiles[i]);}}
-   const settle=smooth(time/.25)*smooth((p.duration-time)/.25);const minLift=Math.min(feet[0].lift,feet[1].lift);bob=Math.min(.035,minLift*.7);
+   const settle=smooth(time/.25)*smooth((p.duration-time)/.25);const minLift=Math.min(feet[0].lift,feet[1].lift);const expressive=expressiveRun&&mode==='run';bob=Math.min(expressive?.050:.035,minLift*(expressive?.95:.7));
    const blend=mode==='walk-run'?smooth((time-3.2)/.6):run?1:0,turnBlend=mode.startsWith('route-')?smooth((time-3.95)/.5):st.kind==='turn'?0:1;
-   const down=mix(.009,.017,blend)+.009*env;offset=add(offset,ry([sway*mix(.023,.013,blend),-down*settle+bob,0],yaw));lean=mix(mix(2,4,turnBlend),11,blend)*settle;
+   const down=mix(.009,expressive?.023:.017,blend)+(expressive?.011:.009)*env;offset=add(offset,ry([sway*mix(.023,.013,blend),-down*settle+bob,0],yaw));lean=mix(mix(2,4,turnBlend),expressive?15:11,blend)*settle;
   }else if(mode==='shift'){env=Math.sin(Math.PI*t)**2;sway=Math.sin(2*Math.PI*t)*env;offset=[.040*sway,-.044*env,0];}
   // Cap upward pelvis motion by the available reach of both legs; keep a flexion margin.
   if(p.stages.length){let cap=Infinity;for(let i=0;i<2;i++){const h=add(add(pivot,offset),ry(sub(legs[i].hip,pivot),yaw)),f=feet[i].target,L=Math.hypot(...sub(legs[i].knee,legs[i].hip))+Math.hypot(...sub(legs[i].ankle,legs[i].knee))-.006;const d=(h[0]-f[0])**2+(h[2]-f[2])**2;cap=Math.min(cap,f[1]+Math.sqrt(Math.max(0,L*L-d))-legs[i].hip[1]);}offset[1]=Math.min(offset[1],cap);}

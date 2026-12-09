@@ -40,7 +40,7 @@ function hand(mode:MotionMode,t:number,side:number){const w=sm(t/.23)*sm((1-t)/.
  else {target=[sign*.43,-.23,.45];palm=[0,0,1];digits=[sign,1,0];}
  return arm(side,target,pole,palm,digits,w,twist);
 }
-export function createR3Solver(legs:[Leg,Leg],pivot:Vec3){const base=createR2Solver(legs,pivot);type Pose=ReturnType<typeof base>;
+export function createR3Solver(legs:[Leg,Leg],pivot:Vec3,expressiveRun=false){const base=createR2Solver(legs,pivot),run=expressiveRun?createR2Solver(legs,pivot,FOOT_PROFILE,true):base;type Pose=ReturnType<typeof base>;
  function jump(t:number,style:Style,distance:number,height:number):Pose{const p=base('shift',0,style),a=cl((t-.30)/.40),fly=t>.30&&t<.70,arc=4*a*(1-a),crouch=t<.30?-.046*Math.sin(Math.PI*t/.30)**2:t>.70?-.047*Math.sin(Math.PI*(t-.70)/.30)**2:0,roll=t<.30?12*Math.sin(Math.PI*t/.30)**2:t>.70?-7*Math.sin(Math.PI*(t-.70)/.30)**2:10*Math.sin(2*Math.PI*a)*arc;
   const z=distance*sm(a),lift=height*arc,offset:Vec3=[0,lift+crouch,z],pitch=rad(roll),targets=legs.map((l,i)=>rollFoot({position:add(l.ankle,[0,0,z]),yaw:0},pitch,lift+.022*arc,FOOT_PROFILE[i]));
   const solutions=legs.map((l,i)=>solveLeg(l,[0,0,0],sub(targets[i],offset)));const rotations:Record<string,Quat>={...p.rotations,spine_probe:xyz(10*arc-6*crouch/.047,0,0),chest_probe:xyz(7*arc,0,0),neck_probe:xyz(-5*arc,0,0)};
@@ -59,6 +59,6 @@ export function createR3Solver(legs:[Leg,Leg],pivot:Vec3){const base=createR2Sol
    p={...p,offset,center:add(pivot,offset),targets,solutions,rotations,support:active?[false,false]:p.support,lift:p.lift.map(x=>x+lift),airborne:active||p.airborne};
   }
   else if(REVISED_HANDS.some(m=>m===mode)){p=base('shift',0,style);for(let i=0;i<2;i++){const n=i===0?'posX':'negX',q=hand(mode,t,i===0?1:-1);p.rotations[n+'_shoulder']=q[0];p.rotations[n+'_elbow']=q[1];p.rotations[n+'_wrist']=q[2];p.rotations[n+'_paw_curl']=pawFlex(i===0?1:-1,pawGesture(mode,t,i===0?1:-1));}}
-  else if(isR2Mode(mode))p=base(mode,t,style,hands);else throw Error('Unimplemented R3 mode');return {...p,duration:durationR3(mode)};
+  else if(isR2Mode(mode))p=(mode==='run'?run:base)(mode,t,style,hands);else throw Error('Unimplemented R3 mode');return {...p,duration:durationR3(mode)};
  };
 }

@@ -1,0 +1,58 @@
+{
+  "status": "diagnostic-only",
+  "assetSha256": "6feebf06000a13724a2827511884b00ced5bbb17a03b072fbbc30b8bfa623d5d",
+  "stats": {
+    "gentle": {
+      "baseline": {
+        "lift": 0.06,
+        "ymin": -0.026000000000000002,
+        "ymax": 6.298991087179801e-34,
+        "tail": 5.425069443391541
+      },
+      "expressive": {
+        "lift": 0.081,
+        "ymin": -0.034,
+        "ymax": 1.1540651527582995e-33,
+        "tail": 8.071796869362476
+      }
+    },
+    "natural": {
+      "baseline": {
+        "lift": 0.078,
+        "ymin": -0.026000000000000002,
+        "ymax": 8.188688413333742e-34,
+        "tail": 5.425069443391541
+      },
+      "expressive": {
+        "lift": 0.1053,
+        "ymin": -0.034,
+        "ymax": 1.5002846985857893e-33,
+        "tail": 8.071796869362476
+      }
+    },
+    "lively": {
+      "baseline": {
+        "lift": 0.093,
+        "ymin": -0.026000000000000002,
+        "ymax": 9.763436185128693e-34,
+        "tail": 5.425069443391541
+      },
+      "expressive": {
+        "lift": 0.12555,
+        "ymin": -0.034,
+        "ymax": 1.788800986775364e-33,
+        "tail": 8.071796869362476
+      }
+    }
+  },
+  "clamps": 0,
+  "maxError": 1.1102230246251565e-16,
+  "maxSupport": 0,
+  "maxTravel": 0,
+  "maxNorm": 4.440892098500626e-16,
+  "other": 693,
+  "checks": [
+    "expressive run increases lift without changing planted targets or horizontal travel",
+    "expressive run has no impact on other motion modes including run-jump"
+  ]
+}
