@@ -1331,7 +1331,7 @@ export const CONTRACT={
     },
     {
       "id": "extra.posX.brow",
-      "group": "仅 Blender 候选",
+      "group": "新增 Morph 候选",
       "label": "posX brow",
       "probeRange": [
         -1,
@@ -1347,7 +1347,7 @@ export const CONTRACT={
     },
     {
       "id": "extra.posX.corner",
-      "group": "仅 Blender 候选",
+      "group": "新增 Morph 候选",
       "label": "posX corner",
       "probeRange": [
         -1,
@@ -1363,7 +1363,7 @@ export const CONTRACT={
     },
     {
       "id": "extra.posX.cheekPuff",
-      "group": "仅 Blender 候选",
+      "group": "新增 Morph 候选",
       "label": "posX cheekPuff",
       "probeRange": [
         0,
@@ -1379,7 +1379,7 @@ export const CONTRACT={
     },
     {
       "id": "extra.posX.cheekLift",
-      "group": "仅 Blender 候选",
+      "group": "新增 Morph 候选",
       "label": "posX cheekLift",
       "probeRange": [
         0,
@@ -1395,7 +1395,7 @@ export const CONTRACT={
     },
     {
       "id": "extra.negX.brow",
-      "group": "仅 Blender 候选",
+      "group": "新增 Morph 候选",
       "label": "negX brow",
       "probeRange": [
         -1,
@@ -1411,7 +1411,7 @@ export const CONTRACT={
     },
     {
       "id": "extra.negX.corner",
-      "group": "仅 Blender 候选",
+      "group": "新增 Morph 候选",
       "label": "negX corner",
       "probeRange": [
         -1,
@@ -1427,7 +1427,7 @@ export const CONTRACT={
     },
     {
       "id": "extra.negX.cheekPuff",
-      "group": "仅 Blender 候选",
+      "group": "新增 Morph 候选",
       "label": "negX cheekPuff",
       "probeRange": [
         0,
@@ -1443,7 +1443,7 @@ export const CONTRACT={
     },
     {
       "id": "extra.negX.cheekLift",
-      "group": "仅 Blender 候选",
+      "group": "新增 Morph 候选",
       "label": "negX cheekLift",
       "probeRange": [
         0,
@@ -1459,7 +1459,7 @@ export const CONTRACT={
     },
     {
       "id": "extra.lip",
-      "group": "仅 Blender 候选",
+      "group": "新增 Morph 候选",
       "label": "lip",
       "probeRange": [
         -1,
@@ -1475,7 +1475,7 @@ export const CONTRACT={
     },
     {
       "id": "extra.posX_paw",
-      "group": "仅 Blender 候选",
+      "group": "新增 Morph 候选",
       "label": "posX_paw",
       "probeRange": [
         -1,
@@ -1491,7 +1491,7 @@ export const CONTRACT={
     },
     {
       "id": "extra.negX_paw",
-      "group": "仅 Blender 候选",
+      "group": "新增 Morph 候选",
       "label": "negX_paw",
       "probeRange": [
         -1,
@@ -1507,7 +1507,7 @@ export const CONTRACT={
     },
     {
       "id": "extra.breath",
-      "group": "仅 Blender 候选",
+      "group": "新增 Morph 候选",
       "label": "breath",
       "probeRange": [
         0,
@@ -1523,7 +1523,7 @@ export const CONTRACT={
     },
     {
       "id": "extra.tongue_vertical",
-      "group": "仅 Blender 候选",
+      "group": "新增 Morph 候选",
       "label": "tongue_vertical",
       "probeRange": [
         -1,
@@ -1539,7 +1539,7 @@ export const CONTRACT={
     },
     {
       "id": "extra.tongue_lateral",
-      "group": "仅 Blender 候选",
+      "group": "新增 Morph 候选",
       "label": "tongue_lateral",
       "probeRange": [
         -1,
@@ -1595,7 +1595,7 @@ export const CONTRACT={
   "notes": [
     "No safe ranges certified; probe limits are not safety limits.",
     "No runtime IK, contact protection, PSD or animation mixing in this isolated diagnostic view.",
-    "Fourteen Blender-only scalar controls disabled until a verified GLB export.",
+    "Fourteen supplemental controls are disabled on base and enabled only on integrated diagnostic profile.",
     "Old arm chain remains at serialized rest; new R26H arms use clip 82 at t=0."
   ]
 };
@@ -1621,7 +1621,7 @@ const morphs={dragon_mesh:[...corrective(jaw,2),f("noseScrunch"),f("nostrilPlus"
 if(profile==="integrated"){
  const w=new Map(); const pair=(key,positive,negative)=>{const v=get(key);w.set(positive,Math.max(0,v));w.set(negative,Math.max(0,-v));};
  for(const side of ["negX","posX"]){pair("extra."+side+".brow","FMC_"+side+"_browUp","FMC_"+side+"_browDown");pair("extra."+side+".corner","FMC_"+side+"_cornerUp","FMC_"+side+"_cornerDown");for(const k of ["cheekPuff","cheekLift"])w.set("FMC_"+side+"_"+k,get("extra."+side+"."+k));pair("extra."+side+"_paw","FMC_"+side+"_paw_curl","FMC_"+side+"_paw_extend");}
- pair("extra.lip","FMC_lipRound","FMC_lipWide");w.set("FMC_breath",get("extra.breath"));
+ pair("extra.lip","FMC_lipWide","FMC_lipRound");w.set("FMC_breath",get("extra.breath"));
  pair("extra.tongue_vertical","FMC_tongue_up","FMC_tongue_down");pair("extra.tongue_lateral","FMC_tongue_right","FMC_tongue_left");
  morphs.dragon_mesh.push(...INTEGRATED_BODY_KEYS.slice(5).map(k=>w.get(k)??0)); // PSD targets stay neutral until their driver is validated on Web.
  morphs.tongue=INTEGRATED_TONGUE_KEYS.map(k=>w.get(k)??0);
