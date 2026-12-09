@@ -349,5 +349,23 @@
         "sha256": "f3e0f4906fca77d9347365a4da52540b1596b4aa626ecbb72a576244f2211746"
       }
     ]
+  },
+  "r26h_08abc_visual_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-08abc-visual-checkpoint.zip",
+    "bytes": 114436922,
+    "sha256": "265549683645ebb2732df885f53e0b6f178df9e2292e8cecc1dd591db6206cb3",
+    "status": "diagnostic; face component sampled parity passed; integrated dynamic gate not passed",
+    "assets": [
+      {
+        "name": "08A-weight-diagnostic.glb",
+        "bytes": 115291656,
+        "sha256": "d2167b080dae06c200f37eb412271a793825d29812596f91a4d3391f91d5fbff"
+      },
+      {
+        "name": "08AB-ik-diagnostic.glb",
+        "bytes": 115343912,
+        "sha256": "f4412d364e22e115e5819cd1aafa9325c6dfba1cde0087ed9355d89616dcb0bf"
+      }
+    ]
   }
 }
