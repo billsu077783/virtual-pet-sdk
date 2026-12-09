@@ -67,3 +67,23 @@ test('all proposed early brake endpoints are flat and earlier than original end'
  assert.equal(brakePhase(b,0),p);assert.equal(brakePhase(b,b.seconds),b.target);
  }
 });
+
+test('opt-in run landing holds a new location and can chain the next motion',()=>{
+ const p=createBodyPlayer(solve,g.pivot,g);assert.equal(p.state().landingEnabled,false);
+ p.enableLanding(true);p.request(c('run'));p.advance(.48);const before=p.sample();p.stop();
+ assert.ok(p.state().landingActive);close(before.offset,p.sample().offset);
+ p.advance(.3);assert.ok(p.state().landingActive);p.pause();const held=p.sample();p.advance(1);close(held.offset,p.sample().offset);
+ p.resume();p.advance(1);assert.ok(p.state().landed);assert.ok(p.sample().support.every(Boolean));assert.ok(p.sample().offset[2]>.175&&p.sample().offset[2]<.75);
+ const end=p.sample();p.request(c('turn-pos'));assert.equal(p.state().config.mode,'turn-pos');assert.equal(p.state().landed,false);close(end.offset,p.sample().offset);
+});
+test('landing opt-in retains fallback and handles queued change and explicit reset',()=>{
+ const a=createBodyPlayer(solve,g.pivot,g);a.request(c('run'));a.advance(.48);a.stop();assert.equal(a.state().landingActive,false);
+ const b=createBodyPlayer(solve,g.pivot,g);b.enableLanding(true);b.request(c('run'));b.advance(.48);b.stop();b.request(c('walk'));b.advance(1);assert.equal(b.state().config.mode,'walk');assert.ok(b.sample().offset[2]>.175);
+ b.clear();assert.equal(b.sample(),undefined);assert.equal(b.state().landingActive,false);
+});
+test('landing path timing does not depend on frame partition',()=>{
+ const a=createBodyPlayer(solve,g.pivot,g),b=createBodyPlayer(solve,g.pivot,g);
+ for(const p of [a,b]){p.enableLanding(true);p.request(c('run'));p.advance(.48);p.stop();p.request(c('walk'));}
+ a.advance(.9);for(let i=0;i<90;i++)b.advance(.01);
+ close(a.sample().offset,b.sample().offset);assert.ok(Math.abs(a.state().phase-b.state().phase)<1e-9);
+});
