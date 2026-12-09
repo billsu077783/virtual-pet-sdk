@@ -212,5 +212,29 @@
         "sha256": "d744403054181266ce300ea51b8a5ea262127efb2fcd85ef42d3da822dd08cce"
       }
     ]
+  },
+  "static_development_baseline": {
+    "name": "transition-rebaked-diagnostic.glb",
+    "sha256": "8f5abecb9cbb244e545257e23b07e25ec21bfebf9738d99b1782e46ede20f917",
+    "archive": "/Virtual Pet SDK/virtual-pet-r26h-scale-transition-checkpoint.zip",
+    "status": "frozen for rig development under revised desk-pet criterion; not production admission"
+  },
+  "arm_rig_diagnostic_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-rig-checkpoint.zip",
+    "bytes": 89444552,
+    "sha256": "be88b43d0200dbc91946fc32e4de2b22801d979036a4ada02bde2a9a7f648975",
+    "status": "dedicated-arm clearance-adjusted candidate; no runtime admission",
+    "assets": [
+      {
+        "name": "r26h-arm-rig-diagnostic.glb",
+        "bytes": 83456632,
+        "sha256": "ec61ac31fbd56f141ace75b7eb2b74bae1680f0cdbc0f3591faa4689d2ed594e"
+      },
+      {
+        "name": "r26h-arm-rig-diagnostic.blend",
+        "bytes": 94242110,
+        "sha256": "885f70a72ca248b2eb0e6343aee9c1a57ed8013660bf43ba339d49b51a872cc9"
+      }
+    ]
   }
 }
