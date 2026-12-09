@@ -380,5 +380,18 @@
         "sha256": "7a2257604687aac6dc4112b1708d9d8fd6d285a9acdd4b22fa6bf877ddb8080b"
       }
     ]
+  },
+  "r26h_intent_motion_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-intent-motion-checkpoint.zip",
+    "bytes": 54269035,
+    "sha256": "8aba6bb8264ae6ad5879a8bc3f4bb70c80644d8a66ef6376da2911ade9af289b",
+    "status": "preferred diagnostic for locomotion/jump; 08ABC not yet accepted",
+    "assets": [
+      {
+        "name": "08AB-ik-diagnostic.glb",
+        "bytes": 115734784,
+        "sha256": "904fa84d852c631a3f8d1a516d62b4d3cdaf20a476ba935c3ab07adec4b44af2"
+      }
+    ]
   }
 }
