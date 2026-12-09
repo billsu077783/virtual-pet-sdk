@@ -506,9 +506,27 @@
     "reject unsupported modes and late requests"
   ],
   "limits": [
-    "No mesh/visual validation yet",
-    "No player admission",
-    "Original sole hull proxy only",
-    "Two stage midpoint velocity zero; not physics or optimal balance"
-  ]
+    "Five real model snapshots only; no continuous collision or full dynamic visual acceptance",
+    "Opt-in diagnostic bench only; default remains original endpoint stop",
+    "Original sole hull proxy used by planner, actual mesh checked at five selected samples",
+    "Two stage midpoint pelvis forward velocity zero; not physics or optimal balance"
+  ],
+  "mesh": {
+    "samples": 5,
+    "source": "natural run phase .2; 12-decimal transferred quaternion xyz, positive w reconstructed",
+    "newDegenerate": 0,
+    "peakExtreme": 116,
+    "maxAbsSupportFloor": 4.1511238890734603e-13,
+    "maxRigidStanceVertexDelta": 0.000009584200182357415,
+    "renderFrames": 5,
+    "resolution": 256,
+    "cyclesSamples": 8,
+    "blenderExit": 0
+  },
+  "integration": {
+    "defaultEnabled": false,
+    "actualJsPlayerTestGroups": 12,
+    "landingPlannerTestGroups": 2
+  },
+  "evidenceSha256": "4d3540a2d8ec92383f6b73cb64e767701d56d83014ce063481dfb1437d0b6030"
 }
