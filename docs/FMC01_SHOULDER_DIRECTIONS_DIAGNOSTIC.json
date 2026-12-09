@@ -1,0 +1,92 @@
+{
+  "status": "diagnostic-only",
+  "assetSha256": "6feebf06000a13724a2827511884b00ced5bbb17a03b072fbbc30b8bfa623d5d",
+  "screen": {
+    "directionEndpoints": 26,
+    "sameDirectionAxialEndpoints": 30,
+    "pathSamples": 72,
+    "paths": 8,
+    "uniqueAscentSamplesPerPath": 9,
+    "regionPairs": 10,
+    "pathOverlapSamples": 0,
+    "newDegenerate": 0
+  },
+  "paths": [
+    {
+      "kind": "front",
+      "elevation": 0,
+      "azimuth": 75,
+      "upperDirectionChange": 50.65531246956367,
+      "peakExtreme": [
+        2533,
+        2319
+      ],
+      "status": "opt-in diagnostic"
+    },
+    {
+      "kind": "side",
+      "elevation": 0,
+      "azimuth": 0,
+      "upperDirectionChange": 42.95307615763781,
+      "peakExtreme": [
+        694,
+        630
+      ],
+      "status": "opt-in diagnostic"
+    },
+    {
+      "kind": "back",
+      "elevation": 0,
+      "azimuth": -55,
+      "axialTwist": -40,
+      "upperDirectionChange": 87.54663437298758,
+      "peakExtreme": [
+        3524,
+        3239
+      ],
+      "status": "offline only"
+    },
+    {
+      "kind": "twist",
+      "axialTwist": -45,
+      "upperDirectionChange": 0,
+      "peakExtreme": [
+        278,
+        221
+      ],
+      "status": "opt-in diagnostic"
+    }
+  ],
+  "playback": {
+    "side": "posX",
+    "copies": 4,
+    "keysPerCopy": 9,
+    "channelsPerCopy": 3,
+    "durationPerCopy": 1.5,
+    "renderFrames": 8,
+    "resolution": 224,
+    "cyclesSamples": 3,
+    "maxBoneHeadResidual": 6.53366590671269e-8,
+    "exit": 0
+  },
+  "integration": {
+    "default": "forward",
+    "newKinds": [
+      "shoulder-front",
+      "shoulder-side",
+      "shoulder-twist"
+    ],
+    "normalizedPoseSampler": "sampleShoulderPose",
+    "actualJsTests": 15
+  },
+  "limits": [
+    "No asset weight or topology modification; same-direction axial alternatives only",
+    "Rear extension remains high strain; positive axial twists collided with torso",
+    "Selected ten BVH pairs and discrete samples, not continuous or full mesh collision proof",
+    "Reversal uses same sampled pose path, not physical dynamics; render endpoints only",
+    "Elbow and wrist remain Idle; independent elbow composition and head/body combinations not certified",
+    "No local full npm or actual browser playback; safeRange null"
+  ],
+  "evidenceFile": "virtual-pet-fmc01-shoulder-directions-evidence.zip",
+  "evidenceSha256": "ce17ffc9a2603bb6ccddaa36bade109e515b18fd28bc48124c89245f77357da3"
+}
