@@ -115,3 +115,6 @@ FMC-01 second actual diagnostic: 236 Idle-based reference poses; equal-angle hea
 
 ### FMC-01 diagnostic contract / Web testbench
 92项诊断语义入口（现GLB支持78、Blender专有14禁用），安全范围统一null；新独立Web入口和SHA门禁，真实资产载入后可调已有骨骼/表情、分组复位、视角及契约导出。已做纯JS端点计算自检并提交Node回归测试；远程构建、真实浏览器加载与动态视觉尚未验证。未导出新增Morph、未替换运行资产，FMC-01未完成。
+
+### FMC-01 incremental Morph export
+真实融合GLB增量导出21主网格+4舌部Morph，原100动画/35骨骼保留，15条权重轨道1406关键帧扩展兼容，原值及二进制前缀保持。两次生成SHA一致，Blender真实重导入形变误差≤7.5e-9。Web增加双版本门禁及92项诊断控制支持（新版本仍需实际浏览器验证），PSD未自动激活、法线和动态视觉未验收。不替换正式资产或合并，FMC-01仍进行中。

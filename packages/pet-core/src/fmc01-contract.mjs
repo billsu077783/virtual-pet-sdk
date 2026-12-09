@@ -1599,17 +1599,31 @@ export const CONTRACT={
     "Old arm chain remains at serialized rest; new R26H arms use clip 82 at t=0."
   ]
 };
+export const INTEGRATED_ASSET={sha256:"c7a129b494205c64fccd0a03ff8d59fdfed72dfc27bc7884a95f2858c1ea1dcc",bytes:117606508,joints:35,clips:100,idleClipIndex:82,idleClipName:"R26H Idle hold"};
+export const INTEGRATED_BODY_KEYS=["jawCorrectHalf","jawCorrectFull","noseScrunch","nostrilPlus","nostrilMinus","FMC01_corrective_92","FMC01_corrective_95","FMC_negX_browUp","FMC_negX_browDown","FMC_negX_cornerUp","FMC_negX_cornerDown","FMC_negX_cheekPuff","FMC_negX_cheekLift","FMC_posX_browUp","FMC_posX_browDown","FMC_posX_cornerUp","FMC_posX_cornerDown","FMC_posX_cheekPuff","FMC_posX_cheekLift","FMC_lipRound","FMC_lipWide","FMC_posX_paw_curl","FMC_posX_paw_extend","FMC_negX_paw_curl","FMC_negX_paw_extend","FMC_breath"];
+export const INTEGRATED_TONGUE_KEYS=["FMC_tongue_up","FMC_tongue_down","FMC_tongue_left","FMC_tongue_right"];
+export function isChannelAvailable(c,profile="base"){return c.available||profile==="integrated";}
+export function matchProfile(bytes,sha){if(bytes===CONTRACT.asset.bytes&&sha===CONTRACT.asset.sha256)return "base";if(bytes===INTEGRATED_ASSET.bytes&&sha===INTEGRATED_ASSET.sha256)return "integrated";return null;}
 const JOINTS=["pelvis_probe","spine_probe","chest_probe","posX_hip","posX_knee","posX_ankle","negX_hip","negX_knee","negX_ankle","tail_base","tail_mid","tail_bend","tail_tip","R26H_posX_shoulder","R26H_posX_elbow","R26H_posX_wrist","R26H_negX_shoulder","R26H_negX_elbow","R26H_negX_wrist"];
 function mul(a,b){return [a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];}
 function axis(i,degrees){const a=degrees*Math.PI/360,q=[0,0,0,Math.cos(a)];q[i]=Math.sin(a);return q;}
 function xyz(x,y,z){return mul(mul(axis(2,z),axis(1,y)),axis(0,x));}
 function corrective(amount,count){const t=amount*count,i=Math.min(count-1,Math.floor(t)),u=t-i,w=Array(count).fill(0);if(i)w[i-1]=1-u;w[i]+=u;return w;}
-export function normalizeControls(p={}){const v={};for(const [id,value] of Object.entries(p)){const c=CONTRACT.controls.find(c=>c.id===id);if(!c)throw Error("Unknown FMC channel "+id);if(!c.available)throw Error("Channel not exported: "+id);if(typeof value!=="number"||!Number.isFinite(value))throw Error("Nonfinite FMC channel "+id);v[id]=Math.max(c.probeRange[0],Math.min(c.probeRange[1],value));}return v;}
-export function resetGroup(p,group){const v=normalizeControls(p);for(const c of CONTRACT.controls)if(c.group===group)delete v[c.id];return v;}
-export function resolvePose(p={}){const v=normalizeControls(p),get=id=>v[id]??0,rotations={};
+export function normalizeControls(p={},profile="base"){const v={};for(const [id,value] of Object.entries(p)){const c=CONTRACT.controls.find(c=>c.id===id);if(!c)throw Error("Unknown FMC channel "+id);if(!isChannelAvailable(c,profile))throw Error("Channel not exported: "+id);if(typeof value!=="number"||!Number.isFinite(value))throw Error("Nonfinite FMC channel "+id);v[id]=Math.max(c.probeRange[0],Math.min(c.probeRange[1],value));}return v;}
+export function resetGroup(p,group,profile="base"){const v=normalizeControls(p,profile);for(const c of CONTRACT.controls)if(c.group===group)delete v[c.id];return v;}
+export function resolvePose(p={},profile="base"){const v=normalizeControls(p,profile),get=id=>v[id]??0,rotations={};
 for(const n of JOINTS)rotations[n]=mul(CONTRACT.idle[n]??[0,0,0,1],xyz(get(n+".x"),get(n+".y"),get(n+".z")));
 rotations.head_probe=xyz(get("head.pitch"),get("head.yaw"),get("head.roll"));
 const f=n=>get("face."+n),jaw=f("jaw");rotations.jaw_probe=axis(0,10*jaw);
 for(const [side,s,sign] of [["posX","Plus",1],["negX","Minus",-1]]){rotations[side+"_eye_probe"]=mul(axis(0,-7*f("gaze"+s+"Y")),axis(1,10*f("gaze"+s+"X")));const e=f("ear"+s);rotations[side+"_ear"]=axis(2,sign*(e>=0?8:12)*e);rotations[side+"_mane"]=axis(1,8*f("mane"));}
 rotations.rear_mane=axis(1,10*f("mane"));const z=.004*f("tongue")*jaw;
-return {rotations,translation:[get("root.x"),get("root.y"),get("root.z")],rootYaw:get("root.yaw")*Math.PI/180,tongue:[0,.35*z,z],morphs:{dragon_mesh:[...corrective(jaw,2),f("noseScrunch"),f("nostrilPlus"),f("nostrilMinus")],"lid_overlay_+1":corrective(f("blinkPlus"),4),"lid_overlay_-1":corrective(f("blinkMinus"),4)}};}
+const morphs={dragon_mesh:[...corrective(jaw,2),f("noseScrunch"),f("nostrilPlus"),f("nostrilMinus")],"lid_overlay_+1":corrective(f("blinkPlus"),4),"lid_overlay_-1":corrective(f("blinkMinus"),4)};
+if(profile==="integrated"){
+ const w=new Map(); const pair=(key,positive,negative)=>{const v=get(key);w.set(positive,Math.max(0,v));w.set(negative,Math.max(0,-v));};
+ for(const side of ["negX","posX"]){pair("extra."+side+".brow","FMC_"+side+"_browUp","FMC_"+side+"_browDown");pair("extra."+side+".corner","FMC_"+side+"_cornerUp","FMC_"+side+"_cornerDown");for(const k of ["cheekPuff","cheekLift"])w.set("FMC_"+side+"_"+k,get("extra."+side+"."+k));pair("extra."+side+"_paw","FMC_"+side+"_paw_curl","FMC_"+side+"_paw_extend");}
+ pair("extra.lip","FMC_lipRound","FMC_lipWide");w.set("FMC_breath",get("extra.breath"));
+ pair("extra.tongue_vertical","FMC_tongue_up","FMC_tongue_down");pair("extra.tongue_lateral","FMC_tongue_right","FMC_tongue_left");
+ morphs.dragon_mesh.push(...INTEGRATED_BODY_KEYS.slice(5).map(k=>w.get(k)??0)); // PSD targets stay neutral until their driver is validated on Web.
+ morphs.tongue=INTEGRATED_TONGUE_KEYS.map(k=>w.get(k)??0);
+}
+return {rotations,translation:[get("root.x"),get("root.y"),get("root.z")],rootYaw:get("root.yaw")*Math.PI/180,tongue:[0,.35*z,z],morphs};}
