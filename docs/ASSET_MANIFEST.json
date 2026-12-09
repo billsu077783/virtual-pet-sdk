@@ -259,5 +259,33 @@
         "sha256": "eef477a716fe0539c2520206c629b1f72260d68daa57ba7dd9e9c66c26be01bb"
       }
     ]
+  },
+  "legacy_retarget_diagnostic_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-legacy-retarget-checkpoint.zip",
+    "bytes": 181482392,
+    "sha256": "b85d18efdeda250dbb29c0627323b1256dd9d5aa96080b3fbaaf2c421a0c3352",
+    "status": "two separate diagnostics, neither admitted; retain V3 rig and original runtime",
+    "assets": [
+      {
+        "name": "guarded-corrective.glb",
+        "bytes": 100539252,
+        "sha256": "5ddbf70730998dfb669a13edf844b67d2579dccb11572dfbe41d86af5c516843"
+      },
+      {
+        "name": "guarded-corrective.blend",
+        "bytes": 102125941,
+        "sha256": "6cecb298a849679c563b4bf66bfd8f1e63f258bca5eedc01c685922f56a43340"
+      },
+      {
+        "name": "legacy-retarget-diagnostic.glb",
+        "bytes": 84038888,
+        "sha256": "9e2e06f9d742ba9cf72c406697626a83db1db5ef738913eee89b239ff53145a3"
+      },
+      {
+        "name": "legacy-review-exact/legacy-retarget.blend",
+        "bytes": 102780470,
+        "sha256": "d426e191632de532d6287425a3e788a466e80095508fcdac01d0ee03bf98e4ff"
+      }
+    ]
   }
 }
