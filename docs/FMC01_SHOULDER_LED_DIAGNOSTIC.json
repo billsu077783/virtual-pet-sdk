@@ -1,0 +1,79 @@
+{
+  "status": "diagnostic-only",
+  "assetSha256": "6feebf06000a13724a2827511884b00ced5bbb17a03b072fbbc30b8bfa623d5d",
+  "coarse": {
+    "samples": 24,
+    "regionPairs": 8,
+    "clear": 12,
+    "scope": "shoulder-only elevation 0/20/40/60 degrees, three azimuths, both sides"
+  },
+  "fine": {
+    "samples": 24,
+    "regionPairs": 10,
+    "clear": 4,
+    "scope": "added head-vs-shoulder-majority triangles; varied head roll and elevation"
+  },
+  "paths": {
+    "samples": 84,
+    "comparators": 2,
+    "regionPairs": 10,
+    "overlapSamples": 0,
+    "newDegenerate": 0,
+    "priorRaisedPeak": {
+      "upperElevation": -8.802527527667893,
+      "upperSwing": 31.49730196958604,
+      "elbowLocalChange": 106.11909403495875,
+      "wristY": -0.1
+    },
+    "pure": {
+      "upperElevation": 25,
+      "upperSwing": 55.20339018189104,
+      "elbowLocalChange": 0,
+      "wristY": -0.1387079470364824,
+      "peakExtreme": [
+        2082,
+        1839
+      ]
+    },
+    "assist": {
+      "upperElevation": 40,
+      "upperSwing": 70.19317599957917,
+      "elbowLocalChange": 0,
+      "headRoll": 15,
+      "wristY": -0.06221946551052802,
+      "peakExtreme": [
+        3583,
+        3225
+      ]
+    }
+  },
+  "playback": {
+    "side": "posX",
+    "copies": 2,
+    "keysPerCopy": 21,
+    "channels": [
+      3,
+      4
+    ],
+    "renderFrames": 12,
+    "resolution": 256,
+    "cyclesSamples": 3,
+    "maxBoneHeadResidual": 5.41756858076313e-8,
+    "normalExit": 0
+  },
+  "integration": {
+    "default": "forward",
+    "newKind": "shoulder",
+    "headAssist": "offline only",
+    "actualJsTestGroups": 13
+  },
+  "limits": [
+    "Angles are upper-arm direction measured relative to horizontal and Idle, not anatomical joint limits",
+    "Ten selected region pairs not full mesh or continuous collision",
+    "Head-assist path has higher deformation; no manual head or gait combination validation",
+    "No true overhead reach, no production admission or safeRange certification",
+    "No actual browser execution or local full npm precheck"
+  ],
+  "evidenceFile": "virtual-pet-fmc01-shoulder-led-evidence.zip",
+  "evidenceSha256": "8316a72f327ebbea0c74d0f1f64c23a291956bbc6d8bba38395f882bcc0c4bba"
+}
