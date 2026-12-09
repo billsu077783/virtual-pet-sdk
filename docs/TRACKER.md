@@ -94,3 +94,6 @@ FMC-01 second actual diagnostic: 236 Idle-based reference poses; equal-angle hea
 
 ### FMC-01 ownership / face diagnostic update
 两种共享新旧臂权重迁移（含精确Idle逆变换补偿）真实24组动作峰值计算均无整体改善，淘汰；原GLB保留。Blender实际14项面部独立诊断控件及复位隔离测试通过，100动作保留；未增加眉弓、嘴角、唇形、脸颊或掌爪结构，不代表动态验收。FMC-01仍进行中，FMC-02/03未启动。见 CHECKPOINT.md。
+
+### FMC-01 localized arm corrective diagnostic
+实际焊接网格定位胸侧/肩肘过渡的形变集中区域；同等骨骼动作下，局部修形令高举手探针异常焊接边2919→1630、抱腹734→307，18组离散姿态均无主网格零面积面。新增两个仅诊断用的 Blender shape key，原100动作/35骨骼保留，真实Cycles四帧与工程重开通过。高举手仍只到肩高、未达头顶，通用驱动/连续动态/缺失面部和掌爪控制仍未完成；不进入运行资产、不合并，不按历史动画逐段建立修形。详见 CHECKPOINT.md。
