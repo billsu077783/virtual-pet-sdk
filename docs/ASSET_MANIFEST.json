@@ -135,5 +135,28 @@
         "sha256": "c316b87e061856e4bb815d3cd8ae432d704f1db8cf4c6a1537e605869304055e"
       }
     ]
+  },
+  "source_transfer_diagnostic_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-source-checkpoint.zip",
+    "bytes": 177034597,
+    "sha256": "bbb88aa8d9dc90a77c0b8b0cd873362f8c70eead7f4dc5f87a51404bc4e83081",
+    "status": "not accepted; preserve runtime and B geometry",
+    "source": {
+      "name": "HPeTlipr-IwiNZeoRj65t_model.glb",
+      "sha256": "2f3ee044c81967cfa911f8fe0164c290fe6f207db288efb65dc5821781ad794a",
+      "role": "old frozen high-poly master, real thigh detail source"
+    },
+    "assets": [
+      {
+        "name": "source-transfer-detail.glb",
+        "bytes": 74143928,
+        "sha256": "e08989bc204a4612f31fa00a3e9bf0290dc292a4ac394ba6018a03302da64726"
+      },
+      {
+        "name": "r26h-source-detail-diagnostic.blend",
+        "bytes": 93219392,
+        "sha256": "15f6ce252ff62254d84cac139e3296aa70ebdf24b981882ba196683732b2a746"
+      }
+    ]
   }
 }
