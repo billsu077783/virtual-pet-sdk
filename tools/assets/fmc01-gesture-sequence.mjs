@@ -20,10 +20,17 @@ const shoulderRaise={
  posX:[-.23093733384048437,-.17840833509727833,.36790138940989303,.8828855993143938],
  negX:[-.23093733384048437,.17840833509727833,-.36790138940989303,.8828855993143938]
 };
-function shoulderWave(side,p){
- const keys=['shoulder','elbow','wrist'].map(n=>'R26H_'+side+'_'+n);
- const amount=ease(Math.min(1,p/.4,(1-p)/.4));
- return {[keys[0]]:slerp(CONTRACT.idle[keys[0]],shoulderRaise[side],amount),[keys[1]]:[...CONTRACT.idle[keys[1]]],[keys[2]]:[...CONTRACT.idle[keys[2]]]};
+// Independent normalized shoulder primitives; exact asset gate. No extrapolation or
+// simultaneous direction blending: these are measured paths, not certified safe limits.
+const shoulderDirections={"front":[-0.29252735936852203,-0.49555897254355,0.028612228583224875,0.8173312603393815],"side":[-0.03831576851552814,0.06615673669136747,0.21641667524742358,0.9733031443226026],"twist":[-0.38386759227417383,0.025326949398382103,-0.17717687097041643,0.9058766878714415]};
+export function sampleShoulderPose({side,direction,amount,assetSha256}){
+ if(assetSha256!==GESTURE_ASSET_SHA)throw Error('Unverified shoulder asset');
+ if(!['posX','negX'].includes(side)||!['raise','front','side','twist'].includes(direction)||!Number.isFinite(amount)||amount<0||amount>1)throw Error('Invalid shoulder input');
+ const key='R26H_'+side+'_',goal=direction==='raise'?shoulderRaise[side]:shoulderDirections[direction].map((x,i)=>side==='negX'&&(i===1||i===2)?-x:x);
+ return {[key+'shoulder']:slerp(CONTRACT.idle[key+'shoulder'],goal,amount),[key+'elbow']:[...CONTRACT.idle[key+'elbow']],[key+'wrist']:[...CONTRACT.idle[key+'wrist']]};
+}
+function shoulderWave(side,p,direction){
+ return sampleShoulderPose({side,direction,amount:ease(Math.min(1,p/.4,(1-p)/.4)),assetSha256:GESTURE_ASSET_SHA});
 }
 function raisedWave(side,p){
  const names=['shoulder','elbow','wrist'].map(n=>'R26H_'+side+'_'+n),idle=names.map(k=>CONTRACT.idle[k]),[c,d,b]=raised[side];
@@ -35,9 +42,9 @@ function raisedWave(side,p){
 // Output controls are a diagnostic overlay, not a runtime mixer or safety clamp.
 export function sampleGesture({side,phase,amplitude=30,assetSha256,kind='forward'}){
  if(assetSha256!==GESTURE_ASSET_SHA)throw Error('Unverified gesture asset');
- if(!Object.hasOwn(endpoints,side)||!Number.isFinite(phase)||phase<0||phase>1||![15,30,45].includes(amplitude)||!['forward','raised','shoulder'].includes(kind))throw Error('Invalid gesture input');
+ if(!Object.hasOwn(endpoints,side)||!Number.isFinite(phase)||phase<0||phase>1||![15,30,45].includes(amplitude)||!['forward','raised','shoulder','shoulder-front','shoulder-side','shoulder-twist'].includes(kind))throw Error('Invalid gesture input');
  const p=phase,e=endpoints[side],rotations={},controls={'extra.breath':.3*(1-Math.cos(2*Math.PI*p)),'face.jaw':.25*Math.sin(Math.PI*p)**2};
- if(kind==='shoulder'){controls['extra.'+side+'_paw']=0;return {rotations:shoulderWave(side,p),controls};}
+ if(kind.startsWith('shoulder')){controls['extra.'+side+'_paw']=0;return {rotations:shoulderWave(side,p,kind==='shoulder'?'raise':kind.slice(9)),controls};}
  if(kind==='raised'){controls['extra.'+side+'_paw']=0;return {rotations:raisedWave(side,p),controls};}
  let amount=1,twist=0,paw=0;
  if(p<=.2)amount=ease(p/.2);
