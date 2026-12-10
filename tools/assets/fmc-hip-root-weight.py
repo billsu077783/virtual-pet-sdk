@@ -38,7 +38,7 @@ def run(raw, steps=32, blend=.4):
     bad=np.zeros(ng,bool);bad[weld[np.max(abs(G[weld]-A),axis=1)>1e-6]]=True
     mask &= ~bad
     mask &= G[:,[0,1,2,7,8,9,12,13,14]].sum(1)>.99999
-    E=np.unique(np.sort(weld[T[:,[0,1,1,2,2,0]].reshape(-1,2),axis=1),axis=0),axis=0);E=E[E[:,0]!=E[:,1]]
+    E=np.unique(np.sort(weld[T[:,[0,1,1,2,2,0]]].reshape(-1,2),axis=1),axis=0);E=E[E[:,0]!=E[:,1]]
     el=np.linalg.norm(U[E[:,0]]-U[E[:,1]],axis=1)
     ww=1/np.maximum(el,.004)
     adj=sparse.csr_matrix((np.r_[ww,ww],(np.r_[E[:,0],E[:,1]],np.r_[E[:,1],E[:,0]])),shape=(ng,ng))
