@@ -140,14 +140,34 @@ const qlerp=(a,b,t)=>{
  const w=Math.acos(d),s=Math.sin(w);
  return unit(a.map((x,i)=>(Math.sin((1-t)*w)*x+Math.sin(t*w)*b[i])/s));
 };
+// FMC53: measured compact crouch candidates, on the same FMC50 rig.
+// Pelvis pitch is reduced to five degrees; spine supplies the other five.
+// Global thigh/shin directions and forward-facing sole orientation are
+// independent of the pelvis. No bone scaling or extra corrective joints.
+export function sampleCompensatedCrouchProbe({assetSha256,thighPitch=9.5,pelvisOffset}){
+ if(assetSha256!==FMC50_SEAT_ASSET_SHA||![9.5,10].includes(thighPitch)||
+ !Array.isArray(pelvisOffset)||pelvisOffset.length!==3||!pelvisOffset.every(Number.isFinite))throw Error('Invalid compensated crouch diagnostic');
+ const base=resolvePose({},'integrated',{psd:false}),rotations={...base.rotations},p=axis(0,5),rad=thighPitch*Math.PI/180;
+ rotations.pelvis_probe=p;rotations.spine_probe=axis(0,5);
+ rotations.head_probe=axis(0,-6);rotations.neck_probe=[0,0,0,1];
+ for(const [s,sign] of [['posX',1],['negX',-1]]){
+  const [a,b]=legBind(sign),h=align(a,[sign*.1,Math.sin(rad),Math.cos(rad)]);
+  const k=unit(mul(align(rot(h,b),[0,-1,0]),h));
+  rotations[s+'_hip']=unit(mul(inv(p),h));rotations[s+'_knee']=unit(mul(inv(h),k));rotations[s+'_ankle']=inv(k);
+ }
+ return {pose:{...base,rotations,pelvisOffset:[...pelvisOffset]},rig:CHIBI_SEAT_RIG,
+ targets:{thighPitch,shinPitch:-90,pelvisPitch:5,spinePitch:5,spread:.1},admitted:false,
+ scope:'measured crouch endpoint candidate; regional self-overlap remains'};
+}
+
 export function sampleSharedSeatPath({assetSha256,from,to,phase,pelvisOffset,crouchPitch=15,ankleCorrection=0}){
  if(assetSha256!==FMC50_SEAT_ASSET_SHA)throw Error('Wrong seam-repaired diagnostic asset');
  if(!['stand','crouch','straight'].includes(from)||!['stand','crouch','straight'].includes(to)||
-  !Number.isFinite(phase)||phase<0||phase>1||![14,15].includes(crouchPitch)||![0,20].includes(ankleCorrection)||
+  !Number.isFinite(phase)||phase<0||phase>1||![9.5,10,14,15].includes(crouchPitch)||![0,20].includes(ankleCorrection)||
   !Array.isArray(pelvisOffset)||pelvisOffset.length!==3||!pelvisOffset.every(Number.isFinite))throw Error('Invalid shared seat path');
  const base=resolvePose({},'integrated',{psd:false});
  const endpoint=type=>type==='stand'?base.rotations:type==='crouch'?
- sampleChibiSeatProbe({type,assetSha256:CHIBI_PROBE_SHA,thighPitch:crouchPitch}).pose.rotations:
+ (crouchPitch<=10?sampleCompensatedCrouchProbe({assetSha256,thighPitch:crouchPitch,pelvisOffset}).pose.rotations:sampleChibiSeatProbe({type,assetSha256:CHIBI_PROBE_SHA,thighPitch:crouchPitch}).pose.rotations):
  sampleHipSwingSeatProbe({assetSha256:CHIBI_PROBE_SHA,hipPitch:60,spread:15,ankleCorrection}).pose.rotations;
  const a=endpoint(from),b=endpoint(to),u=phase*phase*(3-2*phase);
  const rotations=Object.fromEntries([...new Set([...Object.keys(a),...Object.keys(b)])].map(k=>[k,qlerp(a[k]??[0,0,0,1],b[k]??[0,0,0,1],u)]));
