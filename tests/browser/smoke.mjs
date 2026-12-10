@@ -255,8 +255,9 @@ try{
   check('animation clear releases controls',await evaluate("document.querySelector('#head-play').disabled&&document.querySelector('#head-clip').options.length===0&&document.querySelector('#face-enable').disabled"),null);
   await screenshot('head-motion-empty');
   await cdp('Page.navigate',{url:url+'mesh-probe.html'});
-  await waitFor(async()=>{try{return await evaluate("document.querySelector('#probe-status')?.textContent==='等待母版文件'&&document.querySelector('#generate')?.disabled");}catch{return false;}},'mesh probe ready');
+  await waitFor(async()=>{try{return await evaluate("document.querySelector('#probe-status')?.dataset.ready==='true'&&document.querySelector('#probe-status')?.textContent==='等待母版文件'&&document.querySelector('#generate')?.disabled");}catch{return false;}},'mesh probe ready');
   await evaluate("(()=>{const d=new DataTransfer();d.items.add(new File([new Uint8Array(24)],'invalid.glb'));const i=document.querySelector('#master');i.files=d.files;i.dispatchEvent(new Event('change'));})()");
+  await waitFor(async()=>await evaluate("document.querySelector('#master').files.length===1&&!document.querySelector('#generate').disabled&&document.querySelector('#probe-status').textContent.includes('已选择文件')"),'mesh probe file selection handled');
   await click('#generate');
   await waitFor(async()=>await evaluate("document.querySelector('#probe-status').textContent.includes('文件大小与冻结母版不一致')"),'wrong master rejected');
   check('probe refuses wrong original',await evaluate("document.querySelector('#download').disabled"),null);
