@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {CONTRACT} from '../packages/pet-core/src/fmc01-contract.mjs';
-import {CHIBI_PROBE_SHA,sampleChibiSeatProbe,sampleChibiPawProbe} from '../tools/assets/fmc-chibi-pose-probe.mjs';
+import {CHIBI_PROBE_SHA,sampleChibiSeatProbe,sampleChibiPawProbe,sampleChibiTailProbe} from '../tools/assets/fmc-chibi-pose-probe.mjs';
 test('private seat probes keep separate direction targets and do not scale bones',()=>{
  const a=sampleChibiSeatProbe({type:'crouch',assetSha256:CHIBI_PROBE_SHA}),b=sampleChibiSeatProbe({type:'straight',assetSha256:CHIBI_PROBE_SHA});
  assert.deepEqual(a.targets,{thighPitch:15,shinPitch:-90,solePitch:0,pelvisPitch:10,spread:.1});
@@ -22,4 +22,37 @@ test('paw-led greeting owns active arm only, returns to idle and mirrors across 
   }
  }
  assert.throws(()=>sampleChibiPawProbe({side:'posX',phase:NaN,assetSha256:CHIBI_PROBE_SHA}));
+});
+
+test('compact forepaw recipes mirror, own only selected limbs and preserve idle endpoints',()=>{
+ for(const kind of ['greet','tuck','excited'])for(const phase of [0,.125,.25,.5,.75,.875,1]){
+  const a=sampleChibiPawProbe({side:'both',phase,kind,assetSha256:CHIBI_PROBE_SHA}).rotations;
+  assert.equal(Object.keys(a).length,6);
+  for(const n of ['shoulder','elbow','wrist']){
+   const key='R26H_posX_'+n,q=a[key],r=a['R26H_negX_'+n];
+   assert.ok(Math.abs(Math.hypot(...q)-1)<1e-9);
+   assert.ok(Math.hypot(...q.map((v,i)=>v-r[i]*(i===1||i===2?-1:1)))<1e-9);
+   if(phase===0||phase===1)assert.ok(Math.hypot(...q.map((v,i)=>v-CONTRACT.idle[key][i]))<1e-9);
+  }
+  const one=sampleChibiPawProbe({side:'negX',phase,kind,assetSha256:CHIBI_PROBE_SHA}).rotations;
+  assert.equal(Object.keys(one).length,3);
+  for(const [k,q] of Object.entries(one))assert.deepEqual(q,a[k]);
+ }
+ assert.throws(()=>sampleChibiPawProbe({side:'both',kind:'invalid',phase:.5,assetSha256:CHIBI_PROBE_SHA}));
+});
+test('tail overlays remain independent of forepaws and lower body; endpoints return neutral',()=>{
+ for(const kind of ['wag','lift'])for(const phase of [0,.125,.25,.5,.75,.875,1]){
+  const r=sampleChibiTailProbe({kind,phase,assetSha256:CHIBI_PROBE_SHA}).rotations;
+  assert.equal(Object.keys(r).length,4);
+  for(const [k,q] of Object.entries(r)){
+   assert.ok(k.startsWith('tail_'));assert.ok(Math.abs(Math.hypot(...q)-1)<1e-9);
+   if(phase===0||phase===1)assert.ok(Math.hypot(q[0],q[1],q[2],q[3]-1)<1e-9);
+  }
+  const s=sampleChibiSeatProbe({type:'crouch',assetSha256:CHIBI_PROBE_SHA}).pose.rotations;
+  const a=sampleChibiPawProbe({side:'both',phase,kind:'excited',assetSha256:CHIBI_PROBE_SHA}).rotations;
+  const combined={...s,...a,...r};
+  for(const k of Object.keys(s).filter(k=>/hip|knee|ankle|pelvis/.test(k)))assert.deepEqual(combined[k],s[k]);
+ }
+ assert.throws(()=>sampleChibiTailProbe({kind:'wag',phase:.5,intensity:.6,assetSha256:CHIBI_PROBE_SHA}));
+ assert.throws(()=>sampleChibiTailProbe({kind:'wag',phase:.5,assetSha256:'wrong'}));
 });
