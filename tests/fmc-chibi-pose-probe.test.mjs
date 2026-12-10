@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {CONTRACT} from '../packages/pet-core/src/fmc01-contract.mjs';
-import {CHIBI_PROBE_SHA,sampleChibiSeatProbe,sampleChibiPawProbe,sampleChibiTailProbe} from '../tools/assets/fmc-chibi-pose-probe.mjs';
+import {CHIBI_PROBE_SHA,sampleChibiSeatProbe,sampleChibiPawProbe,sampleChibiTailProbe,sampleChibiStraightPawProbe} from '../tools/assets/fmc-chibi-pose-probe.mjs';
 test('private seat probes keep separate direction targets and do not scale bones',()=>{
  const a=sampleChibiSeatProbe({type:'crouch',assetSha256:CHIBI_PROBE_SHA}),b=sampleChibiSeatProbe({type:'straight',assetSha256:CHIBI_PROBE_SHA});
  assert.deepEqual(a.targets,{thighPitch:15,shinPitch:-90,solePitch:0,pelvisPitch:10,spread:.1});
@@ -55,4 +55,25 @@ test('tail overlays remain independent of forepaws and lower body; endpoints ret
  }
  assert.throws(()=>sampleChibiTailProbe({kind:'wag',phase:.5,intensity:.6,assetSha256:CHIBI_PROBE_SHA}));
  assert.throws(()=>sampleChibiTailProbe({kind:'wag',phase:.5,assetSha256:'wrong'}));
+});
+
+test('straight-seat forepaw retains its own relaxed base and owns only arms',()=>{
+ const probe=phase=>sampleChibiStraightPawProbe({phase,assetSha256:CHIBI_PROBE_SHA}).rotations;
+ const a=probe(0),b=probe(1);
+ assert.deepEqual(a,b);
+ assert.equal(Object.keys(a).length,6);
+ assert.ok(Math.hypot(...a.R26H_posX_shoulder.map((v,i)=>v-CONTRACT.idle.R26H_posX_shoulder[i]))>.05);
+ for(const phase of [0,.25,.5,.75,1]){
+  const q=probe(phase);
+  for(const n of ['shoulder','elbow','wrist']){
+   const p=q['R26H_posX_'+n],m=q['R26H_negX_'+n];
+   assert.ok(Math.abs(Math.hypot(...p)-1)<1e-9);
+   assert.ok(Math.hypot(...p.map((v,i)=>v-m[i]*(i===1||i===2?-1:1)))<1e-9);
+  }
+  const body=sampleChibiSeatProbe({type:'straight',assetSha256:CHIBI_PROBE_SHA}).pose.rotations;
+  const combined={...body,...q};
+  for(const k of Object.keys(body).filter(k=>/hip|knee|ankle|pelvis|tail_/.test(k)))assert.deepEqual(combined[k],body[k]);
+ }
+ assert.throws(()=>sampleChibiStraightPawProbe({phase:NaN,assetSha256:CHIBI_PROBE_SHA}));
+ assert.throws(()=>sampleChibiStraightPawProbe({phase:.5,assetSha256:'wrong'}));
 });
