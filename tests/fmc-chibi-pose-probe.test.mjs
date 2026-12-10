@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {CONTRACT} from '../packages/pet-core/src/fmc01-contract.mjs';
-import {CHIBI_PROBE_SHA,sampleChibiSeatProbe,sampleChibiPawProbe,sampleChibiTailProbe,sampleChibiStraightPawProbe} from '../tools/assets/fmc-chibi-pose-probe.mjs';
+import {CHIBI_PROBE_SHA,sampleChibiSeatProbe,sampleChibiPawProbe,sampleChibiTailProbe,sampleChibiStraightPawProbe,CHIBI_SEAT_RIG,sampleUnifiedChibiSeatProbe} from '../tools/assets/fmc-chibi-pose-probe.mjs';
 test('private seat probes keep separate direction targets and do not scale bones',()=>{
  const a=sampleChibiSeatProbe({type:'crouch',assetSha256:CHIBI_PROBE_SHA}),b=sampleChibiSeatProbe({type:'straight',assetSha256:CHIBI_PROBE_SHA});
  assert.deepEqual(a.targets,{thighPitch:15,shinPitch:-90,solePitch:0,pelvisPitch:10,spread:.1});
@@ -76,4 +76,29 @@ test('straight-seat forepaw retains its own relaxed base and owns only arms',()=
  }
  assert.throws(()=>sampleChibiStraightPawProbe({phase:NaN,assetSha256:CHIBI_PROBE_SHA}));
  assert.throws(()=>sampleChibiStraightPawProbe({phase:.5,assetSha256:'wrong'}));
+});
+
+test('both chibi seats share immutable rig and unchanged segment lengths; straight leg headings agree',()=>{
+ const a=sampleUnifiedChibiSeatProbe({type:'crouch',assetSha256:CHIBI_PROBE_SHA});
+ assert.equal(a.rig,CHIBI_SEAT_RIG);assert.equal(a.rig.jointCount,35);
+ assert.ok(Object.isFrozen(a.rig.thigh)&&Object.isFrozen(a.rig.shin));
+ assert.deepEqual(a.pose,sampleChibiSeatProbe({type:'crouch',assetSha256:CHIBI_PROBE_SHA}).pose);
+ const mul=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
+ const rot=(q,v)=>mul(mul(q,[...v,0]),[-q[0],-q[1],-q[2],q[3]]).slice(0,3);
+ for(const heading of [10,20,30]){
+  const b=sampleUnifiedChibiSeatProbe({type:'straight',heading,assetSha256:CHIBI_PROBE_SHA});
+  assert.equal(b.rig,a.rig);assert.equal(b.targets.soleYaw,.35*heading);
+  const r=b.pose.rotations;
+  for(const [s,sign] of [['posX',1],['negX',-1]]){
+   const h=mul(r.pelvis_probe,r[s+'_hip']),k=mul(h,r[s+'_knee']),f=mul(k,r[s+'_ankle']);
+   const t=rot(h,[sign*a.rig.thigh[0],...a.rig.thigh.slice(1)]),v=rot(k,a.rig.shin),n=rot(f,[0,-1,0]);
+   for(const [vec,bind] of [[t,a.rig.thigh],[v,a.rig.shin]])assert.ok(Math.abs(Math.hypot(...vec)-Math.hypot(...bind))<1e-10);
+   for(const vec of [t,v])assert.ok(Math.abs(Math.atan2(sign*vec[0],vec[2])*180/Math.PI-heading)<1e-8);
+   assert.ok(n[2]>.98&&Math.abs(n[1])<1e-10);
+  }
+  assert.deepEqual(Object.keys(r).sort(),Object.keys(a.pose.rotations).sort());
+ }
+ assert.throws(()=>sampleUnifiedChibiSeatProbe({type:'straight',heading:45,assetSha256:CHIBI_PROBE_SHA}));
+ assert.throws(()=>sampleUnifiedChibiSeatProbe({type:'straight',assetSha256:'wrong'}));
+ assert.throws(()=>sampleUnifiedChibiSeatProbe({type:'crouch',heading:20,assetSha256:CHIBI_PROBE_SHA}));
 });
