@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {auditRestContact} from '../tools/assets/fmc-rest-contact-gate.mjs';
+import {auditRestContact,auditRelaxedRestContact} from '../tools/assets/fmc-rest-contact-gate.mjs';
 const near=[0,.005,.01,.2],off=[.2,.3],regions={
  abdomen:near,frontHead:near,sideTorso:near,sideHead:near,backTorso:near,backHead:near,
  foot_posX:near,foot_negX:near,hand_posX:off,hand_negX:near,tail:off,horns:off
@@ -27,4 +27,27 @@ test('supine rejects tail-supported torso and unverified compression; rigid tail
 test('horn or any other mesh penetration blocks even if all semantic contacts pass',()=>{
  assert.equal(sample('prone',{regions:{...regions,horns:[-.01,.2]}}).pass,false);
  assert.equal(sample('prone',{fullHeights:[-.01,.2]}).pass,false);
+});
+
+
+test('Q-style relaxation makes non-contact of head and feet advisory, not a geometric failure',()=>{
+ const a=auditRelaxedRestContact({kind:'prone',regions:{...regions,frontHead:off,foot_posX:off},fullHeights:near});
+ assert.equal(a.geometricClearance,true);
+ assert.deepEqual(a.advisoryContacts,['frontHead','foot_posX']);
+ assert.equal(a.visualReviewRequired,true);assert.equal(a.admitted,false);
+});
+test('relaxed supine supports head and torso but never adjusts floor to tail; compression is conditional',()=>{
+ const a=auditRelaxedRestContact({kind:'supine',regions:{...regions,backHead:[-.02,.04],tail:[-.1,.2]},fullHeights:[-.1,-.02,0]});
+ assert.equal(a.ground,-.02);assert.ok(a.blockers.includes('tailBelowIndependentSupport'));
+ assert.equal(a.geometricClearance,false);
+ const b=auditRelaxedRestContact({kind:'supine',regions:{...regions,tail:[.08,.2]},fullHeights:near});
+ assert.equal(b.geometricClearance,true);assert.equal(b.admitted,false);
+ const c=auditRelaxedRestContact({kind:'supine',regions:{...regions,backTorso:[.1,.2],tail:[.03,.1]},fullHeights:near});
+ assert.ok(c.warnings.includes('reviewTorsoSupport'));
+});
+test('relaxed geometry still rejects horns penetrating and side contact is advisory',()=>{
+ const a=auditRelaxedRestContact({kind:'side',lowerSide:'posX',regions,fullHeights:near});
+ assert.ok(a.advisoryContacts.includes('hand_posX'));assert.equal(a.geometricClearance,true);
+ const b=auditRelaxedRestContact({kind:'prone',regions:{...regions,horns:[-.04,.2]},fullHeights:[-.04,0]});
+ assert.ok(b.blockers.includes('hornPenetration'));assert.equal(b.geometricClearance,false);
 });
