@@ -11,3 +11,5 @@ function save(blob:Blob,name:string){const url=URL.createObjectURL(blob),a=docum
 download.addEventListener('click',()=>{if(result)save(new Blob([result.buffer],{type:'model/gltf-binary'}),'jade-dragon-01-probe-'+result.report.target+'-actual-'+result.report.triangles+'.glb');});
 reportDownload.addEventListener('click',()=>{if(result)save(new Blob([JSON.stringify(result.report,null,2)+'\n'],{type:'application/json'}),'jade-dragon-01-probe-'+result.report.target+'.json');});
 window.addEventListener('pagehide',e=>{if(!e.persisted){stop();reset();}});
+// Signal readiness only after all event listeners have been registered.
+status.dataset.ready='true';
