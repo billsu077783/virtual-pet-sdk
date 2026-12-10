@@ -2,6 +2,14 @@
 // Exact FMC23 rebind only; do not pass these rotations to the original bilateral asset.
 import {CONTRACT,resolvePose} from '../../packages/pet-core/src/fmc01-contract.mjs';
 export const CHIBI_PROBE_SHA='e9b2031e26965039a8105f580de81b7db3f0c873df8ed903e81dddb492d1e4cd';
+// Shared exact-rebind anatomy. Both seated styles must use these unchanged
+// bind-local segment vectors; only rotation targets differ.
+export const CHIBI_SEAT_RIG=Object.freeze({
+ assetSha256:CHIBI_PROBE_SHA,jointCount:35,
+ thigh:Object.freeze([.020000000000000018,-.09608016903630842,.10839234953451464]),
+ shin:Object.freeze([0,-.14558656251171673,-.09924068837708698])
+});
+const legBind=sign=>[[sign*CHIBI_SEAT_RIG.thigh[0],...CHIBI_SEAT_RIG.thigh.slice(1)],CHIBI_SEAT_RIG.shin];
 const unit=a=>{const n=Math.hypot(...a);if(!n||!Number.isFinite(n))throw Error('Invalid vector');return a.map(x=>x/n);};
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const mul=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
@@ -18,7 +26,7 @@ export function sampleChibiSeatProbe({type,assetSha256,pelvisOffset=[0,0,0],thig
  const base=resolvePose({},'integrated',{psd:false}),rotations={...base.rotations},p=axis(0,pelvisPitch),rad=Math.PI/180;
  rotations.pelvis_probe=p;rotations.head_probe=axis(0,-.6*pelvisPitch);rotations.neck_probe=[0,0,0,1];
  for(const [s,sign] of [['posX',1],['negX',-1]]){
-  const a=[sign*.020000000000000018,-.09608016903630842,.10839234953451464],b=[0,-.14558656251171673,-.09924068837708698];
+  const [a,b]=legBind(sign);
   const h=align(a,[sign*sp,Math.sin(th*rad),Math.cos(th*rad)]),k=unit(mul(align(rot(h,b),[0,Math.sin(sh*rad),Math.cos(sh*rad)]),h));
   rotations[s+'_hip']=unit(mul(inv(p),h));rotations[s+'_knee']=unit(mul(inv(h),k));rotations[s+'_ankle']=unit(mul(inv(k),axis(0,sole)));
  }
@@ -68,4 +76,30 @@ export function sampleChibiStraightPawProbe({phase,assetSha256}){
   }
  }
  return {rotations,scope:'straight-seat forepaw diagnostic; discrete region checks only'};
+}
+
+// FMC37: both chibi seats on one immutable rig. Straight seat uses a common
+// outward heading for thigh and shin, slight knee flexion, and mostly
+// forward-facing soles. Ground offset is supplied by the diagnostic caller.
+// 20/30 degree variants are discrete probes, NOT an admitted range.
+export function sampleUnifiedChibiSeatProbe({type,assetSha256,pelvisOffset=[0,0,0],heading}){
+ gate(assetSha256);
+ if(type==='crouch'){
+  if(heading!==undefined)throw Error('Heading is only a straight-seat diagnostic parameter');
+  return {...sampleChibiSeatProbe({type,assetSha256,pelvisOffset}),rig:CHIBI_SEAT_RIG};
+ }
+ if(type!=='straight'||!Array.isArray(pelvisOffset)||pelvisOffset.length!==3||!pelvisOffset.every(Number.isFinite))throw Error('Invalid unified seat probe');
+ const yaw=heading??20;
+ if(![10,20,30].includes(yaw))throw Error('Unsupported straight-seat diagnostic heading');
+ const th=-15,sh=-5,pel=10,sole=-90,soleYaw=.35*yaw,rad=Math.PI/180;
+ const base=resolvePose({},'integrated',{psd:false}),rotations={...base.rotations},p=axis(0,pel);
+ rotations.pelvis_probe=p;rotations.head_probe=axis(0,-.6*pel);rotations.neck_probe=[0,0,0,1];
+ for(const [s,sign] of [['posX',1],['negX',-1]]){
+  const [a,b]=legBind(sign);
+  const dir=d=>[Math.cos(d*rad)*Math.sin(sign*yaw*rad),Math.sin(d*rad),Math.cos(d*rad)*Math.cos(yaw*rad)];
+  const h=align(a,dir(th)),k=unit(mul(align(rot(h,b),dir(sh)),h));
+  const foot=mul(axis(1,sign*soleYaw),axis(0,sole));
+  rotations[s+'_hip']=unit(mul(inv(p),h));rotations[s+'_knee']=unit(mul(inv(h),k));rotations[s+'_ankle']=unit(mul(inv(k),foot));
+ }
+ return {pose:{...base,rotations,pelvisOffset:[...pelvisOffset]},targets:{thighPitch:th,shinPitch:sh,heading:yaw,solePitch:sole,soleYaw,pelvisPitch:pel},rig:CHIBI_SEAT_RIG,scope:'same-rig chibi endpoint diagnostic; no contact, visual, or transition admission'};
 }
