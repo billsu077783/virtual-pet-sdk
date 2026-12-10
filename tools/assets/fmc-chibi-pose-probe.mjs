@@ -54,3 +54,18 @@ export function sampleChibiTailProbe({kind,phase,assetSha256,intensity=.5}){
  }
  return {rotations,scope:'tail overlay diagnostic; mesh collision and support not certified'};
 }
+
+// Straight-seat excited forepaw diagnostic. The relaxed seat baseline is
+// distinct from standing idle; preserve it at both ends of the gesture.
+// Only the tested bilateral excited variant is exposed, not a general
+// safety envelope or a replacement for reach/support motions.
+export function sampleChibiStraightPawProbe({phase,assetSha256}){
+ const {rotations}=sampleChibiPawProbe({side:'both',kind:'excited',phase,assetSha256});
+ for(const [s,sign] of [['posX',1],['negX',-1]]){
+  for(const [n,delta] of [['shoulder',xyz(-10,0,sign*10)],['elbow',xyz(0,0,sign*20)]]){
+   const key='R26H_'+s+'_'+n;
+   rotations[key]=unit(mul(delta,rotations[key]));
+  }
+ }
+ return {rotations,scope:'straight-seat forepaw diagnostic; discrete region checks only'};
+}
