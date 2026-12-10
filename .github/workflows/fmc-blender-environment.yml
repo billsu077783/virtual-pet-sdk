@@ -24,7 +24,14 @@ jobs:
         shell: bash
         run: |
           bash -n tools/assets/fmc-restore-blender.sh
-          blender=$(bash tools/assets/fmc-restore-blender.sh)
+          if [[ "${{ steps.archive-cache.outputs.cache-hit }}" == "true" ]]; then
+            if ! blender=$(FMC_BLENDER_OFFLINE=1 bash tools/assets/fmc-restore-blender.sh); then
+              echo 'Cached archive or smoke invalid; trying official download'
+              blender=$(bash tools/assets/fmc-restore-blender.sh)
+            fi
+          else
+            blender=$(bash tools/assets/fmc-restore-blender.sh)
+          fi
           python3 tools/assets/fmc-blender-preflight.py --binary "$blender" --version 4.5.17 | tee blender-readiness.json
       - name: Save verified archive cache
         if: steps.archive-cache.outputs.cache-hit != 'true'
