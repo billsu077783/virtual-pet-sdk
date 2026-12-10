@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {GESTURE_ASSET,GESTURES,sampleGesturePath} from '../tools/assets/fmc77-gesture-path.mjs';
+const joints=['posX','negX'].flatMap(s=>['shoulder','elbow','wrist'].map(k=>`R26H_${s}_${k}`));
+const keys=Array.from({length:33},(_,i)=>({time:i/16,q:Object.fromEntries(joints.map(j=>[j,[0,0,0,1]])),paw:[0,0]}));keys[10].paw=[-1,0];keys[11].paw=[1,0];keys[11].q[joints[2]]=[0,0,Math.sin(.3),Math.cos(.3)];
+const at=(p={})=>sampleGesturePath({assetSha256:GESTURE_ASSET,kind:'grab',keys,time:10.5/16,...p});
+test('interpolates independent curl and extend tracks, not signed paw values',()=>{const a=at();assert.equal(a.bodyMorphWeights.FMC_posX_paw_curl,.5);assert.equal(a.bodyMorphWeights.FMC_posX_paw_extend,.5);assert.ok(Math.abs(Math.hypot(...a.rotations[joints[2]])-1)<1e-12);assert.deepEqual(a.physicalRequests,{});assert.equal(a.admitted,false);});
+test('all semantic clip names and neutral endpoints stay bounded',()=>{for(const kind of GESTURES)for(const time of [0,2]){const a=at({kind,time});assert.ok(Object.values(a.bodyMorphWeights).every(v=>v===0));assert.ok(Object.values(a.rotations).every(q=>q[3]===1));}});
+test('invalid binding and non-returning paths rejected',()=>{for(const p of [{assetSha256:'wrong'},{kind:'unknown'},{time:NaN},{time:2.1},{keys:[]}])assert.throws(()=>at(p));const k=structuredClone(keys);k[32].paw=[1,0];assert.throws(()=>at({keys:k}));});
