@@ -22,7 +22,7 @@ export function sampleChibiSeatProbe({type,assetSha256,pelvisOffset=[0,0,0],thig
  gate(assetSha256);
  if(!['crouch','straight'].includes(type)||!Array.isArray(pelvisOffset)||pelvisOffset.length!==3||!pelvisOffset.every(Number.isFinite))throw Error('Invalid seat probe');
  const crouch=type==='crouch',th=thighPitch??(crouch?15:-10),sp=spread??(crouch?.1:.3),sh=crouch?-90:-10,sole=crouch?0:-90;
- if(!(crouch?[0,5,10,15,20,25]:[-20,-15,-10,0]).includes(th)||![0,10,20].includes(pelvisPitch)||!(crouch?[.1,.25]:[.3]).includes(sp))throw Error('Unsupported diagnostic parameter');
+ if(!(crouch?[0,5,10,14,15,20,25]:[-20,-15,-10,0]).includes(th)||![0,10,20].includes(pelvisPitch)||!(crouch?[.1,.25]:[.3]).includes(sp))throw Error('Unsupported diagnostic parameter');
  const base=resolvePose({},'integrated',{psd:false}),rotations={...base.rotations},p=axis(0,pelvisPitch),rad=Math.PI/180;
  rotations.pelvis_probe=p;rotations.head_probe=axis(0,-.6*pelvisPitch);rotations.neck_probe=[0,0,0,1];
  for(const [s,sign] of [['posX',1],['negX',-1]]){
@@ -124,4 +124,32 @@ export function sampleHipSwingSeatProbe({assetSha256,amount=1,hipPitch=60,spread
  return {pose:{...base,rotations,pelvisOffset:[...pelvisOffset]},rig:CHIBI_SEAT_RIG,
   targets:{hipPitch,spread,ankleCorrection,amount,kneeLocked:true},
   scope:'hip-driven numerical pose probe; no mesh/contact/transition admission'};
+}
+
+
+// FMC51: one shared-asset diagnostic for both seats. Explicit pose interpolation,
+// not a contact solver. The caller must provide measured pelvis offsets.
+// The legacy CHIBI_PROBE_SHA gate is internal only: the actual input must be
+// the exact FMC50 seam-repaired candidate (same skeleton, different weights).
+export const FMC50_SEAT_ASSET_SHA='115ee35f78d3a9eb056996b115f8e3cfe41d33c5b5da16c9358fb1fba979c78c';
+const qlerp=(a,b,t)=>{
+ let d=a.reduce((s,x,i)=>s+x*b[i],0);
+ if(d<0){b=b.map(x=>-x);d=-d;}
+ d=Math.max(-1,Math.min(1,d));
+ if(d>.9995)return unit(a.map((x,i)=>x+(b[i]-x)*t));
+ const w=Math.acos(d),s=Math.sin(w);
+ return unit(a.map((x,i)=>(Math.sin((1-t)*w)*x+Math.sin(t*w)*b[i])/s));
+};
+export function sampleSharedSeatPath({assetSha256,from,to,phase,pelvisOffset,crouchPitch=15,ankleCorrection=0}){
+ if(assetSha256!==FMC50_SEAT_ASSET_SHA)throw Error('Wrong seam-repaired diagnostic asset');
+ if(!['stand','crouch','straight'].includes(from)||!['stand','crouch','straight'].includes(to)||
+  !Number.isFinite(phase)||phase<0||phase>1||![14,15].includes(crouchPitch)||![0,20].includes(ankleCorrection)||
+  !Array.isArray(pelvisOffset)||pelvisOffset.length!==3||!pelvisOffset.every(Number.isFinite))throw Error('Invalid shared seat path');
+ const base=resolvePose({},'integrated',{psd:false});
+ const endpoint=type=>type==='stand'?base.rotations:type==='crouch'?
+ sampleChibiSeatProbe({type,assetSha256:CHIBI_PROBE_SHA,thighPitch:crouchPitch}).pose.rotations:
+ sampleHipSwingSeatProbe({assetSha256:CHIBI_PROBE_SHA,hipPitch:60,spread:15,ankleCorrection}).pose.rotations;
+ const a=endpoint(from),b=endpoint(to),u=phase*phase*(3-2*phase);
+ const rotations=Object.fromEntries([...new Set([...Object.keys(a),...Object.keys(b)])].map(k=>[k,qlerp(a[k]??[0,0,0,1],b[k]??[0,0,0,1],u)]));
+ return {pose:{...base,rotations,pelvisOffset:[...pelvisOffset]},rig:CHIBI_SEAT_RIG,from,to,phase,admitted:false,scope:'shared diagnostic interpolation only; grounding, full-mesh collision and visual regression required'};
 }
