@@ -49,17 +49,22 @@ def archive_check(path, expected=None):
             pass
     return {"bytes":path.stat().st_size,"sha256":digest,"expected_sha_verified":expected is not None,"xz_stream_read":True}
 
+def blender_env():
+    """Keep Blender's bundled Python/libraries isolated from host overrides."""
+    blocked = {"LD_PRELOAD", "LD_LIBRARY_PATH", "PYTHONHOME", "PYTHONPATH", "PYTHONMALLOC"}
+    return {k: v for k, v in os.environ.items() if k not in blocked}
+
 def verify(binary, version, timeout=120):
     path=Path(binary).expanduser().resolve()
     if not path.is_file() or not os.access(path,os.X_OK):
         raise FileNotFoundError(f"Missing/non-executable Blender binary: {path}")
-    r=subprocess.run([str(path),"--version"],capture_output=True,text=True,timeout=20,check=True)
+    r=subprocess.run([str(path),"--version"],capture_output=True,text=True,timeout=20,check=True,env=blender_env())
     line=r.stdout.splitlines()[0] if r.stdout.splitlines() else ""
     if line.split()[:2]!=["Blender",version]:
         raise ValueError(f"Unexpected Blender version: {line}")
     with tempfile.TemporaryDirectory(prefix="fmc-blender-") as tmp:
         root=Path(tmp);script=root/"smoke.py";png=root/"smoke.png";script.write_text(SMOKE)
-        r=subprocess.run([str(path),"--factory-startup","-b","-t","2","--python-exit-code","1","--python",str(script),"--",str(png)],capture_output=True,text=True,timeout=timeout)
+        r=subprocess.run([str(path),"--factory-startup","-b","-t","2","--python-exit-code","1","--python",str(script),"--",str(png)],capture_output=True,text=True,timeout=timeout,env=blender_env())
         if r.returncode or "FMC_BLENDER_SMOKE_OK" not in r.stdout or not png.is_file() or png.read_bytes()[:8]!=b"\x89PNG\r\n\x1a\n":
             raise RuntimeError("Blender smoke failed: "+(r.stdout+r.stderr)[-4000:])
         return {"binary":str(path),"version":line,"bvh_smoke":True,"cycles_cpu_png":True}
