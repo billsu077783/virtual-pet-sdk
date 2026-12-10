@@ -48,3 +48,45 @@ export function auditRestContact({kind,lowerSide,regions,fullHeights,contactBand
   pass:missing.length===0&&penetration<=penetrationTolerance&&details.horns.penetration<=penetrationTolerance,
   admitted:false,scope:'geometric contact gate only; visual, collision, transition and force validation remain separate'};
 }
+
+
+// FMC63: user clarified Q-style naturalness is the acceptance priority.
+// Keep the strict diagnostic above for historical comparisons, but do not
+// require every suggested contact or mandatory tail compression for admission.
+// The caller MUST provide actual evaluated surface masks; exclude horns,
+// ears, mane and tail from the head/torso grounding regions.
+export function auditRelaxedRestContact({kind,lowerSide,regions,fullHeights,
+ contactBand=.025,penetrationTolerance=.003,torsoGapWarning=.045,minCoverage=.001,allowHeadSupport=true}){
+ if(!Object.hasOwn(REST_CONTACT_RULES,kind)||!regions||typeof regions!=='object'||
+ ![contactBand,penetrationTolerance,torsoGapWarning,minCoverage].every(Number.isFinite)||
+ contactBand<=0||penetrationTolerance<0||torsoGapWarning<0||minCoverage<=0||minCoverage>1||
+ typeof allowHeadSupport!=='boolean'||(kind==='side'&&!['posX','negX'].includes(lowerSide)))
+  throw Error('Invalid relaxed rest contact configuration');
+ const rule=REST_CONTACT_RULES[kind];
+ const feet=rule.feet==='both'?['foot_posX','foot_negX']:['foot_'+lowerSide];
+ const preferred=[rule.torso,rule.head,...feet,...(kind==='side'?['hand_'+lowerSide]:[])];
+ const labels=[...new Set([...preferred,'hand_posX','hand_negX','foot_posX','foot_negX','tail','horns'])];
+ for(const k of labels)finiteArray(regions[k],k);
+ finiteArray(fullHeights,'full mesh');
+ const torsoMin=min(regions[rule.torso]),headMin=min(regions[rule.head]);
+ // A soft head surface may legitimately share support. Never lower the
+ // anchor to the tail, horn or full mesh minimum just to hide penetration.
+ const ground=allowHeadSupport?Math.min(torsoMin,headMin):torsoMin;
+ const details=Object.fromEntries(labels.map(k=>{
+  const a=regions[k],gap=min(a)-ground;
+  return [k,{gap,coverage:a.filter(y=>y-ground>=-penetrationTolerance&&y-ground<=contactBand).length/a.length,
+   penetration:Math.max(0,-gap)}];
+ }));
+ const penetration=Math.max(0,ground-min(fullHeights));
+ const blockers=[];
+ if(penetration>penetrationTolerance)blockers.push('meshPenetration');
+ if(details.horns.penetration>penetrationTolerance)blockers.push('hornPenetration');
+ if(details.tail.penetration>penetrationTolerance)blockers.push('tailBelowIndependentSupport');
+ const advisoryContacts=preferred.filter(k=>details[k].gap>contactBand||details[k].coverage<minCoverage);
+ const warnings=[];
+ if(details[rule.torso].gap>torsoGapWarning||details[rule.torso].coverage<minCoverage)warnings.push('reviewTorsoSupport');
+ if(kind==='supine'&&details.tail.gap<=contactBand)warnings.push('reviewTailCompressionOrSideClearance');
+ return {kind,preferred,ground,groundOffset:-ground,details,penetration,blockers,advisoryContacts,warnings,
+  geometricClearance:!blockers.length,visualReviewRequired:true,admitted:false,
+  scope:'Q-style advisory contact geometry; no automatic visual, dynamic, collision or physical admission'};
+}
