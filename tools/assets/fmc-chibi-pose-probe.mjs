@@ -103,3 +103,25 @@ export function sampleUnifiedChibiSeatProbe({type,assetSha256,pelvisOffset=[0,0,
  }
  return {pose:{...base,rotations,pelvisOffset:[...pelvisOffset]},targets:{thighPitch:th,shinPitch:sh,heading:yaw,solePitch:sole,soleYaw,pelvisPitch:pel},rig:CHIBI_SEAT_RIG,scope:'same-rig chibi endpoint diagnostic; no contact, visual, or transition admission'};
 }
+
+// FMC45: hip-driven whole-leg swing from the exact standing pose.
+// In +Y up/+Z forward a negative X rotation brings the soles forward.
+// Do not independently align knee/shin targets: the standing knee is retained.
+// Optional ankle correction is explicit, defaults to zero and is diagnostic only.
+// The caller owns pelvis translation/grounding; no production contact admission.
+export function sampleHipSwingSeatProbe({assetSha256,amount=1,hipPitch=60,spread=15,ankleCorrection=0,pelvisOffset=[0,0,0]}){
+ gate(assetSha256);
+ if(!Number.isFinite(amount)||amount<0||amount>1||
+    ![55,60,65,75,85,90].includes(hipPitch)||![0,15,25].includes(spread)||
+    ![0,10,20,30].includes(ankleCorrection)||
+    !Array.isArray(pelvisOffset)||pelvisOffset.length!==3||!pelvisOffset.every(Number.isFinite))throw Error('Invalid hip swing diagnostic');
+ const t=amount*amount*(3-2*amount),base=resolvePose({},'integrated',{psd:false}),rotations={...base.rotations};
+ for(const [s,sign] of [['posX',1],['negX',-1]]){
+  const hip=s+'_hip',ankle=s+'_ankle';
+  rotations[hip]=unit(mul(mul(axis(1,sign*spread*t),axis(0,-hipPitch*t)),base.rotations[hip]));
+  if(ankleCorrection)rotations[ankle]=unit(mul(base.rotations[ankle],axis(0,-ankleCorrection*t)));
+ }
+ return {pose:{...base,rotations,pelvisOffset:[...pelvisOffset]},rig:CHIBI_SEAT_RIG,
+  targets:{hipPitch,spread,ankleCorrection,amount,kneeLocked:true},
+  scope:'hip-driven numerical pose probe; no mesh/contact/transition admission'};
+}
