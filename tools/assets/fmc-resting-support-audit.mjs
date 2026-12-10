@@ -29,3 +29,19 @@ export function auditRestingSupport({regions,supportRegions,tailRegions,contactB
   pass:insufficientSupport.length===0&&maxPenetration<=penetrationTolerance,
   scope:'sampled mesh heights only; not physical support forces, mesh collisions, or visual acceptance'};
 }
+
+// Fixed bind-weight masks. Exclude even small tail influence from ground support.
+// Inputs are parallel arrays over the SAME referenced vertex IDs.
+export function selectTorsoSupport({torsoWeights,tailWeights,minTorsoWeight=.85,maxTailWeight=1e-7}){
+ if(!Array.isArray(torsoWeights)||!Array.isArray(tailWeights)||torsoWeights.length!==tailWeights.length||!torsoWeights.length||
+ ![minTorsoWeight,maxTailWeight].every(x=>Number.isFinite(x)&&x>=0&&x<=1)||
+ minTorsoWeight<=0||maxTailWeight>1e-7)throw Error('Invalid support weight mask');
+ const support=[],excluded=[];
+ for(let i=0;i<torsoWeights.length;i++){
+  const a=torsoWeights[i],b=tailWeights[i];
+  if(![a,b].every(x=>Number.isFinite(x)&&x>=0&&x<=1+1e-6)||a+b>1+1e-6)throw Error('Invalid disjoint skin weights');
+  if(a>=minTorsoWeight){if(b<=maxTailWeight)support.push(i);else excluded.push(i);}
+ }
+ if(!support.length)throw Error('No tail-independent torso support vertices');
+ return {support,excluded};
+}
