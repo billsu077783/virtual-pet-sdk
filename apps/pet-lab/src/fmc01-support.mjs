@@ -66,3 +66,29 @@ export function sampleSeatedContact({amount:t,assetSha256,intensity:I=1}){
  const actual=fk(rotations,pelvisOffset),error=Math.max(...Object.entries(targets).map(([k,v])=>norm(sub(actual[k].p,v))));
  return {pose:{...base,rotations,pelvisOffset},controls,targets,support,error};
 }
+
+// Separate semantic seat endpoint probes. A bone direction is not a mesh contact.
+// No automatic grounding, production admission or claimed transition path.
+export const SEAT_TYPES=Object.freeze({
+ crouch:Object.freeze({label:'蹲坐',thighPitch:15,shinPitch:-90,pelvisPitch:20,spread:.1,solePitch:0}),
+ straight:Object.freeze({label:'正坐',thighPitch:-10,shinPitch:-10,pelvisPitch:20,spread:.3,solePitch:-90})
+});
+export function sampleSeatEndpoint({type,assetSha256,pelvisOffset=[0,0,0]}){
+ gate(assetSha256);
+ if(!Object.hasOwn(SEAT_TYPES,type)||!Array.isArray(pelvisOffset)||pelvisOffset.length!==3||!pelvisOffset.every(Number.isFinite))throw Error('Invalid directional seat endpoint');
+ const cfg=SEAT_TYPES[type],rad=Math.PI/180,base=resolvePose({},'integrated',{psd:false}),rotations={...base.rotations,neck_probe:[0,0,0,1]};
+ const p=axis(0,cfg.pelvisPitch);rotations.pelvis_probe=p;rotations.head_probe=axis(0,-.6*cfg.pelvisPitch);
+ for(const [s,sign] of [['posX',1],['negX',-1]]){
+  const [hip,knee,ankle]=['hip','knee','ankle'].map(n=>s+'_'+n);
+  const a=skeleton[knee][1],b=skeleton[ankle][1];
+  const d1=[sign*cfg.spread,Math.sin(cfg.thighPitch*rad),Math.cos(cfg.thighPitch*rad)],d2=[0,Math.sin(cfg.shinPitch*rad),Math.cos(cfg.shinPitch*rad)];
+  const h=align(a,d1),k=unit(mul(align(rotate(h,b),d2),h)),foot=axis(0,cfg.solePitch);
+  rotations[hip]=unit(mul(inv(p),h));rotations[knee]=unit(mul(inv(h),k));rotations[ankle]=unit(mul(inv(k),foot));
+ }
+ const offset=[...pelvisOffset],actual=fk(rotations,offset);
+ const directions=Object.fromEntries(['posX','negX'].map(s=>{
+  const [h,k,a]=['hip','knee','ankle'].map(n=>actual[s+'_'+n]);
+  return [s,{thigh:unit(sub(k.p,h.p)),shin:unit(sub(a.p,k.p)),sole:rotate(a.q,[0,-1,0])}];
+ }));
+ return {pose:{...base,rotations,pelvisOffset:offset},directions,type,scope:'directional endpoint probe only; mesh contact and transition not certified'};
+}
