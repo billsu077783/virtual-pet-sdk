@@ -1,0 +1,145 @@
+{
+  "id": "FMC123",
+  "status": "pose-space-corrective-diagnostic-reimported-not-production-admitted",
+  "sourceSHA256": "839001a68c1b0ab04552af3018091e983e852b9cc32f66adb5581c267d4a4bbf",
+  "environment": {
+    "blender": "4.5.17 LTS",
+    "buildHash": "2f5ec98689b8",
+    "installerSHA256": "b7d09d1aa7c346fed1e56390e815dbf1589d47324734fbad9e2007fe75ca0b8d",
+    "offlineRestore": true,
+    "versionExit": 0,
+    "realGLBImportBVHAndCycles": true,
+    "fullBootstrapSevenTestsRerun": false,
+    "fullLocalNpmPrecheck": false
+  },
+  "asset": {
+    "bytes": 37520912,
+    "sha256": "9f69258253069a5e316be83e7620d72ec3d98cb0238be5e291aac2c0b00c67df",
+    "secondBuildSameHash": true,
+    "joints": 35,
+    "bodyTargets": 42,
+    "clips": 105,
+    "oldBinaryPrefixUnchanged": true,
+    "otherOriginalJSONUnchanged": true
+  },
+  "method": {
+    "capTriangles": 465,
+    "lockedRimVertices": [
+      80,
+      75
+    ],
+    "interiorVertices": [
+      81,
+      76
+    ],
+    "approach": "actual posed-space harmonic surface and bounded interior normal offsets, inverse evaluated skin via three finite-difference axes, modify only cap interior POSITION delta in targets 30/31; exact glTF/Blender coordinate match",
+    "inverseMaxErrors": [
+      2.0561804935055846e-7,
+      1.3310388967538158e-7
+    ],
+    "outsideCorrectionMax": 0,
+    "maxRestDelta": 0.008279512636363506,
+    "changedRowsByPrimitiveAndTarget": [
+      [
+        5,
+        30,
+        81
+      ],
+      [
+        6,
+        30,
+        76
+      ],
+      [
+        5,
+        31,
+        81
+      ],
+      [
+        6,
+        31,
+        0
+      ]
+    ]
+  },
+  "regression": {
+    "matchedPoseSamples": 50,
+    "capOtherSum": [
+      182,
+      14
+    ],
+    "capSelfSum": [
+      1274,
+      1
+    ],
+    "capOtherPeak": [
+      13,
+      1
+    ],
+    "capSelfPeak": [
+      89,
+      1
+    ],
+    "fullMeshDegenerateMax": [
+      0,
+      0
+    ],
+    "fullMeshNonfiniteMax": [
+      0,
+      0
+    ],
+    "side219_75": {
+      "before": [
+        13,
+        89
+      ],
+      "after": [
+        1,
+        0
+      ]
+    },
+    "prone313_5": {
+      "before": [
+        0,
+        2
+      ],
+      "after": [
+        0,
+        0
+      ]
+    },
+    "transition188_5": {
+      "before": [
+        0,
+        0
+      ],
+      "after": [
+        0,
+        1
+      ]
+    },
+    "sixPreviouslyClearKeyPosesStillClear": true,
+    "scope": "465 cap triangles against nonadjacent surfaces with rounded rest-weld exclusion; finite samples only; not whole-body or continuous collision certification"
+  },
+  "visual": {
+    "actualCyclesImages": 6,
+    "sameCamera": true,
+    "normalSize": "no obvious silhouette regression in these images; prone tail tip cropped; no user visual acceptance, close-up seam or PBR certification"
+  },
+  "artifact": {
+    "name": "FMC123-four-claw-contact-regression.zip",
+    "bytes": 825519,
+    "sha256": "a521a13848f708ca0416a52e314caa7aff9177f458b072cc57fc05a92fe57600",
+    "members": 35,
+    "crcPassed": true,
+    "containsGLB": false
+  },
+  "limitations": [
+    "one residual side external pair and one new transition self pair; not admitted",
+    "all 105 clips not independently rerun",
+    "no normal/tangent/material seam fix",
+    "no runtime mixing or full collision certification",
+    "preserve D idle and FMC114 running, FMC122 and official assets unchanged; keep PR draft; next use transition-aware corrective without unnecessary numerical tuning, then 04 expression"
+  ],
+  "productionAdmitted": false
+}
