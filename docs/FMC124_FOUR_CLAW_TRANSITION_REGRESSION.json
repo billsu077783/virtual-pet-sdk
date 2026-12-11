@@ -1,0 +1,122 @@
+{
+  "id": "FMC124",
+  "status": "limited-four-claw-corrective-stage-closure-not-production-admitted",
+  "sourceSHA256": "9f69258253069a5e316be83e7620d72ec3d98cb0238be5e291aac2c0b00c67df",
+  "environment": {
+    "blender": "4.5.17 LTS",
+    "buildHash": "2f5ec98689b8",
+    "normalExit": true,
+    "previousPrecheck": 48771386244,
+    "previousBlenderCI": 48771386050,
+    "fullLocalNpmPrecheck": false
+  },
+  "asset": {
+    "bytes": 37523132,
+    "sha256": "a13f2eae7fe7443a4722c0c4430ffcd50ae9fe0a8a4317c8f7b9049ffc904d0c",
+    "secondBuildSameHash": true,
+    "changedRows": 1,
+    "primitive": 5,
+    "target": 30,
+    "worldDeltaAt188_5": 0.0001,
+    "maxRestDelta": 0.0003934177802875638,
+    "inverseError": 4.996744018260003e-8,
+    "originalBinaryPrefixUnchanged": true,
+    "originalJSONExceptNewTargetReferenceUnchanged": true,
+    "joints": 35,
+    "bodyTargets": 42,
+    "clips": 105
+  },
+  "regression": {
+    "original50": {
+      "otherSum": [
+        14,
+        14
+      ],
+      "selfSum": [
+        1,
+        0
+      ]
+    },
+    "expanded78": {
+      "otherSum": [
+        14,
+        14
+      ],
+      "selfSum": [
+        18,
+        2
+      ],
+      "otherPeak": [
+        1,
+        1
+      ],
+      "selfPeak": [
+        1,
+        1
+      ],
+      "degenerateMax": [
+        0,
+        0
+      ],
+      "nonfiniteMax": [
+        0,
+        0
+      ]
+    },
+    "allSampleCountsNonRegressing": true,
+    "residualSelfFrames": [
+      190.5,
+      191
+    ],
+    "residualOtherFrames": [
+      204.125,
+      214.75,
+      215.75,
+      216.75,
+      217.75,
+      218.75,
+      219.75,
+      220.75,
+      221.75,
+      222.75,
+      223.75,
+      224.75,
+      235.375,
+      251
+    ],
+    "scope": "465 cap triangles, finite sampled local overlap checks, no continuous or whole-body collision certification"
+  },
+  "rejectedProbe": {
+    "fixedRimInteriorOnlySideTrials": 180,
+    "sideResidualRemains": true,
+    "doubleDeltaSHA256": "1c295a9e5906d49439be985a7824a879cfdee5fa3e38490d8caa437e373c7fef",
+    "doubleDeltaSelfFrames": [
+      188.5,
+      189
+    ],
+    "doubleDeltaSelfSum": 2,
+    "notAdopted": true
+  },
+  "visual": {
+    "actualCyclesImages": 9,
+    "fullBodyFraming": true,
+    "normalSize": "no obvious new visible tearing or silhouette regression at sampled views; no user acceptance or PBR certification"
+  },
+  "artifact": {
+    "name": "FMC124-four-claw-transition-regression.zip",
+    "bytes": 1245496,
+    "sha256": "403862e97a99327e80a59d550fe47866166f9fe4d9ab20a4e52f5f3d4c9a3ea3",
+    "members": 34,
+    "crcPassed": true,
+    "containsGLB": false
+  },
+  "next": "Stop repeated micro collision tuning in four-claw diagnostic; keep remaining seam/contact as final integration gates. FMC04 actual GLB target, skin and legacy face clip inventory extracted; no expression authored or admitted. Begin expressive range and distinguishability next. Preserve D, FMC114 and official runtime, PR draft.",
+  "limitations": [
+    "No complete 105 clip re-run",
+    "No UV, normal/tangent, material seam remediation",
+    "No continuous collision or runtime mix certification",
+    "No full local npm precheck",
+    "Not formal production admission"
+  ],
+  "productionAdmitted": false
+}
