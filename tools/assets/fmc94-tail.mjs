@@ -21,3 +21,12 @@ export function sampleTailProbe({time}){
  }
  return {axis,angles,q,physicalRequests:{},admitted:false};
 }
+
+// Independent local-axis probe. Intermediate angles are diagnostics, not certified safe.
+// Negative base X at -15 degrees failed the ground-clearance probe; reject that direction here.
+export function sampleIndependentTailAxis({bone,axis,degrees}){
+ if(!bones.includes(bone)||!['x','y','z'].includes(axis)||!Number.isFinite(degrees)||Math.abs(degrees)>15||(bone==='tail_base'&&axis==='x'&&degrees<0))throw Error('Invalid or excluded tail axis probe');
+ const q=Object.fromEntries(bones.map(b=>[b,[0,0,0,1]]));
+ const h=degrees*Math.PI/360;q[bone]['xyz'.indexOf(axis)]=Math.sin(h);q[bone][3]=Math.cos(h);
+ return {bone,axis,degrees,q,physicalRequests:{},admitted:false};
+}
