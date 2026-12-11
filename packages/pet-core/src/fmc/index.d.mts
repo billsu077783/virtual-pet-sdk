@@ -48,3 +48,11 @@ export function resolveFmcSupport<T extends Pose>(motion:MotionSample<T>,physics
 export function applyFmcSupport<T extends Pose>(pose:T,resolved:readonly number[]|null):Omit<T,"morphs"> & Pick<Pose,"morphs">;
 /** Adapter for the known authored FMC70 contact sequence only. */
 export function authoredSupport<T extends Pose>(motion:MotionSample<T>,scale:number):{motion:MotionSample<T>;physics:PhysicsConstraints};
+
+/** Diagnostic semantic alias registry. Available means mapped clip exists, not visual/production admission. */
+export type FmcActionId = "idle"|"walk"|"legacyRun"|"run"|"jump"|"jumpForward"|"hop"|"walkJump"|"legacyRunJump"|"wave"|"raise"|"hold"|"grasp"|"paw"|"chop"|"strike"|"contactSequence"|"sit"|"supine"|"sideLie"|"prone";
+export interface FmcActionEntry {readonly id:FmcActionId;readonly clip:string|null;readonly available:boolean;readonly reason:string|null;}
+export function createFmcActionCatalog(clips:readonly string[]):{
+ readonly actions:readonly FmcActionEntry[];
+ resolve(id:FmcActionId):{name:string;options:{loop:boolean;contact:boolean;ownership:Required<BodyOwnership>;speed:number;transition:number}};
+};
