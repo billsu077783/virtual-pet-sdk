@@ -26,16 +26,25 @@ export function createFmcController(options?:{seed?:number;autoBlink?:boolean;em
 export function createFmcBinding(glb:Uint8Array|ArrayBuffer):Promise<{readonly assetSHA256:string;apply<T extends Pose>(base:T,frame:Frame):Omit<T,"bones"|"morphs"> & Pose}>;
 
 export type BodyOwnership = Omit<Ownership,"contact">;
-export interface PhysicsConstraints {contact:boolean;}
-export interface MotionSample<T extends Pose=Pose> {pose:T;ownership?:BodyOwnership;}
+export type SupportRegion = "supine"|"side"|"prone";
+export interface PhysicsConstraints {contact:boolean; pressure?:number;}
+export interface MotionSample<T extends Pose=Pose> {pose:T;ownership?:BodyOwnership;supportRegion?:SupportRegion;}
 export interface RuntimeFrame<T extends Pose=Pose> {
  time:number;motion:MotionSample<T>;expression:Frame;physics:PhysicsConstraints;
  pose:Omit<T,"bones"|"morphs"> & Pose;
 }
-export function resolveFmcOwnership(body:BodyOwnership|undefined,physics:PhysicsConstraints):Required<Ownership>;
+export function resolveFmcOwnership(body:BodyOwnership|undefined,physics:Pick<PhysicsConstraints,"contact">):Required<Ownership>;
 export function createFmcRuntime<T extends Pose>(options:{
  binding:Awaited<ReturnType<typeof createFmcBinding>>;
  body:{sample(time:number):MotionSample<T>};
  physics:{sample(input:{time:number;motion:MotionSample<T>}):PhysicsConstraints};
  controllerOptions?:Parameters<typeof createFmcController>[0];
 }):Omit<Controller,"advance"|"sample"> & {advance(dt?:number):RuntimeFrame<T>;sample():RuntimeFrame<T>};
+
+/** Diagnostic only: explicit authored pose, not force or a contact solver. */
+export const SUPPORT_REGIONS:readonly SupportRegion[];
+export const CONTACT_INDICES:readonly number[];
+export function resolveFmcSupport<T extends Pose>(motion:MotionSample<T>,physics:PhysicsConstraints):readonly number[]|null;
+export function applyFmcSupport<T extends Pose>(pose:T,resolved:readonly number[]|null):Omit<T,"morphs"> & Pick<Pose,"morphs">;
+/** Adapter for the known authored FMC70 contact sequence only. */
+export function authoredSupport<T extends Pose>(motion:MotionSample<T>,scale:number):{motion:MotionSample<T>;physics:PhysicsConstraints};
