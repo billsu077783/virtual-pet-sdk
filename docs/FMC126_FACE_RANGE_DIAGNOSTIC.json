@@ -1,0 +1,78 @@
+{
+  "id": "FMC126",
+  "status": "facial-range-and-material-diagnostic-not-admitted",
+  "sourceSHA256": "026269ca7f3361c007c923f1f81e92bad64f69a33cb99b136c0ebfe71874f7ad",
+  "environment": {
+    "blender": "4.5.17 LTS",
+    "buildHash": "2f5ec98689b8",
+    "normalExit": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "previousPrecheck": 48774691508,
+    "previousBlenderCI": 48774691517
+  },
+  "asset": {
+    "bytes": 38038896,
+    "sha256": "109a583b1c8e04446ef05411ca741455a6064e962b7cd0d993cb7944b151fbf0",
+    "secondBuildSameHash": true,
+    "originalBinaryPrefixUnchanged": true,
+    "clips": 105,
+    "joints": 35,
+    "bodyTargets": 46,
+    "lidTargetsPerSide": 5,
+    "changedImageReferences": [
+      13,
+      15
+    ],
+    "oldBodyWeightSamplersPadded": 20,
+    "oldWeightScalarsMatched": 67620,
+    "unchangedNodesSkinsMaterials": true,
+    "oldMorphAccessorsUnchanged": true
+  },
+  "methods": {
+    "lid": "two actual source lower-lid texture blends 65% and 90%, smooth vertical envelope with original attachment tint retained; choose 90% for diagnostic; geometry unchanged",
+    "cheek": "compact C1 position-only ellipsoid per side, affected rows 42/61, head/jaw ownership asserted, old scaled puff probes rejected for creases",
+    "frown": "independent 2.5x old corner-down deltas; still W shaped, diagnostic only"
+  },
+  "regression": {
+    "poseSamples": 115,
+    "oralSamples": 20,
+    "degenerateMax": 0,
+    "nonfiniteMax": 0,
+    "outsideOwnedFaceMax": 0,
+    "nonfaceWeightDeltaMax": 0,
+    "actualCyclesRenders": 23,
+    "nodeCases": 909,
+    "matchedTargetScalars": 1530,
+    "maxNodeDifference": 0,
+    "oralOuterSkinIntersectionPairs": {
+      "9.2deg": 0,
+      "10.5deg": 0,
+      "13.5deg": 14,
+      "14deg": 24,
+      "18deg": 46
+    },
+    "scope": "sampled actual Blender BVH oral mesh versus skin/cavity; existing gum/cavity overlaps not equivalent to outer skin penetration; no continuous collision proof"
+  },
+  "visual": "Lower eyelid pink region reduced; broad cheek candidate still has visible eye-edge transition; stronger frown retains W profile; 14/18 degree mouths visibly larger but rejected due to left lower tooth/outer skin intersections.",
+  "artifact": {
+    "name": "FMC126-face-range-regression.zip",
+    "bytes": 3937204,
+    "sha256": "8af752b6213925b514cb912df5acf15cdf57dd9694319f2a541a5a3da4790dd1",
+    "members": 46,
+    "crcPassed": true,
+    "containsGLB": false
+  },
+  "codeCommit": "84ffb82ae464c17c3651ca1e38bd9363b64a123a",
+  "limitations": [
+    "No full 105 animation rerun, whole-body dynamic mix, continuous collision, or complete local npm precheck",
+    "New facial targets POSITION only; normal/tangent and PBR integration not certified",
+    "No human visual acceptance",
+    "Not a runtime binding; reject larger jaw range pending oral correction"
+  ],
+  "next": "FMC127 oral corrective and distinctly shaped mouth opening, preserve frozen D, running, four-claw and historical motion baseline. Do not repeatedly amplify old local cheek deltas; retain candidate only as evidence.",
+  "productionAdmitted": false
+}
