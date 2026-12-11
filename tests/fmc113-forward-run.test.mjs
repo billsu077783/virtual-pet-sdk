@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {ASSET_SHA,TARGETS,bindLowerCorrective as bind,sampleLowerCorrective as correct,sampleForwardRun as sample} from '../tools/assets/fmc113-forward-run.mjs';
+import {samplePelvisToeRun as base} from '../tools/assets/fmc111-pelvis-toe-run.mjs';
+const restAnkles={posX:[.26,-.866,.344],negX:[-.26,-.866,.344]};
+const solePoints=Object.fromEntries(Object.entries(restAnkles).map(([s,a])=>[s,[[a[0],-.95,.30],[a[0],-.95,.55],[a[0],-.94,.57]]]));
+const toePivots=Object.fromEntries(Object.entries(solePoints).map(([s,p])=>[s,p[1]]));
+const args=time=>({time,restAnkles,solePoints,toePivots});
+const names=Array.from({length:34},(_,i)=>`existing${i}`).concat(TARGETS);
+test('exact corrective asset binding',()=>{assert.equal(bind({assetSha:ASSET_SHA,targetNames:names}).indices.length,13);assert.throws(()=>bind({assetSha:'bad',targetNames:names}));assert.throws(()=>bind({assetSha:ASSET_SHA,targetNames:[...names].reverse()}));});
+test('support and foot targets remain identical and pose requests are bounded',()=>{for(let f=0;f<=100;f+=.5){const a=sample(args(f/25)),b=base(args(f/25));assert.deepEqual(a.feet,b.feet);assert.deepEqual(a.support,b.support);assert.equal(a.flight,b.flight);assert.ok(a.pelvisPitch>=0&&a.pelvisPitch<=14);assert.ok(Math.abs(a.root[2]-b.root[2])<=.012+1e-12);assert.equal(a.admitted,false);if(f<=28||f>=76){assert.deepEqual(a.root,b.root);assert.deepEqual(a.bodyDegrees,b.bodyDegrees);}}});
+test('corrective weights convex, finite and exact at anchors',()=>{for(let f=0;f<=100;f+=.5){const w=correct({time:f/25}).weights;assert.ok(w.every(x=>x>=0&&x<=1));assert.ok(w.reduce((a,b)=>a+b,0)<=1+1e-12);assert.ok(w.filter(x=>x>0).length<=2);if(f<=24||f>=80)assert.ok(w.every(x=>x===0));}for(const [i,f] of [28,34,37,43,46,49,55,58,61,67,70,73,76].entries())assert.equal(correct({time:f/25}).weights[i],1);});
+test('invalid time fails closed',()=>{for(const time of [-1,NaN,Infinity,4.01])assert.throws(()=>sample(args(time)));});
