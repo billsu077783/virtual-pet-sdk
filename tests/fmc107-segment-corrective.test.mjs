@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {ASSET_SHA,TARGETS,bindSegmentCorrective as bind,sampleSegmentCorrective as sample} from '../tools/assets/fmc107-segment-corrective.mjs';
+const names=Array.from({length:34},(_,i)=>'existing'+i).concat(TARGETS);
+test('exact asset and target layout',()=>{assert.deepEqual(bind({assetSha:ASSET_SHA,targetNames:names}).indices,[34,35,36,37,38,39]);assert.throws(()=>bind({assetSha:'bad',targetNames:names}));assert.throws(()=>bind({assetSha:ASSET_SHA,targetNames:[...names].reverse()}));});
+test('201 half-frame weights are convex and confined to action',()=>{for(let f=0;f<=100;f+=.5){const {weights:w,admitted}=sample({time:f/25});assert.equal(admitted,false);assert.ok(w.every(v=>v>=0&&v<=1));assert.ok(w.reduce((a,b)=>a+b,0)<=1+1e-12);assert.ok(w.filter(x=>x>0).length<=2);assert.ok((f<50?w.slice(3):w.slice(0,3)).every(x=>x===0));}for(const t of [0,2,4])assert.deepEqual(sample({time:t}).weights,[0,0,0,0,0,0]);});
+test('exact anchors and invalid input',()=>{for(const [i,f] of [8,16,25,58,66,75].entries())assert.equal(sample({time:f/25}).weights[i],1);for(const time of [-1,NaN,Infinity,4.01])assert.throws(()=>sample({time}));});
