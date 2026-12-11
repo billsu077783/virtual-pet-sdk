@@ -34,7 +34,7 @@ function fit(object){
 }
 function applyMotion(){
  const ownership=el("preserve").checked?{face:true,head:true,gaze:true,ear:true,breath:true}:{};
- player.play(el("clip").value,{speed:Number(el("speed").value),loop:el("loop").checked,ownership,contact:el("contact").checked});
+ player.play(el("clip").value,{speed:Number(el("speed").value),transition:Number(el("transition").value),loop:el("loop").checked,ownership,contact:el("contact").checked});
 }
 try{
  renderer=new T.WebGLRenderer({alpha:false,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setClearColor(0xdfe8e4);
@@ -62,7 +62,7 @@ el("express").addEventListener("click",guard(()=>{if(!player.setEmotion(el("emot
 el("yawn").addEventListener("click",guard(()=>{if(!player.requestYawn())message("当前情绪或过渡不允许哈欠");}));
 el("pause").addEventListener("click",guard(()=>player.pause()));
 el("resume").addEventListener("click",guard(()=>{player.resume();schedule();}));
-el("reset").addEventListener("click",guard(()=>{player.reset();el("clip").value="FMC119_Idle_D";el("preserve").checked=true;el("contact").checked=false;el("speed").value="1";el("loop").checked=true;el("emotion").value="neutral";el("strength").value="1";schedule();}));
+el("reset").addEventListener("click",guard(()=>{player.reset();el("clip").value="FMC119_Idle_D";el("preserve").checked=true;el("contact").checked=false;el("speed").value="1";el("transition").value="0";el("loop").checked=true;el("emotion").value="neutral";el("strength").value="1";schedule();}));
 document.addEventListener("visibilitychange",()=>document.hidden?stop():schedule());
 window.addEventListener("pagehide",e=>{stop();if(e.persisted)return;dead=true;generation++;observer?.disconnect();controls?.dispose();player?.dispose();renderer?.dispose();renderer?.domElement.remove();});
 window.addEventListener("pageshow",schedule);

@@ -4,7 +4,7 @@ import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
 import {clone} from "three/addons/utils/SkeletonUtils.js";
 import {createFmcBinding,RIG_LAYOUT} from "./fmc132-binding.mjs";
 import {createFmcRuntime} from "./fmc133-runtime.mjs";
-import {resolveFmcOwnership} from "./fmc133-physics-policy.mjs";
+import {createMotionTimeline} from "./fmc135-motion.mjs";
 import {createThreePoseBridge} from "./fmc134-three-bridge.mjs";
 export async function createFmcThreePlayer(glb,{controllerOptions}={}){
  const source=glb instanceof Uint8Array?glb:glb instanceof ArrayBuffer?new Uint8Array(glb):null;
@@ -44,23 +44,14 @@ export async function createFmcThreePlayer(glb,{controllerOptions}={}){
    visible[node.name]=o;shadow[node.name]=pairs.get(o);
   }
   bridge=createThreePoseBridge({visible,shadow,mixer:new AnimationMixer(hidden),clips:loaded.animations});
-  const catalog=new Set(bridge.clips.map(c=>c.name));
-  const preserve={face:true,head:true,gaze:true,ear:true,breath:true};
-  let current={name:"FMC119_Idle_D",loop:true,speed:1,start:0,ownership:{...preserve},contact:false};
-  runtime=createFmcRuntime({binding,controllerOptions,body:{sample(time){return {pose:bridge.sample(current.name,Math.max(0,time-current.start)*current.speed,current.loop),ownership:current.ownership};}},physics:{sample(){return {contact:current.contact};}}});
+  const motion=createMotionTimeline(bridge);
+  runtime=createFmcRuntime({binding,controllerOptions,body:{sample:motion.sample},physics:{sample(){return {contact:motion.contact()};}}});
   const check=()=>{if(disposed)throw new Error("player disposed");};
   function advance(dt=0){check();const frame=runtime.advance(dt);bridge.apply(frame.pose);scene.updateMatrixWorld(true);return frame;}
-  function play(name,{loop=true,speed=1,ownership=preserve,contact}={}){
-   check();
-   if(!catalog.has(name)||typeof loop!=="boolean"||!Number.isFinite(speed)||speed<=0||speed>4)throw new RangeError("invalid motion");
-   // All contact metadata is explicit. Unknown clips are not silently classified.
-   resolveFmcOwnership(ownership,{contact});
-   current={name,loop,speed,start:runtime.getClock().time,ownership:{...ownership},contact};
-   return advance(0);
-  }
-  function reset(){check();runtime.reset();current={name:"FMC119_Idle_D",loop:true,speed:1,start:0,ownership:{...preserve},contact:false};return advance(0);}
+  function play(name,options){check();motion.play(name,options,runtime.getClock().time);return advance(0);}
+  function reset(){check();runtime.reset();motion.reset();return advance(0);}
   function dispose(){if(disposed)return;disposed=true;bridge.dispose();releaseHidden();release();}
-  const out={scene,clips:bridge.clips,advance,play,reset,dispose,
+  const out={scene,clips:bridge.clips,advance,play,reset,dispose, getMotionState(){check();return motion.state(runtime.getClock().time);},
    setEmotion(...args){check();return runtime.setEmotion(...args);},requestYawn(){check();return runtime.requestYawn();},
    pause(){check();runtime.pause();},resume(){check();runtime.resume();},getClock(){check();return runtime.getClock();}};
   advance(0);
