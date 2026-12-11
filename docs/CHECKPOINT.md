@@ -324,3 +324,6 @@ FMC128 default and FMC140 lossless compact explicit experimental profile; both e
 
 ## FMC144 representative runtime checkpoint
 User-authorized representative subset (40 clips, 65 removed). Use explicit fmc144 profile, default in private Lab selector. Historical FMC128/FMC140 unchanged for recovery. See FMC144_REPRESENTATIVE_ASSET.md and FMC144_CLIP_SELECTION.json. No production or visual admission.
+
+## FMC145 diagnostic checkpoint
+FMC144 exact 40-clip asset remains unchanged. Explicit bounded tail impulse on stable Idle/walk; see FMC145_TAIL_INERTIA.md. No production or visual admission.

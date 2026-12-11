@@ -29,7 +29,7 @@ export function createFmcBinding(glb:Uint8Array|ArrayBuffer,options?:{assetProfi
 
 export type BodyOwnership = Omit<Ownership,"contact">;
 export type SupportRegion = "supine"|"side"|"prone";
-export interface PhysicsConstraints {contact:boolean; pressure?:number;}
+export interface PhysicsConstraints {contact:boolean; pressure?:number;tailInertia?:boolean;}
 export interface MotionSample<T extends Pose=Pose> {pose:T;ownership?:BodyOwnership;supportRegion?:SupportRegion;}
 export interface RuntimeFrame<T extends Pose=Pose> {
  time:number;motion:MotionSample<T>;expression:Frame;physics:PhysicsConstraints;
@@ -41,7 +41,7 @@ export function createFmcRuntime<T extends Pose>(options:{
  body:{sample(time:number):MotionSample<T>};
  physics:{sample(input:{time:number;motion:MotionSample<T>}):PhysicsConstraints};
  controllerOptions?:Parameters<typeof createFmcController>[0];
-}):Omit<Controller,"advance"|"sample"> & {advance(dt?:number):RuntimeFrame<T>;sample():RuntimeFrame<T>};
+}):Omit<Controller,"advance"|"sample"> & {advance(dt?:number):RuntimeFrame<T>;sample():RuntimeFrame<T>;requestTailImpulse(strength:number):boolean};
 
 /** Diagnostic only: explicit authored pose, not force or a contact solver. */
 export const SUPPORT_REGIONS:readonly SupportRegion[];

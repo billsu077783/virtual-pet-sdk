@@ -8,6 +8,8 @@ export interface FmcThreePlayer {
  playPosture(id:PostureId,options?:PostureOptions):RuntimeFrame<ThreePose>;
  /** Returns true only if the authored exit was advanced; also cancels any queued posture. */
  exitPosture():boolean;
+ /** Explicit normalized lateral impulse, allowed only on eligible stable motion. */
+ requestTailImpulse(strength:number):boolean;
  switchPosture(id:PostureId,options?:PostureOptions):RuntimeFrame<ThreePose>;
  getMotionState():{name:string;transitioning:boolean;posture?:PostureId;phase?:'enter'|'hold'|'exit'|'done';queuedPosture?:PostureId;indefinite?:boolean};
  reset():RuntimeFrame<ThreePose>;dispose():void;

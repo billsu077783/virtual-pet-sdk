@@ -64,6 +64,7 @@ el("exitPosture").addEventListener("click",guard(()=>player.exitPosture()));
 el("switchPosture").addEventListener("click",guard(()=>player.switchPosture(el("posture").value,postureOptions())));
 el("express").addEventListener("click",guard(()=>{if(!player.setEmotion(el("emotion").value,Number(el("strength").value)))message("哈欠期间暂不切换情绪");}));
 el("yawn").addEventListener("click",guard(()=>{if(!player.requestYawn())message("当前情绪或过渡不允许哈欠");}));
+for(const [id,strength] of [["tailLeft",-1],["tailRight",1]])el(id).addEventListener("click",guard(()=>{if(!player.requestTailImpulse(strength))message("当前动作、接触、暂停或未结束的响应不允许触发尾巴惯性");}));
 el("pause").addEventListener("click",guard(()=>player.pause()));
 el("resume").addEventListener("click",guard(()=>{player.resume();schedule();}));
 el("reset").addEventListener("click",guard(()=>{player.reset();el("clip").value="FMC119_Idle_D";el("preserve").checked=true;el("contact").checked=false;el("speed").value="1";el("transition").value="0";el("loop").checked=true;el("emotion").value="neutral";el("strength").value="1";schedule();}));

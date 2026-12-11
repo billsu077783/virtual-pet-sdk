@@ -7,6 +7,7 @@ import {createFmcRuntime} from "./fmc133-runtime.mjs";
 import {createMotionTimeline} from "./fmc135-motion.mjs";
 import {withPostureRoutes} from "./fmc141-posture.mjs";
 import {createThreePoseBridge} from "./fmc134-three-bridge.mjs";
+import {tailInertiaEligible} from "./fmc145-tail-inertia.mjs";
 export async function createFmcThreePlayer(glb,{controllerOptions,assetProfile="fmc128"}={}){
  const source=glb instanceof Uint8Array?glb:glb instanceof ArrayBuffer?new Uint8Array(glb):null;
  if(!source)throw new TypeError("GLB bytes required");
@@ -46,13 +47,13 @@ export async function createFmcThreePlayer(glb,{controllerOptions,assetProfile="
   }
   bridge=createThreePoseBridge({visible,shadow,mixer:new AnimationMixer(hidden),clips:loaded.animations});
   const motion=withPostureRoutes(createMotionTimeline(bridge),bridge);
-  runtime=createFmcRuntime({binding,controllerOptions,body:{sample:motion.sample},physics:{sample(){return {contact:motion.contact()};}}});
+  runtime=createFmcRuntime({binding,controllerOptions,body:{sample:motion.sample},physics:{sample({time}){const contact=motion.contact();return {contact,tailInertia:tailInertiaEligible(motion.state(time),contact)};}}});
   const check=()=>{if(disposed)throw new Error("player disposed");};
   function advance(dt=0){check();const frame=runtime.advance(dt);bridge.apply(frame.pose);scene.updateMatrixWorld(true);return frame;}
   function play(name,options){check();motion.play(name,options,runtime.getClock().time);return advance(0);}
   function reset(){check();runtime.reset();motion.reset();return advance(0);}
   function dispose(){if(disposed)return;disposed=true;bridge.dispose();releaseHidden();release();}
-  const out={scene,clips:bridge.clips,advance,play,reset,dispose, playPosture(id,options){check();motion.playPosture(id,options,runtime.getClock().time);return advance(0);},exitPosture(){check();return motion.exitPosture(runtime.getClock().time);},switchPosture(id,options){check();motion.switchPosture(id,options,runtime.getClock().time);return advance(0);},getMotionState(){check();return motion.state(runtime.getClock().time);},
+  const out={scene,clips:bridge.clips,advance,play,reset,dispose, playPosture(id,options){check();motion.playPosture(id,options,runtime.getClock().time);return advance(0);},exitPosture(){check();return motion.exitPosture(runtime.getClock().time);},switchPosture(id,options){check();motion.switchPosture(id,options,runtime.getClock().time);return advance(0);},requestTailImpulse(strength){check();return runtime.requestTailImpulse(strength);},getMotionState(){check();return motion.state(runtime.getClock().time);},
    setEmotion(...args){check();return runtime.setEmotion(...args);},requestYawn(){check();return runtime.requestYawn();},
    pause(){check();runtime.pause();},resume(){check();runtime.resume();},getClock(){check();return runtime.getClock();}};
   advance(0);
