@@ -5,6 +5,7 @@ import {clone} from "three/addons/utils/SkeletonUtils.js";
 import {createFmcBinding,RIG_LAYOUT} from "./fmc132-binding.mjs";
 import {createFmcRuntime} from "./fmc133-runtime.mjs";
 import {createMotionTimeline} from "./fmc135-motion.mjs";
+import {withPostureRoutes} from "./fmc141-posture.mjs";
 import {createThreePoseBridge} from "./fmc134-three-bridge.mjs";
 export async function createFmcThreePlayer(glb,{controllerOptions}={}){
  const source=glb instanceof Uint8Array?glb:glb instanceof ArrayBuffer?new Uint8Array(glb):null;
@@ -44,14 +45,14 @@ export async function createFmcThreePlayer(glb,{controllerOptions}={}){
    visible[node.name]=o;shadow[node.name]=pairs.get(o);
   }
   bridge=createThreePoseBridge({visible,shadow,mixer:new AnimationMixer(hidden),clips:loaded.animations});
-  const motion=createMotionTimeline(bridge);
+  const motion=withPostureRoutes(createMotionTimeline(bridge),bridge);
   runtime=createFmcRuntime({binding,controllerOptions,body:{sample:motion.sample},physics:{sample(){return {contact:motion.contact()};}}});
   const check=()=>{if(disposed)throw new Error("player disposed");};
   function advance(dt=0){check();const frame=runtime.advance(dt);bridge.apply(frame.pose);scene.updateMatrixWorld(true);return frame;}
   function play(name,options){check();motion.play(name,options,runtime.getClock().time);return advance(0);}
   function reset(){check();runtime.reset();motion.reset();return advance(0);}
   function dispose(){if(disposed)return;disposed=true;bridge.dispose();releaseHidden();release();}
-  const out={scene,clips:bridge.clips,advance,play,reset,dispose, getMotionState(){check();return motion.state(runtime.getClock().time);},
+  const out={scene,clips:bridge.clips,advance,play,reset,dispose, playPosture(id,options){check();motion.playPosture(id,options,runtime.getClock().time);return advance(0);},getMotionState(){check();return motion.state(runtime.getClock().time);},
    setEmotion(...args){check();return runtime.setEmotion(...args);},requestYawn(){check();return runtime.requestYawn();},
    pause(){check();runtime.pause();},resume(){check();runtime.resume();},getClock(){check();return runtime.getClock();}};
   advance(0);

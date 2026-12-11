@@ -19,10 +19,10 @@ const definitions=Object.freeze({
  chop:{clip:'R26H chop gesture',loop:false,contact:false},
  strike:{clip:'R26H strike gesture',loop:false,contact:false},
  contactSequence:{clip:'FMC70_regional_contact',loop:false,contact:true},
- sit:{clip:null,reason:'standalone supported sit not integrated'},
- supine:{clip:null,reason:'independent entry/hold/exit not integrated'},
- sideLie:{clip:null,reason:'independent entry/hold/exit not integrated'},
- prone:{clip:null,reason:'independent entry/hold/exit not integrated'}
+ sit:{clip:null,reason:'route action: use player.playPosture(sit)'},
+ supine:{clip:null,reason:'route action: use player.playPosture'},
+ sideLie:{clip:null,reason:'route action: use player.playPosture'},
+ prone:{clip:null,reason:'route action: use player.playPosture'}
 });
 export function createFmcActionCatalog(clips){
  if(!Array.isArray(clips)||clips.some(x=>typeof x!=='string'||!x)||new Set(clips).size!==clips.length)throw new TypeError('unique clip names required');

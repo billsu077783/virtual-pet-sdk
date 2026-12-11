@@ -56,3 +56,9 @@ export function createFmcActionCatalog(clips:readonly string[]):{
  readonly actions:readonly FmcActionEntry[];
  resolve(id:FmcActionId):{name:string;options:{loop:boolean;contact:boolean;ownership:Required<BodyOwnership>;speed:number;transition:number}};
 };
+
+/** Authored posture routes, not arbitrary contact transitions. */
+export type PostureId="sit"|"supine"|"sideLie"|"prone";
+export interface PostureOptions {holdCycles?:number;speed?:number;}
+export const POSTURES:readonly PostureId[];
+export function createPosturePlan(id:PostureId,clips:readonly {name:string;duration:number}[],options?:PostureOptions):{readonly id:PostureId;readonly duration:number;readonly segments:readonly {readonly clip:string;readonly from:number;readonly to:number;readonly duration:number;readonly phase:"enter"|"hold"|"exit"}[];at(elapsed:number):{clip:string;time:number;phase:"enter"|"hold"|"exit"|"done"}};

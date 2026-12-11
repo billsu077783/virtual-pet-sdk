@@ -4,3 +4,4 @@ export {createFmcRuntime} from "./fmc133-runtime.mjs";
 export {resolveFmcOwnership} from "./fmc133-physics-policy.mjs";
 export {SUPPORT_REGIONS,CONTACT_INDICES,resolveFmcSupport,applyFmcSupport,authoredSupport} from "./fmc136-support.mjs";
 export {createFmcActionCatalog} from "./fmc140-action-catalog.mjs";
+export {POSTURES,createPosturePlan} from "./fmc141-posture.mjs";

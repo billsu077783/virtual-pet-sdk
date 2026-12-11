@@ -58,6 +58,7 @@ el("file").addEventListener("change",async()=>{
 });
 el("clip").addEventListener("change",()=>{el("contact").checked=true;});
 el("play").addEventListener("click",guard(applyMotion));
+el("playPosture").addEventListener("click",guard(()=>player.playPosture(el("posture").value,{holdCycles:Number(el("holdCycles").value),speed:Number(el("speed").value)})));
 el("express").addEventListener("click",guard(()=>{if(!player.setEmotion(el("emotion").value,Number(el("strength").value)))message("哈欠期间暂不切换情绪");}));
 el("yawn").addEventListener("click",guard(()=>{if(!player.requestYawn())message("当前情绪或过渡不允许哈欠");}));
 el("pause").addEventListener("click",guard(()=>player.pause()));
