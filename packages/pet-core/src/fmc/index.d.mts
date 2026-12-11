@@ -70,3 +70,28 @@ export type PostureId="sit"|"supine"|"sideLie"|"prone";
 export interface PostureOptions {holdCycles?:number|null;speed?:number;}
 export const POSTURES:readonly PostureId[];
 export function createPosturePlan(id:PostureId,clips:readonly {name:string;duration:number}[],options?:Omit<PostureOptions,'holdCycles'> & {holdCycles?:number}):{readonly id:PostureId;readonly duration:number;readonly segments:readonly {readonly clip:string;readonly from:number;readonly to:number;readonly duration:number;readonly phase:"enter"|"hold"|"exit"}[];at(elapsed:number):{clip:string;time:number;phase:"enter"|"hold"|"exit"|"done"}};
+
+/** Opt-in behavior orchestration, not a fourth presentation system. Exclusive command owner while attached. */
+export type FmcBehaviorEvent = {type:"tap"|"pet"|"rest"|"sleep"|"wake"|"stop"}|{type:"nudge";strength:number};
+export type FmcBehaviorMode = "idle"|"greet"|"returning"|"pet"|"curious"|"nudge"|"rest"|"sleep"|"wake";
+export interface FmcBehaviorState {time:number;paused:boolean;mode:FmcBehaviorMode;source:"system"|"user"|"auto";pending:FmcBehaviorMode|null;exiting:boolean;autonomous:boolean;nextAutonomousAt:number|null;}
+export interface FmcBehaviorHost<T> {
+ clips:readonly {name:string;duration:number}[];
+ advance(dt?:number,input?:FmcMotionInput):T;
+ getClock():{time:number;paused:boolean};
+ getMotionState():{name:string;transitioning:boolean;posture?:PostureId};
+ play(name:string,options:{contact:boolean;loop?:boolean;speed?:number;transition?:number;ownership?:BodyOwnership}):unknown;
+ playPosture(id:PostureId,options?:PostureOptions):unknown;
+ exitPosture():boolean;
+ setEmotion:Controller["setEmotion"];
+ requestTailImpulse(strength:number):boolean;
+ pause():void;resume():void;reset():unknown;
+}
+export interface FmcBehavior<T> {
+ dispatch(event:FmcBehaviorEvent):boolean;
+ advance(dt?:number,input?:FmcMotionInput):T;
+ reset():T;pause():void;resume():void;
+ setAutonomous(enabled:boolean):void;getState():FmcBehaviorState;
+}
+/** Attach to a fresh/reset compatible player; host advances only through the returned facade until reset/detach. */
+export function createFmcBehavior<T>(player:FmcBehaviorHost<T>,options?:{seed?:number;autonomous?:boolean;minIdle?:number;maxIdle?:number}):FmcBehavior<T>;

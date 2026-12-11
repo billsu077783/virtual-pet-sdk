@@ -52,3 +52,5 @@ Three.js 0.180.0 / TypeScript 5.8.3 / Vite 6.3.5 / Node 22。固定初始版本�
 FMC133 首步：在原实验子路径新增 createFmcRuntime、resolveFmcOwnership 与显式 body/physics provider，复用原情绪/生理求解器和精确GLB绑定，提取接触策略，旧接口兼容。当前 physics provider 仅声明 contact，不是碰撞、重力或接触求解器；body provider 尚由宿主提供实际动作采样，不等同于完成动作调度器。现有 Three.js 渲染器、正式 createPet 和默认资产不替换，待实际渲染适配及人工验收。详见 FMC133_THREE_SYSTEM_RUNTIME.md。
 
 FMC134 新增 Three.js 宿主实验适配器，隔离隐藏 Motion Rig 与可见最终 Rig；仅为 ADR-004 的下游实现，不新增顶层系统。私有本地文件预览与实际 Three/浏览器门禁见 FMC134_THREE_ADAPTER.md。
+
+FMC149 行为调度作为 ADR-004 上游可选编排入口 createFmcBehavior，独占现有播放器指令，复用原时钟和三表现系统，不新增表现层、混合器或 Rig 写入者。保留手动诊断路径，用户事件优先，自主行为可关闭；详见 FMC149_BEHAVIOR.md。

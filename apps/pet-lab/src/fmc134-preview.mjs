@@ -1,9 +1,9 @@
 import * as T from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 import {createFmcThreePlayer} from "@virtual-pet/core/fmc-three-experimental";
-import {EXPRESSIONS} from "@virtual-pet/core/fmc-experimental";
+import {EXPRESSIONS,createFmcBehavior} from "@virtual-pet/core/fmc-experimental";
 const el=id=>document.getElementById(id),status=el("status"),stage=el("stage");
-let player=null,renderer,controls,observer,raf=0,last=0,generation=0,dead=false,lost=false;
+let player=null,behavior=null,renderer,controls,observer,raf=0,last=0,generation=0,dead=false,lost=false;
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.01,100);
 scene.add(new T.HemisphereLight(0xfff8e9,0x799b94,2.1));
 for(const [color,intensity,pos] of [[0xfff3df,3,[-3,5,4]],[0xd3efff,1.5,[3,3,-4]]]){
@@ -11,6 +11,7 @@ for(const [color,intensity,pos] of [[0xfff3df,3,[-3,5,4]],[0xd3efff,1.5,[3,3,-4]
 }
 const message=e=>{status.textContent=e instanceof Error?e.message:String(e);};
 const guard=fn=>()=>{if(!player)return;try{fn();}catch(e){message(e);}};
+const manualGuard=fn=>guard(()=>{if(behavior){message("行为模式下请使用行为事件，或重置返回手动模式");return;}fn();});
 const setOptions=(select,items)=>{select.replaceChildren(...items.map(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;return o;}));};
 setOptions(el("emotion"),EXPRESSIONS);
 function resize(){if(!renderer||lost)return;const w=stage.clientWidth,h=stage.clientHeight;if(w&&h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}}
@@ -18,7 +19,7 @@ function frame(now){
  raf=0;if(dead||lost||document.hidden)return;
  try{
   const dt=last?Math.min((now-last)/1000,.05):0;last=now;
-  if(player){const input=el("hostVelocityEnabled").checked?{lateralVelocity:Number(el("hostVelocity").value)}:undefined;const f=player.advance(dt,input),motion=player.getMotionState(),elastic=player.getContactElasticState();el("telemetry").textContent=`时间 ${f.time.toFixed(2)}s · ${f.expression.emotion} · ${f.expression.suppressed.join(" / ")||"自由叠加"} · ${motion.posture??motion.name}${motion.phase?" / "+motion.phase:""}${motion.queuedPosture?" → "+motion.queuedPosture:""}${elastic.active?" · 弹性 "+elastic.reason:""}`;}
+  if(player){const input=el("hostVelocityEnabled").checked?{lateralVelocity:Number(el("hostVelocity").value)}:undefined;const f=(behavior??player).advance(dt,input),motion=player.getMotionState(),elastic=player.getContactElasticState();const b=behavior?.getState();el("behaviorState").textContent=b?`行为 ${b.mode} · ${b.source}${b.pending?" → "+b.pending:""}${b.exiting?" · 等待安全退出":""}`:"手动模式";el("telemetry").textContent=`时间 ${f.time.toFixed(2)}s · ${f.expression.emotion} · ${f.expression.suppressed.join(" / ")||"自由叠加"} · ${motion.posture??motion.name}${motion.phase?" / "+motion.phase:""}${motion.queuedPosture?" → "+motion.queuedPosture:""}${elastic.active?" · 弹性 "+elastic.reason:""}`;}
   controls.update();renderer.render(scene,camera);
  }catch(e){message(e);player?.pause();last=0;return;}
  raf=requestAnimationFrame(frame);
@@ -51,24 +52,28 @@ el("file").addEventListener("change",async()=>{
  try{
   candidate=await createFmcThreePlayer(await file.arrayBuffer(),{assetProfile});
   if(dead||token!==generation){candidate.dispose();return;}
-  player?.dispose();player=candidate;candidate=null;scene.add(player.scene);
+  player?.dispose();behavior=null;player=candidate;candidate=null;scene.add(player.scene);
   setOptions(el("clip"),player.clips.map(c=>c.name));el("clip").value="FMC119_Idle_D";el("contact").checked=false;el("preserve").checked=true;
   fit(player.scene);message(`精确资产 ${assetProfile} 已加载 · ${player.clips.length} 段动作`);schedule();
  }catch(e){candidate?.dispose();if(token===generation)message(e);}
 });
 el("clip").addEventListener("change",()=>{el("contact").checked=true;});
-el("play").addEventListener("click",guard(applyMotion));
+el("play").addEventListener("click",manualGuard(applyMotion));
+el("enableBehavior").addEventListener("click",guard(()=>{if(behavior)return;player.reset();behavior=createFmcBehavior(player,{autonomous:el("autonomous").checked});schedule();}));
+el("disableBehavior").addEventListener("click",guard(()=>{if(!behavior)return;behavior=null;player.reset();schedule();}));
+el("autonomous").addEventListener("change",guard(()=>behavior?.setAutonomous(el("autonomous").checked)));
+for(const [id,event] of [["behaviorTap",{type:"tap"}],["behaviorPet",{type:"pet"}],["behaviorNudge",{type:"nudge",strength:.6}],["behaviorRest",{type:"rest"}],["behaviorSleep",{type:"sleep"}],["behaviorWake",{type:"wake"}],["behaviorStop",{type:"stop"}]])el(id).addEventListener("click",guard(()=>{if(!behavior){message("请先进入行为模式");return;}if(!behavior.dispatch(event))message("已有更高优先级的待执行行为");}));
 const postureOptions=()=>({holdCycles:el("indefiniteHold").checked?null:Number(el("holdCycles").value),speed:Number(el("speed").value)});
-el("playPosture").addEventListener("click",guard(()=>player.playPosture(el("posture").value,postureOptions())));
-el("exitPosture").addEventListener("click",guard(()=>player.exitPosture()));
-el("switchPosture").addEventListener("click",guard(()=>player.switchPosture(el("posture").value,postureOptions())));
-el("express").addEventListener("click",guard(()=>{if(!player.setEmotion(el("emotion").value,Number(el("strength").value)))message("哈欠期间暂不切换情绪");}));
-el("yawn").addEventListener("click",guard(()=>{if(!player.requestYawn())message("当前情绪或过渡不允许哈欠");}));
-for(const [id,strength] of [["tailLeft",-1],["tailRight",1]])el(id).addEventListener("click",guard(()=>{if(!player.requestTailImpulse(strength))message("当前动作、接触、暂停或未结束的响应不允许触发尾巴惯性");}));
-el("contactElastic").addEventListener("click",guard(()=>{if(!player.requestContactElastic())message("仅稳定卧姿保持、无待切换、未暂停且无活动响应时允许弹性测试");}));
-el("pause").addEventListener("click",guard(()=>player.pause()));
-el("resume").addEventListener("click",guard(()=>{player.resume();schedule();}));
-el("reset").addEventListener("click",guard(()=>{player.reset();el("clip").value="FMC119_Idle_D";el("preserve").checked=true;el("contact").checked=false;el("speed").value="1";el("transition").value="0";el("loop").checked=true;el("emotion").value="neutral";el("strength").value="1";schedule();}));
+el("playPosture").addEventListener("click",manualGuard(()=>player.playPosture(el("posture").value,postureOptions())));
+el("exitPosture").addEventListener("click",manualGuard(()=>player.exitPosture()));
+el("switchPosture").addEventListener("click",manualGuard(()=>player.switchPosture(el("posture").value,postureOptions())));
+el("express").addEventListener("click",manualGuard(()=>{if(!player.setEmotion(el("emotion").value,Number(el("strength").value)))message("哈欠期间暂不切换情绪");}));
+el("yawn").addEventListener("click",manualGuard(()=>{if(!player.requestYawn())message("当前情绪或过渡不允许哈欠");}));
+for(const [id,strength] of [["tailLeft",-1],["tailRight",1]])el(id).addEventListener("click",manualGuard(()=>{if(!player.requestTailImpulse(strength))message("当前动作、接触、暂停或未结束的响应不允许触发尾巴惯性");}));
+el("contactElastic").addEventListener("click",manualGuard(()=>{if(!player.requestContactElastic())message("仅稳定卧姿保持、无待切换、未暂停且无活动响应时允许弹性测试");}));
+el("pause").addEventListener("click",guard(()=>(behavior??player).pause()));
+el("resume").addEventListener("click",guard(()=>{(behavior??player).resume();schedule();}));
+el("reset").addEventListener("click",guard(()=>{(behavior??player).reset();el("clip").value="FMC119_Idle_D";el("preserve").checked=true;el("contact").checked=false;el("speed").value="1";el("transition").value="0";el("loop").checked=true;el("emotion").value="neutral";el("strength").value="1";schedule();}));
 document.addEventListener("visibilitychange",()=>document.hidden?stop():schedule());
 window.addEventListener("pagehide",e=>{stop();if(e.persisted)return;dead=true;generation++;observer?.disconnect();controls?.dispose();player?.dispose();renderer?.dispose();renderer?.domElement.remove();});
 window.addEventListener("pageshow",schedule);

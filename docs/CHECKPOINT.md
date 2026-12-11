@@ -336,3 +336,6 @@ FMC144 unchanged. Stable lying contact elasticity explicit opt-in with full CPU 
 
 ## FMC148 diagnostic checkpoint
 FMC144 unchanged. Exact changed-vertex contact geometry optimization and same-pose cache; CPU diagnostic only, still above interactive frame budget. See FMC148_CONTACT_PERFORMANCE.md. Foundational Physics stage closed; prioritize behavior orchestration and host acceptance.
+
+## FMC149 diagnostic checkpoint
+FMC144 unchanged. Optional behavior facade owns existing player commands and shared clock; user priority, graceful authored posture exit and deterministic autonomous behavior. See FMC149_BEHAVIOR.md. CPU only, no production/visual admission.
