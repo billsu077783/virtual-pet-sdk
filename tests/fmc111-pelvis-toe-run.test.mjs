@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {samplePelvisToeRun as sample,soleRollOffset as roll} from '../tools/assets/fmc111-pelvis-toe-run.mjs';
+import {sampleBoundingRun as base} from '../tools/assets/fmc110-bounding-run.mjs';
+const restAnkles={posX:[.26,-.866,.344],negX:[-.26,-.866,.344]};
+const solePoints=Object.fromEntries(Object.entries(restAnkles).map(([s,a])=>[s,[[a[0],-.95,.30],[a[0],-.95,.55],[a[0],-.94,.57]]]));
+const toePivots=Object.fromEntries(Object.entries(solePoints).map(([s,p])=>[s,p[1]]));
+const at=f=>sample({time:f/25,restAnkles,solePoints,toePivots});
+test('rotating sole minimum is held at its reference height',()=>{for(const s of Object.keys(restAnkles))for(const degrees of [0,1,2,3]){const a=restAnkles[s],p=solePoints[s],v=roll({ankle:a,pivot:toePivots[s],points:p,degrees});const h=degrees*Math.PI/180;const y=p.map(q=>a[1]+v[1]+Math.cos(h)*(q[1]-a[1])-Math.sin(h)*(q[2]-a[2]));assert.ok(Math.abs(Math.min(...y)-Math.min(...p.map(q=>q[1])))<1e-12);}});
+test('unchanged root and contact schedule; flat stance has no roll',()=>{for(let f=0;f<=100;f+=.5){const a=at(f),b=base({time:f/25,restAnkles});assert.deepEqual(a.root,b.root);assert.deepEqual(a.support,b.support);assert.equal(a.flight,b.flight);assert.equal(a.admitted,false);assert.ok(a.pelvisPitch>=0&&a.pelvisPitch<=6);for(const s of a.support){assert.ok(a.feet[s].roll>=0&&a.feet[s].roll<=3);if(a.feet[s].roll===0)assert.deepEqual(a.feet[s].world,b.feet[s].world);}}});
+test('toe roll continues across release and neutral endpoints are exact',()=>{for(const f of [34,46,58,70]){const a=at(f),b=at(f+.000001);const s=a.support[0];assert.equal(a.feet[s].roll,3);assert.ok(Math.abs(b.feet[s].roll-3)<1e-10);for(let i=0;i<3;i++)assert.ok(Math.abs(a.feet[s].world[i]-b.feet[s].world[i])<1e-6);}for(const f of [0,100]){const a=at(f);assert.equal(a.pelvisPitch,0);for(const s of Object.keys(restAnkles)){assert.equal(a.feet[s].pitch,0);assert.equal(a.feet[s].roll,0);}}});
+test('invalid geometry and time fail closed',()=>{assert.throws(()=>roll({ankle:[0,0,0],pivot:[0,0,0],points:[],degrees:1}));assert.throws(()=>roll({ankle:[0,0,0],pivot:[0,0,0],points:[[0,0,0]],degrees:4}));assert.throws(()=>at(101));});
