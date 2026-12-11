@@ -1,0 +1,265 @@
+{
+  "stage": "03B",
+  "source": "FMC72 (development only)",
+  "sourceSha": "734956090fabbed55aa77539bca2a186c0853ffb1c0b3bcbfb7b512025598df8",
+  "blender": "4.5.17 LTS 2f5ec98689b8",
+  "regionalMaskTriangles": {
+    "posLeg": 1885,
+    "negLeg": 1948,
+    "tail": 3590
+  },
+  "sampling": "Half-frame, 25fps, three disjoint dominant-weight region pairs; not whole-body collision or continuous-time guarantee. Each triangle requires all three vertices >0.6 target weight and <0.2 combined competing region weight; shared vertex pairs excluded.",
+  "variants": [
+    {
+      "id": "fmc82",
+      "assetSha": "c86391edc88e9e05b98911dfec54fb74863aee14ea12a3180c2ae5f800b42874",
+      "meshFrames": 65,
+      "halfFrames": 129,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "regionalFrames": 17,
+      "regionalPeak": {
+        "legs": 0,
+        "positiveTail": 0,
+        "negativeTail": 0
+      },
+      "maxSupportSlip": 0.00003937167926783876,
+      "minSupportHeight": -0.00004578661173582077,
+      "flightSamples": 0,
+      "denseRegionalFrames": 129,
+      "denseRegionalPeak": {
+        "legs": 0,
+        "positiveTail": 0,
+        "negativeTail": 0
+      }
+    },
+    {
+      "id": "fmc83",
+      "assetSha": "23c56ebe2bd0acdcd972e5e170155eb90576f5bc74933488918b466a0db31cbd",
+      "meshFrames": 65,
+      "halfFrames": 129,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "regionalFrames": 17,
+      "regionalPeak": {
+        "legs": 0,
+        "positiveTail": 0,
+        "negativeTail": 0
+      },
+      "maxSupportSlip": 0.000059923590533811564,
+      "minSupportHeight": -0.00006992882117629051,
+      "flightSamples": 0,
+      "denseRegionalFrames": 129,
+      "denseRegionalPeak": {
+        "legs": 0,
+        "positiveTail": 0,
+        "negativeTail": 0
+      }
+    },
+    {
+      "id": "fmc84-reverse",
+      "assetSha": "6264f15394cabb2b2bb91d73c276281ae1e3d29687e50c090a7179748eb7adc1",
+      "meshFrames": 65,
+      "halfFrames": 129,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "regionalFrames": 17,
+      "regionalPeak": {
+        "legs": 0,
+        "positiveTail": 0,
+        "negativeTail": 0
+      },
+      "maxSupportSlip": 0.0000607510452620981,
+      "minSupportHeight": -0.0000699884258210659,
+      "flightSamples": 0,
+      "denseRegionalFrames": 129,
+      "denseRegionalPeak": {
+        "legs": 0,
+        "positiveTail": 0,
+        "negativeTail": 0
+      }
+    },
+    {
+      "id": "fmc84-pace",
+      "assetSha": "96452f7704bfe01b76305c5e425697f647fede0a097ad27bfec46d6bf2b791f4",
+      "meshFrames": 59,
+      "halfFrames": 117,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "regionalFrames": 16,
+      "regionalPeak": {
+        "legs": 0,
+        "positiveTail": 0,
+        "negativeTail": 0
+      },
+      "maxSupportSlip": 0.00006207216309103933,
+      "minSupportHeight": -0.00007399730384349823,
+      "flightSamples": 0,
+      "denseRegionalFrames": 117,
+      "denseRegionalPeak": {
+        "legs": 0,
+        "positiveTail": 0,
+        "negativeTail": 0
+      }
+    },
+    {
+      "id": "fmc85",
+      "assetSha": "a69765f530314c473577784cfbfc62182ee030a19a39c342e3d6b83158faa3d6",
+      "meshFrames": 93,
+      "halfFrames": 185,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "regionalFrames": 24,
+      "regionalPeak": {
+        "legs": 0,
+        "positiveTail": 0,
+        "negativeTail": 0
+      },
+      "maxSupportSlip": 0.00007265122440869788,
+      "minSupportHeight": -0.00008025858551263809,
+      "flightSamples": 20,
+      "denseRegionalFrames": 185,
+      "denseRegionalPeak": {
+        "legs": 0,
+        "positiveTail": 0,
+        "negativeTail": 0
+      }
+    },
+    {
+      "id": "fmc86",
+      "assetSha": "af6387ff53052809288c7bc810f9025aa6c070ec515241734805f65b48795fc1",
+      "meshFrames": 93,
+      "halfFrames": 185,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "regionalFrames": 24,
+      "regionalPeak": {
+        "legs": 0,
+        "positiveTail": 0,
+        "negativeTail": 0
+      },
+      "maxSupportSlip": 0.0000906795861381692,
+      "minSupportHeight": -0.00011310074478387833,
+      "flightSamples": 20,
+      "denseRegionalFrames": 185,
+      "denseRegionalPeak": {
+        "legs": 0,
+        "positiveTail": 0,
+        "negativeTail": 0
+      }
+    },
+    {
+      "id": "fmc87",
+      "assetSha": "947410b92555c074da97c1e46da3e0a11e2ad204b1c161ce4026eae4cb358233",
+      "meshFrames": 121,
+      "halfFrames": 241,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "regionalFrames": 31,
+      "regionalPeak": {
+        "legs": 0,
+        "positiveTail": 0,
+        "negativeTail": 0
+      },
+      "maxSupportSlip": 0.0001234185957775992,
+      "minSupportHeight": -0.00013129133731126785,
+      "flightSamples": 81,
+      "denseRegionalFrames": 241,
+      "denseRegionalPeak": {
+        "legs": 0,
+        "positiveTail": 0,
+        "negativeTail": 0
+      }
+    },
+    {
+      "id": "fmc88",
+      "assetSha": "b2d550381930bfe20140564e55bbe8d27dc206aff196d5ba11424176e94b1b3d",
+      "meshFrames": 149,
+      "halfFrames": 297,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "regionalFrames": 38,
+      "regionalPeak": {
+        "legs": 0,
+        "positiveTail": 0,
+        "negativeTail": 0
+      },
+      "maxSupportSlip": 0.00015026081748299857,
+      "minSupportHeight": -0.0001852232962846756,
+      "flightSamples": 59,
+      "denseRegionalFrames": 297,
+      "denseRegionalPeak": {
+        "legs": 0,
+        "positiveTail": 0,
+        "negativeTail": 0
+      }
+    },
+    {
+      "id": "fmc89",
+      "assetSha": "12c1f8f81ef395bd2ead9e2f5ea7d80e59f46ad9c62e485e5fcbe45d3b5a8698",
+      "meshFrames": 149,
+      "halfFrames": 297,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "regionalFrames": 38,
+      "regionalPeak": {
+        "legs": 0,
+        "positiveTail": 0,
+        "negativeTail": 0
+      },
+      "maxSupportSlip": 0.00015026081748299857,
+      "minSupportHeight": -0.0001852232962846756,
+      "flightSamples": 59,
+      "denseRegionalFrames": 297,
+      "denseRegionalPeak": {
+        "legs": 0,
+        "positiveTail": 0,
+        "negativeTail": 0
+      }
+    }
+  ],
+  "totals": {
+    "meshFrames": 859,
+    "halfFrames": 1709,
+    "regionalFrames": 222,
+    "denseRegionalFrames": 1709,
+    "newDegenerate": 0,
+    "nonfinite": 0,
+    "flightSamples": 239
+  },
+  "phaseCandidateClosure": true,
+  "productionAdmitted": false,
+  "remaining": [
+    "sustained run visual recognizability and gait realism",
+    "whole-body and mixed-weight seam collision",
+    "full sole contact and runtime arbitrary state transitions",
+    "FMC89 normal/tangent and browser PBR verification",
+    "physical event routing and final asset integration"
+  ],
+  "landingCorrective": {
+    "changedMeshFrames": [
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125
+    ],
+    "unchangedMeshFrames": 129,
+    "contactReportsIdentical": true
+  }
+}
