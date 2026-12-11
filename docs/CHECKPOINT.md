@@ -333,3 +333,6 @@ FMC144 unchanged. Optional normalized host velocity input to existing bounded ta
 
 ## FMC147 diagnostic checkpoint
 FMC144 unchanged. Stable lying contact elasticity explicit opt-in with full CPU geometry gate; expensive and not production mobile performance-admitted. See FMC147_CONTACT_ELASTIC_RUNTIME.md.
+
+## FMC148 diagnostic checkpoint
+FMC144 unchanged. Exact changed-vertex contact geometry optimization and same-pose cache; CPU diagnostic only, still above interactive frame budget. See FMC148_CONTACT_PERFORMANCE.md. Foundational Physics stage closed; prioritize behavior orchestration and host acceptance.
