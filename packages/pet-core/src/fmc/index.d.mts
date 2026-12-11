@@ -59,6 +59,7 @@ export function createFmcActionCatalog(clips:readonly string[]):{
 
 /** Authored posture routes, not arbitrary contact transitions. */
 export type PostureId="sit"|"supine"|"sideLie"|"prone";
-export interface PostureOptions {holdCycles?:number;speed?:number;}
+/** null requests indefinite hold via the player; finite plans still take 1–30 cycles. */
+export interface PostureOptions {holdCycles?:number|null;speed?:number;}
 export const POSTURES:readonly PostureId[];
-export function createPosturePlan(id:PostureId,clips:readonly {name:string;duration:number}[],options?:PostureOptions):{readonly id:PostureId;readonly duration:number;readonly segments:readonly {readonly clip:string;readonly from:number;readonly to:number;readonly duration:number;readonly phase:"enter"|"hold"|"exit"}[];at(elapsed:number):{clip:string;time:number;phase:"enter"|"hold"|"exit"|"done"}};
+export function createPosturePlan(id:PostureId,clips:readonly {name:string;duration:number}[],options?:Omit<PostureOptions,'holdCycles'> & {holdCycles?:number}):{readonly id:PostureId;readonly duration:number;readonly segments:readonly {readonly clip:string;readonly from:number;readonly to:number;readonly duration:number;readonly phase:"enter"|"hold"|"exit"}[];at(elapsed:number):{clip:string;time:number;phase:"enter"|"hold"|"exit"|"done"}};

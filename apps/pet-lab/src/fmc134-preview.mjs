@@ -18,7 +18,7 @@ function frame(now){
  raf=0;if(dead||lost||document.hidden)return;
  try{
   const dt=last?Math.min((now-last)/1000,.05):0;last=now;
-  if(player){const f=player.advance(dt);el("telemetry").textContent=`时间 ${f.time.toFixed(2)}s · ${f.expression.emotion} · ${f.expression.suppressed.join(" / ")||"自由叠加"}`;}
+  if(player){const f=player.advance(dt),motion=player.getMotionState();el("telemetry").textContent=`时间 ${f.time.toFixed(2)}s · ${f.expression.emotion} · ${f.expression.suppressed.join(" / ")||"自由叠加"} · ${motion.posture??motion.name}${motion.phase?" / "+motion.phase:""}${motion.queuedPosture?" → "+motion.queuedPosture:""}`;}
   controls.update();renderer.render(scene,camera);
  }catch(e){message(e);player?.pause();last=0;return;}
  raf=requestAnimationFrame(frame);
@@ -58,7 +58,10 @@ el("file").addEventListener("change",async()=>{
 });
 el("clip").addEventListener("change",()=>{el("contact").checked=true;});
 el("play").addEventListener("click",guard(applyMotion));
-el("playPosture").addEventListener("click",guard(()=>player.playPosture(el("posture").value,{holdCycles:Number(el("holdCycles").value),speed:Number(el("speed").value)})));
+const postureOptions=()=>({holdCycles:el("indefiniteHold").checked?null:Number(el("holdCycles").value),speed:Number(el("speed").value)});
+el("playPosture").addEventListener("click",guard(()=>player.playPosture(el("posture").value,postureOptions())));
+el("exitPosture").addEventListener("click",guard(()=>player.exitPosture()));
+el("switchPosture").addEventListener("click",guard(()=>player.switchPosture(el("posture").value,postureOptions())));
 el("express").addEventListener("click",guard(()=>{if(!player.setEmotion(el("emotion").value,Number(el("strength").value)))message("哈欠期间暂不切换情绪");}));
 el("yawn").addEventListener("click",guard(()=>{if(!player.requestYawn())message("当前情绪或过渡不允许哈欠");}));
 el("pause").addEventListener("click",guard(()=>player.pause()));

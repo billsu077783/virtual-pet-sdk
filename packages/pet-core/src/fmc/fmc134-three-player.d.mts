@@ -6,7 +6,10 @@ export interface FmcThreePlayer {
  scene:Group;clips:{name:string;duration:number}[];
  advance(dt?:number):RuntimeFrame<ThreePose>;play(name:string,options:ThreeMotionOptions):RuntimeFrame<ThreePose>;
  playPosture(id:PostureId,options?:PostureOptions):RuntimeFrame<ThreePose>;
- getMotionState():{name:string;transitioning:boolean;posture?:PostureId;phase?:'enter'|'hold'|'exit'|'done'};
+ /** Returns true only if the authored exit was advanced; also cancels any queued posture. */
+ exitPosture():boolean;
+ switchPosture(id:PostureId,options?:PostureOptions):RuntimeFrame<ThreePose>;
+ getMotionState():{name:string;transitioning:boolean;posture?:PostureId;phase?:'enter'|'hold'|'exit'|'done';queuedPosture?:PostureId;indefinite?:boolean};
  reset():RuntimeFrame<ThreePose>;dispose():void;
  setEmotion:Controller["setEmotion"];requestYawn:Controller["requestYawn"];
  pause():void;resume():void;getClock:Controller["getClock"];

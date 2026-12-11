@@ -52,7 +52,7 @@ export async function createFmcThreePlayer(glb,{controllerOptions}={}){
   function play(name,options){check();motion.play(name,options,runtime.getClock().time);return advance(0);}
   function reset(){check();runtime.reset();motion.reset();return advance(0);}
   function dispose(){if(disposed)return;disposed=true;bridge.dispose();releaseHidden();release();}
-  const out={scene,clips:bridge.clips,advance,play,reset,dispose, playPosture(id,options){check();motion.playPosture(id,options,runtime.getClock().time);return advance(0);},getMotionState(){check();return motion.state(runtime.getClock().time);},
+  const out={scene,clips:bridge.clips,advance,play,reset,dispose, playPosture(id,options){check();motion.playPosture(id,options,runtime.getClock().time);return advance(0);},exitPosture(){check();return motion.exitPosture(runtime.getClock().time);},switchPosture(id,options){check();motion.switchPosture(id,options,runtime.getClock().time);return advance(0);},getMotionState(){check();return motion.state(runtime.getClock().time);},
    setEmotion(...args){check();return runtime.setEmotion(...args);},requestYawn(){check();return runtime.requestYawn();},
    pause(){check();runtime.pause();},resume(){check();runtime.resume();},getClock(){check();return runtime.getClock();}};
   advance(0);

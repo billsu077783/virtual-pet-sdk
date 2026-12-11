@@ -315,3 +315,6 @@ Original bilateral GLB and V2 SHA verified; Blender 4.5.17 LTS startup, both ren
 
 ## FMC141 current diagnostic checkpoint
 FMC128/FMC140 exact private GLBs unchanged; see FMC140_LOSSLESS_ASSET.md and FMC141_POSTURE_ROUTES.md. Route source and actual CPU evidence are private diagnostic, not production admission. Frozen FMC114 exact file remains to recover; no silent historical run replacement. Keep PR #5 Draft.
+
+## FMC142 diagnostic checkpoint
+FMC128 and FMC140 unchanged; see FMC142_POSTURE_LIFECYCLE.md for Motion indefinite hold, scheduled release and queued switch. Private regression pack is CPU-only evidence. FMC114 recovery and visual admission still pending.
