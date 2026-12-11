@@ -321,3 +321,6 @@ FMC128 and FMC140 unchanged; see FMC142_POSTURE_LIFECYCLE.md for Motion indefini
 
 ## FMC143 diagnostic checkpoint
 FMC128 default and FMC140 lossless compact explicit experimental profile; both exact SHA pins retained. All 105 clips retained; 19 named dependencies, 86 historical raw playback entries. See FMC143_ASSET_PROFILES_INVENTORY.md. No production admission or asset pruning.
+
+## FMC144 representative runtime checkpoint
+User-authorized representative subset (40 clips, 65 removed). Use explicit fmc144 profile, default in private Lab selector. Historical FMC128/FMC140 unchanged for recovery. See FMC144_REPRESENTATIVE_ASSET.md and FMC144_CLIP_SELECTION.json. No production or visual admission.

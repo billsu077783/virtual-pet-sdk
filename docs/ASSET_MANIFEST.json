@@ -455,5 +455,13 @@
       }
     ],
     "base_sha256": "593a714868226f9513419e91d9dc9f054d91925fdecf4aceb787401a46c99d2e"
+  },
+  "fmc144_representative_diagnostic": {
+    "name": "FMC144-representative-runtime.glb",
+    "bytes": 36344340,
+    "sha256": "9594e7441cbb18b3009eb3f887cec020e205f3d991436d811ecb09ade4ccaf16",
+    "sourceSHA256": "c27d6d46f5690b171ec4af04b639df9f62711b29869620420541ce9b4bda3c91",
+    "clips": 40,
+    "role": "private representative runtime diagnostic; original 105 clip assets retained; not production admitted"
   }
 }
