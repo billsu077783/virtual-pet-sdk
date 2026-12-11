@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {COMBINED_ASSET_SHA,applyCombinedArmCorrectives as apply} from '../tools/assets/fmc80-arm-combined.mjs';
+const names=Array.from({length:21},(_,i)=>'key'+i).concat(['FMC_posX_paw_curl','FMC_posX_paw_extend','FMC_negX_paw_curl','FMC_negX_paw_extend','FMC_breath','FMC_crouchSupport','FMC_straightRound','FMC65_supine_F2','FMC69_contact_supine','FMC69_contact_side','FMC69_contact_prone','FMC70_supineLumbar','FMC70_sideHeadChest','FMC79_raiseShoulder','FMC79_FMC_posX_paw_curl_boost','FMC79_FMC_posX_paw_extend_boost','FMC79_FMC_negX_paw_curl_boost','FMC79_FMC_negX_paw_extend_boost']);
+const input={assetSha256:COMBINED_ASSET_SHA,bodyMorphNames:names,weights:Array(39).fill(0),kind:'raise',time:.5};
+test('shoulder window, original weights and zero return',()=>{for(const [time,w] of [[0,0],[.25,.5],[.5,1],[1.5,1],[2,0]]){const r=apply({...input,time});assert.equal(r.weights[34],w);assert.deepEqual(r.weights.slice(0,34),input.weights.slice(0,34));assert.ok(r.weights.slice(35).every(v=>v===0));assert.equal(r.admitted,false);}});
+test('grab gain bounded, does not activate shoulder or affect unrelated actions',()=>{const w=[...input.weights];w[21]=1;w[24]=.5;assert.deepEqual(apply({...input,weights:w,kind:'grab'}).weights.slice(34),[0,.6,0,0,.3]);assert.deepEqual(apply({...input,weights:w,kind:'wave'}).weights,w);});
+test('conflicts, incorrect asset and invalid phase rejected',()=>{const w=[...input.weights];w[34]=1;for(const p of [{weights:w},{assetSha256:'wrong'},{time:NaN},{time:3},{kind:'unknown'}])assert.throws(()=>apply({...input,...p}));});
