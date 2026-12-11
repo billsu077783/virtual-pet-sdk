@@ -1,0 +1,77 @@
+{
+  "id": "FMC129",
+  "status": "eighteen-state-expression-diagnostic-not-production-admitted",
+  "sourceSHA256": "fc6d8847a9ba63ec553038af373957839a8451478d20be288fa414b10ebee28a",
+  "sourceBytes": 38378908,
+  "assetModified": false,
+  "newClips": 0,
+  "environment": {
+    "blender": "4.5.17 LTS",
+    "processExit": [
+      0,
+      0
+    ],
+    "previousPrecheck": 48779941213,
+    "previousBlenderCI": 48779941198
+  },
+  "regression": {
+    "expressionCount": 18,
+    "poseSamples": 90,
+    "nodeCases": 1818,
+    "actualCyclesRenders": 18,
+    "poseMax": {
+      "outer": 0,
+      "degenerate": 0,
+      "nonfinite": 0,
+      "outsideFace": 0,
+      "other": 0
+    },
+    "rootProxySamples": 24,
+    "rootScanMax": {
+      "outer": 0,
+      "degenerate": 0,
+      "nonfinite": 0
+    }
+  },
+  "rootProxy": {
+    "definition": "lowest 20% of local rest Z tooth vertices (33 per lower tooth), nearest cavity surface distance; not anatomical attachment",
+    "neutralMedian": [
+      0.003922701813280582,
+      0.0033539864234626293
+    ],
+    "round14Median": [
+      0.012386808171868324,
+      0.013752118684351444
+    ],
+    "round18Median": [
+      0.012969928793609142,
+      0.01889478974044323
+    ],
+    "neutralAt14Median": [
+      0.00453,
+      0.0113
+    ],
+    "neutralAt18Median": [
+      0.00518,
+      0.01593
+    ],
+    "finding": "neutral closed mouth has zero lower tooth/cavity triangle overlaps, so absence of overlap alone cannot prove detachment. Round increases proxy distances at high angles; retain 14 degree diagnostic limit and attachment/occlusion gate; no geometry modification."
+  },
+  "visual": "18 actual D Idle renders show laugh, squint, disdain, sad, sleepy readily distinguishable; anger, clingy, shy, dizzy and enjoyment need stronger gaze/head/dynamic distinction; not complete visual acceptance.",
+  "artifact": {
+    "name": "FMC129-expression-regression.zip",
+    "bytes": 1956985,
+    "sha256": "37c526236907a5c7f3fb8fc625433204d1728588e2b42ecc3da3a9cefc3de1ab",
+    "members": 33,
+    "crcPassed": true,
+    "containsGLB": false
+  },
+  "codeCommit": "584bcccf2c749a24bf63c5b33c56f63bec3bff5c",
+  "limitations": [
+    "D Idle static samples only; no transitions between emotions, dynamic gaze/head/tongue, full historical clips or runtime integration",
+    "Root distance proxy not attachment certification; no dental geometry fix claimed",
+    "No full local npm precheck or user acceptance"
+  ],
+  "next": "FMC130 expressive gaze/head/tongue combinations, distinguish similar emotion states, test transitions and dynamic body mixing; preserve accepted visual and body assets.",
+  "productionAdmitted": false
+}
