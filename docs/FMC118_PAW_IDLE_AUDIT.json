@@ -1,0 +1,68 @@
+{
+  "stage": "FMC118",
+  "purpose": "Idle paw silhouette and digit-count audit",
+  "source": {
+    "fmc117": "cca5dee0e5d452ecbd8f081dce113d0b3a347ef542964858cc1977428e03d6c4",
+    "fmc72": "734956090fabbed55aa77539bca2a186c0853ffb1c0b3bcbfb7b512025598df8",
+    "frozenMeshyMaster": {
+      "file": "HPeTlipr-IwiNZeoRj65t_model.glb",
+      "sha256": "2f3ee044c81967cfa911f8fe0164c290fe6f207db288efb65dc5821781ad794a",
+      "visibleClawTips": 3,
+      "anatomicalDigitCountCertified": false
+    },
+    "extendedMaster": {
+      "file": "HKVklrxI6Q5m3WQ_esqR6_model.glb",
+      "sha256": "86fc3158a92628937167e7f514132ac3ffa000f5c8c48c92ea7481560ed23cb0",
+      "detailInspectionIncomplete": true
+    }
+  },
+  "current": {
+    "visibleTipsOnInspectedPaw": 5,
+    "thumbLikeTip": 1,
+    "otherTips": 4,
+    "individualFingerBones": false
+  },
+  "probes": [
+    {
+      "kind": "wrist/curl",
+      "angles": [
+        6,
+        -6,
+        0
+      ],
+      "curl": [
+        0.12,
+        0.12,
+        0.25
+      ],
+      "visual": "subtle; no adoption"
+    },
+    {
+      "kind": "soft",
+      "weldedPositions": 2626,
+      "changedPositionRows": 2828,
+      "maxIdleDisplacement": 0.013675756424145622,
+      "extreme": 0,
+      "newDegenerate": 0,
+      "sha256": "ce11c272d3b3dc0102b8934c73cee570441a6036a3f971951e24a3488de3f242",
+      "visual": "subtle; not accepted"
+    },
+    {
+      "kind": "compact",
+      "weldedPositions": 2626,
+      "maxIdleDisplacement": 0.02154857751255597,
+      "extreme": 47,
+      "newDegenerate": 0,
+      "sha256": "394b7257cffb425ecc026ff3188f2ca179050dd942b1a2158127798d73fe89b0",
+      "renderCompleted": false,
+      "admitted": false
+    }
+  ],
+  "constraints": [
+    "No topology, animation or skin change in probe; original and diagnostic POSITION inputs match.",
+    "POSITION-only base edit is not a runtime Idle-only corrective; dynamic, regional collision and normal/tangent/PBR gates not run.",
+    "Four-digit redesign is a separate art/topology candidate, not a finger removal or approved production change.",
+    "Keep FMC114 and FMC117 frozen; continue 04 facial work independently."
+  ],
+  "productionAdmitted": false
+}
