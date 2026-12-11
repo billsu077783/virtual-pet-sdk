@@ -1,0 +1,98 @@
+{
+  "id": "FMC128",
+  "status": "independent-mouth-profile-diagnostic-not-production-admitted",
+  "sourceSHA256": "0f9ca256f05dbdd22205c004abb2180847f4dc6ce1eb52b1bf02dbec7a62da79",
+  "environment": {
+    "blender": "4.5.17 LTS",
+    "buildHash": "2f5ec98689b8",
+    "normalExits": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "previousPrecheck": 48778126990,
+    "previousBlenderCI": 48778126869
+  },
+  "candidate": {
+    "bytes": 38378908,
+    "sha256": "fc6d8847a9ba63ec553038af373957839a8451478d20be288fa414b10ebee28a",
+    "secondBuildSameHash": true,
+    "oldBinaryPrefixUnchanged": true,
+    "joints": 35,
+    "clips": 105,
+    "bodyTargets": 49,
+    "newBodyTargets": [
+      "FMC128_mouthLine",
+      "FMC128_mouthInvertedV",
+      "FMC128_mouthRound"
+    ],
+    "oldWeightSamplersPadded": 20,
+    "oldWeightScalarsMatched": 74060,
+    "newToothTargets": 2
+  },
+  "method": {
+    "sharedRimPoints": 20,
+    "changedSkinRows": 199,
+    "changedCavityRows": 78,
+    "headOrJawOnly": true,
+    "profile": "same compact C1 spatial displacement at shared skin/cavity positions, zero outside lip neighborhood; independent straight, inverted V and round targets",
+    "roundToothDeltasGLTF": {
+      "L": [
+        0.018,
+        0.008,
+        -0.008
+      ],
+      "R": [
+        -0.024,
+        0.008,
+        -0.008
+      ]
+    },
+    "roundWeightLinkedToBothToothTargets": true,
+    "initialCandidateSHA256": "cc54b485a74768506384e710116ea0ac934ccd735cabea0578646795c6279546"
+  },
+  "regression": {
+    "initialSamples": 20,
+    "initialOuterPairs": 645,
+    "linkedSamples": 30,
+    "linkedOuterPairs": 0,
+    "transitionSamples": 27,
+    "transitionOuterPairs": 0,
+    "roundScanCandidatesPerSide": 64,
+    "roundScanAngles": [
+      5,
+      10,
+      14,
+      18
+    ],
+    "roundScanStrengths": [
+      0.5,
+      1
+    ],
+    "degenerateMax": 0,
+    "nonfiniteMax": 0,
+    "outsideBodyAndLowerTeethMax": 0,
+    "outsideFaceMax": 0,
+    "nodeMatched": 53,
+    "nodeRejected": 7,
+    "actualCyclesRenders": 12
+  },
+  "visual": "Horizontal and inverted V visibly differ from the W baseline. Round narrower but wider at top than ideal O. Linked lower teeth no longer protrude through skin in sampled renders.",
+  "limitations": [
+    "Right lower tooth loses cavity overlap at 16 and 18 degree round samples; some transition samples also lose cavity overlap. BVH overlap is not an attachment proof; diagnostic controller caps round at 14 degrees and closed profiles at 3 degrees. Ordinary FMC127 opening retains 18 degrees.",
+    "No complete 105 animation rerun, full local npm precheck, normals/PBR, continuous collision, dynamic body-face mixing, or production runtime binding.",
+    "No user acceptance of FMC128 yet."
+  ],
+  "artifact": {
+    "name": "FMC128-mouth-profile-regression.zip",
+    "bytes": 2079537,
+    "sha256": "db2407d5d826ab138322e35dedff52da1ffc23cc9a51793fb2877555fd520bef",
+    "members": 34,
+    "crcPassed": true,
+    "containsGLB": false
+  },
+  "codeCommit": "0e0d06ff745f89e55916630fffc48c68e6508ce2",
+  "next": "Verify tooth attachment/occlusion across mouth profiles and transitions, refine round outline only if needed; continue full expression library rather than repeat accepted eye/cheek art. Preserve FMC126 accepted visuals, D, run, four-claw and production baseline.",
+  "productionAdmitted": false
+}
