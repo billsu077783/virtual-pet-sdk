@@ -1,0 +1,26 @@
+// FMC133: body motion + emotion dynamics + physics constraints; one final pose.
+// The body provider evaluates a fresh pose. The physics provider only declares
+// validated contact protection; no new physics solver or second rig writer.
+import {createFmcController} from "./fmc132-controller.mjs";
+import {FMC128_SHA256} from "./fmc128-mouth-targets.mjs";
+import {resolveFmcOwnership} from "./fmc133-physics-policy.mjs";
+export function createFmcRuntime({binding,body,physics,controllerOptions}={}){
+ if(binding?.assetSHA256!==FMC128_SHA256||typeof binding.apply!=="function")throw new TypeError("exact FMC128 binding required");
+ if(typeof body?.sample!=="function"||typeof physics?.sample!=="function")throw new TypeError("body and physics providers required");
+ const expression=createFmcController(controllerOptions);
+ function advance(dt=0){
+  if(!Number.isFinite(dt)||dt<0||dt>60)throw new RangeError("dt in seconds must be in [0,60]");
+  const clock=expression.getClock(),time=clock.time+(clock.paused?0:dt);
+  const motion=body.sample(time);
+  if(!motion?.pose?.bones||!motion.pose.morphs)throw new TypeError("fresh body pose required");
+  // Providers are read-only synchronous functions. Physics sees the body's actual
+  // candidate and explicit contact metadata, not an emotion-specific clip name.
+  const constraints=physics.sample({time,motion});
+  const ownership=resolveFmcOwnership(motion.ownership??{},constraints);
+  const frame=expression.advance(dt,ownership);
+  return {time:frame.time,motion,expression:frame,physics:constraints,pose:binding.apply(motion.pose,frame)};
+ }
+ return Object.freeze({advance,sample:()=>advance(0),setEmotion:expression.setEmotion,
+   requestYawn:expression.requestYawn,pause:expression.pause,resume:expression.resume,
+   reset:expression.reset,getClock:expression.getClock});
+}

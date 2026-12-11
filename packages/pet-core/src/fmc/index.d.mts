@@ -12,7 +12,7 @@ export interface Frame {
 export interface Controller {
   setEmotion(name:Emotion,intensity?:number,duration?:number):boolean;
   requestYawn():boolean; advance(dt:number,ownership:Ownership):Frame; sample(ownership:Ownership):Frame;
-  pause():void; resume():void; reset():void;
+  pause():void; resume():void; reset():void; getClock():{time:number;paused:boolean};
 }
 export interface Pose {
   bones:Record<string,ArrayLike<number>>;
@@ -24,3 +24,18 @@ export const RIG_LAYOUT:Readonly<Record<string,readonly string[]>>;
 export const OWNED_BONES:readonly string[];
 export function createFmcController(options?:{seed?:number;autoBlink?:boolean;emotionPeriod?:number;breathPeriod?:number}):Controller;
 export function createFmcBinding(glb:Uint8Array|ArrayBuffer):Promise<{readonly assetSHA256:string;apply<T extends Pose>(base:T,frame:Frame):Omit<T,"bones"|"morphs"> & Pose}>;
+
+export type BodyOwnership = Omit<Ownership,"contact">;
+export interface PhysicsConstraints {contact:boolean;}
+export interface MotionSample<T extends Pose=Pose> {pose:T;ownership?:BodyOwnership;}
+export interface RuntimeFrame<T extends Pose=Pose> {
+ time:number;motion:MotionSample<T>;expression:Frame;physics:PhysicsConstraints;
+ pose:Omit<T,"bones"|"morphs"> & Pose;
+}
+export function resolveFmcOwnership(body:BodyOwnership|undefined,physics:PhysicsConstraints):Required<Ownership>;
+export function createFmcRuntime<T extends Pose>(options:{
+ binding:Awaited<ReturnType<typeof createFmcBinding>>;
+ body:{sample(time:number):MotionSample<T>};
+ physics:{sample(input:{time:number;motion:MotionSample<T>}):PhysicsConstraints};
+ controllerOptions?:Parameters<typeof createFmcController>[0];
+}):Omit<Controller,"advance"|"sample"> & {advance(dt?:number):RuntimeFrame<T>;sample():RuntimeFrame<T>};

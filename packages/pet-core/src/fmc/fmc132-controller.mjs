@@ -1,6 +1,7 @@
 // Experimental renderer-independent FMC runtime. Exact FMC128 only.
 import {dynamicExpression,EXPRESSIONS} from "./fmc130-dynamic.mjs";
 import {physiologyAtTime} from "./fmc131-physiology.mjs";
+import {normalizeLegacyOwnership,constrainExpression} from "./fmc133-physics-policy.mjs";
 import {FMC128_SHA256} from "./fmc128-mouth-targets.mjs";
 export {FMC128_SHA256,EXPRESSIONS};
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
@@ -55,16 +56,13 @@ export function createFmcController({seed=12345,autoBlink=true,emotionPeriod=2.4
    yawnStart=time;return true;
  }
  function sample(ownership){
-   if(!ownership||typeof ownership!=="object"||typeof ownership.contact!=="boolean")throw new TypeError("explicit contact ownership required");
-   const o={contact:ownership.contact,face:!!ownership.face,head:!!ownership.head,gaze:!!ownership.gaze,ear:!!ownership.ear,breath:!!ownership.breath};
+   const o=normalizeLegacyOwnership(ownership);
    const r=raw();
    const suppressed=[];
    if(yawnStart!==null&&(o.face||o.contact||round(r))){yawnStart=null;suppressed.push("yawn cancelled by ownership");}
    const blink=emotion==="sleep"||o.face?null:blinkStart;
    const result=physiologyAtTime(r,{seconds:time,blinkStart:blink,yawnStart,breathPeriod,protectHead:o.contact,breathOwned:o.breath});
-   if(o.contact||o.head){result.motion.head=[0,0,0];result.motion.neck=[0,0,0];}
-   if(o.contact||o.ear)result.motion.ear=0;
-   if(o.gaze)result.motion.gaze=[0,0];
+   constrainExpression(result,o);
    if(o.face)suppressed.push("face owned by body animation");
    if(o.contact)suppressed.push("contact protects head ears and breath");
    if(o.head)suppressed.push("head owned by body animation");
@@ -83,5 +81,5 @@ export function createFmcController({seed=12345,autoBlink=true,emotionPeriod=2.4
    if(yawnStart!==null&&time-yawnStart>=2.4)yawnStart=null;
    return sample(ownership);
  }
- return {setEmotion,requestYawn,advance,sample,pause(){paused=true;},resume(){paused=false;},reset(){rng=seed>>>0;time=0;paused=false;emotion="neutral";strength=1;change=null;blinkStart=null;yawnStart=null;nextBlink=gap();}};
+ return {setEmotion,requestYawn,advance,sample,getClock(){return {time,paused};},pause(){paused=true;},resume(){paused=false;},reset(){rng=seed>>>0;time=0;paused=false;emotion="neutral";strength=1;change=null;blinkStart=null;yawnStart=null;nextBlink=gap();}};
 }
