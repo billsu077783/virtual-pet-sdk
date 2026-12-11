@@ -1,0 +1,60 @@
+{
+  "id": "FMC125",
+  "status": "face-channel-combination-and-crescent-diagnostic-not-admitted",
+  "sourceSHA256": "a13f2eae7fe7443a4722c0c4430ffcd50ae9fe0a8a4317c8f7b9049ffc904d0c",
+  "candidate": {
+    "bytes": 37646600,
+    "sha256": "026269ca7f3361c007c923f1f81e92bad64f69a33cb99b136c0ebfe71874f7ad",
+    "secondBuildSameHash": true,
+    "originalBinaryPrefixUnchanged": true,
+    "clips": 105,
+    "newClips": 0,
+    "bodyTargets": 42,
+    "lidTargetsPerSide": 5,
+    "oldLidSamplerOutputsPaddedAndVerified": 42
+  },
+  "method": "Reuse existing 19 owned face weights only (indices 0..4,7..20), signed paired channels, separate eye lid interpolation, jaw 0..10 degrees. New upturned closed shape on each existing lid mesh (4 patches) with spherical latitude shift bounded .34 rad and radial normals, 5th weight zero for historical clips.",
+  "environment": {
+    "blender": "4.5.17 LTS",
+    "buildHash": "2f5ec98689b8",
+    "normalExit": [
+      0,
+      0
+    ],
+    "previousPrecheck": 48772685228,
+    "previousBlenderCI": 48772685249
+  },
+  "regression": {
+    "actualPoseSamplesBaseline": 50,
+    "actualPoseSamplesCandidate": 50,
+    "allOnDIdle": true,
+    "maxDegenerate": 0,
+    "maxNonfinite": 0,
+    "mainMeshOutsideOwnedFaceMax": 0,
+    "bodyWeightMaxDelta": 0,
+    "actualCyclesRenders": 18,
+    "vertexSphereClearanceSamples": 404,
+    "minVertexClearance": 0.0011944748151773155,
+    "minDoubleArea": 0.000044619111585502564,
+    "nodePresetIntensitySamples": 2020
+  },
+  "visual": "Visible upturned closed seam; lower eyelid pink transition excessive; angry/sad profiles too similar; mouth shape variety and larger opening not accepted.",
+  "artifact": {
+    "name": "FMC125-expression-regression.zip",
+    "bytes": 4186441,
+    "sha256": "25beca665e91f92260f245ccd9a72c49295732eece3ee13895b828382b4bbdaa",
+    "members": 37,
+    "crcPassed": true,
+    "containsGLB": false
+  },
+  "codeCommit": "cb0ea10599fa2a53dffa22548d7b8f03324900da",
+  "limitations": [
+    "No complete 105 clip re-run or continuous collision certification",
+    "No live runtime binding or dynamic body-face mix",
+    "No complete local npm precheck",
+    "Crescent diagnostic only; no user visual approval",
+    "No production replacement"
+  ],
+  "next": "Continue FMC04A lid visual transition, 04B stronger brow/cheek and corner geometry, 04C distinct lip shape and jaw range; preserve old D/run and four-claw candidate.",
+  "productionAdmitted": false
+}
