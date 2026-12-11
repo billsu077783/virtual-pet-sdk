@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {ASSET_SHA,sampleIdlePaw as sample} from '../tools/assets/fmc118-idle-paw.mjs';
+const at=(variant,weight)=>sample({assetSha:ASSET_SHA,variant,weight,idleOwned:true});
+test('diagnostic only when idle owns pose',()=>{assert.deepEqual(sample({assetSha:ASSET_SHA}),{active:false,admitted:false});assert.throws(()=>sample({assetSha:'bad'}));assert.throws(()=>sample({assetSha:ASSET_SHA,variant:'four'}));});
+test('bounded mirrored quaternion and curl at all inspected interpolation samples',()=>{for(const variant of ['D','E'])for(const weight of [0,.25,.5,.75,1]){const r=at(variant,weight),a=r.wrist.R26H_posX_wrist,b=r.wrist.R26H_negX_wrist;assert.ok(Math.abs(Math.hypot(...a)-1)<1e-12);assert.deepEqual(b,[a[0],-a[1],-a[2],a[3]]);assert.equal(r.curl.FMC_posX_paw_curl,.3*weight);assert.equal(r.admitted,false);}});
+test('zero weight retains exact base orientation and invalid inputs reject',()=>{assert.deepEqual(at('D',0),at('E',0));for(const weight of [-1,1.01,NaN,Infinity])assert.throws(()=>at('D',weight));});
