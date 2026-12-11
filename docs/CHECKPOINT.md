@@ -327,3 +327,6 @@ User-authorized representative subset (40 clips, 65 removed). Use explicit fmc14
 
 ## FMC145 diagnostic checkpoint
 FMC144 exact 40-clip asset remains unchanged. Explicit bounded tail impulse on stable Idle/walk; see FMC145_TAIL_INERTIA.md. No production or visual admission.
+
+## FMC146 diagnostic checkpoint
+FMC144 unchanged. Optional normalized host velocity input to existing bounded tail inertia; no real sensor or contact elasticity admission. See FMC146_HOST_MOTION_INPUT.md.

@@ -49,7 +49,7 @@ export async function createFmcThreePlayer(glb,{controllerOptions,assetProfile="
   const motion=withPostureRoutes(createMotionTimeline(bridge),bridge);
   runtime=createFmcRuntime({binding,controllerOptions,body:{sample:motion.sample},physics:{sample({time}){const contact=motion.contact();return {contact,tailInertia:tailInertiaEligible(motion.state(time),contact)};}}});
   const check=()=>{if(disposed)throw new Error("player disposed");};
-  function advance(dt=0){check();const frame=runtime.advance(dt);bridge.apply(frame.pose);scene.updateMatrixWorld(true);return frame;}
+  function advance(dt=0,input){check();const frame=runtime.advance(dt,input);bridge.apply(frame.pose);scene.updateMatrixWorld(true);return frame;}
   function play(name,options){check();motion.play(name,options,runtime.getClock().time);return advance(0);}
   function reset(){check();runtime.reset();motion.reset();return advance(0);}
   function dispose(){if(disposed)return;disposed=true;bridge.dispose();releaseHidden();release();}

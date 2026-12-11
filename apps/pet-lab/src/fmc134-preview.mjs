@@ -18,7 +18,7 @@ function frame(now){
  raf=0;if(dead||lost||document.hidden)return;
  try{
   const dt=last?Math.min((now-last)/1000,.05):0;last=now;
-  if(player){const f=player.advance(dt),motion=player.getMotionState();el("telemetry").textContent=`时间 ${f.time.toFixed(2)}s · ${f.expression.emotion} · ${f.expression.suppressed.join(" / ")||"自由叠加"} · ${motion.posture??motion.name}${motion.phase?" / "+motion.phase:""}${motion.queuedPosture?" → "+motion.queuedPosture:""}`;}
+  if(player){const input=el("hostVelocityEnabled").checked?{lateralVelocity:Number(el("hostVelocity").value)}:undefined;const f=player.advance(dt,input),motion=player.getMotionState();el("telemetry").textContent=`时间 ${f.time.toFixed(2)}s · ${f.expression.emotion} · ${f.expression.suppressed.join(" / ")||"自由叠加"} · ${motion.posture??motion.name}${motion.phase?" / "+motion.phase:""}${motion.queuedPosture?" → "+motion.queuedPosture:""}`;}
   controls.update();renderer.render(scene,camera);
  }catch(e){message(e);player?.pause();last=0;return;}
  raf=requestAnimationFrame(frame);

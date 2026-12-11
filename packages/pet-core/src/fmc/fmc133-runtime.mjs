@@ -6,11 +6,13 @@ import {isFmcAssetSHA256} from "./fmc143-asset-profile.mjs";
 import {resolveFmcSupport,applyFmcSupport} from "./fmc136-support.mjs";
 import {resolveFmcOwnership} from "./fmc133-physics-policy.mjs";
 import {createTailInertia} from "./fmc145-tail-inertia.mjs";
+import {createTailMotionInput,validateMotionInput} from "./fmc146-motion-input.mjs";
 export function createFmcRuntime({binding,body,physics,controllerOptions}={}){
  if(!isFmcAssetSHA256(binding?.assetSHA256)||typeof binding.apply!=="function")throw new TypeError("exact diagnostic binding required");
  if(typeof body?.sample!=="function"||typeof physics?.sample!=="function")throw new TypeError("body and physics providers required");
- const expression=createFmcController(controllerOptions),tail=createTailInertia();
- function advance(dt=0){
+ const expression=createFmcController(controllerOptions),tail=createTailInertia(),motionInput=createTailMotionInput();
+ function advance(dt=0,input){
+  const velocity=validateMotionInput(input);
   if(!Number.isFinite(dt)||dt<0||dt>60)throw new RangeError("dt in seconds must be in [0,60]");
   const clock=expression.getClock(),time=clock.time+(clock.paused?0:dt);
   const motion=body.sample(time);
@@ -22,9 +24,12 @@ export function createFmcRuntime({binding,body,physics,controllerOptions}={}){
   const support=resolveFmcSupport(motion,supportConstraints);
   const ownership=resolveFmcOwnership(motion.ownership??{},{contact:constraints.contact});
   const frame=expression.advance(dt,ownership);
-  return {time:frame.time,motion,expression:frame,physics:constraints,pose:tail.apply(applyFmcSupport(binding.apply(motion.pose,frame),support),frame.time,allowed===true&&!constraints.contact)};
+  const eligible=allowed===true&&!constraints.contact;
+  const pose=tail.apply(applyFmcSupport(binding.apply(motion.pose,frame),support),frame.time,eligible);
+  motionInput.observe({time:frame.time,velocity,allowed:eligible,paused:clock.paused,advanced:!clock.paused&&dt>0},strength=>tail.request(strength,frame.time,clock.paused));
+  return {time:frame.time,motion,expression:frame,physics:constraints,pose};
  }
  return Object.freeze({advance,sample:()=>advance(0),setEmotion:expression.setEmotion,
-   requestYawn:expression.requestYawn,pause:expression.pause,resume:expression.resume,
-   reset(){expression.reset();tail.reset();},requestTailImpulse(strength){const c=expression.getClock();return tail.request(strength,c.time,c.paused);},getClock:expression.getClock});
+   requestYawn:expression.requestYawn,pause(){expression.pause();motionInput.reset();},resume:expression.resume,
+   reset(){expression.reset();tail.reset();motionInput.reset();},requestTailImpulse(strength){const c=expression.getClock();return tail.request(strength,c.time,c.paused);},getClock:expression.getClock});
 }

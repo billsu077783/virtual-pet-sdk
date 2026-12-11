@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {createFmcRuntime,FMC128_SHA256} from '../packages/pet-core/src/fmc/index.mjs';
+import {TAIL_BONES} from '../packages/pet-core/src/fmc/fmc145-tail-inertia.mjs';
+const pose={bones:Object.fromEntries(TAIL_BONES.map(n=>[n,[0,0,0,1]])),morphs:{dragon_mesh:Array(49).fill(0)}};
+let contact=false,allowed=true;
+const p=createFmcRuntime({binding:{assetSHA256:FMC128_SHA256,apply:base=>base},body:{sample:()=>({pose})},physics:{sample:()=>({contact,tailInertia:allowed})},controllerOptions:{autoBlink:false}});
+const frame=v=>p.advance(.02,{lateralVelocity:v}),unchanged=f=>assert.deepEqual(f.pose,pose);
+unchanged(frame(0));unchanged(frame(.2));assert.notDeepEqual(frame(.2).pose,pose);
+p.pause();const frozen=p.sample();assert.deepEqual(p.advance(.5,{lateralVelocity:-1}),frozen);p.resume();
+contact=true;unchanged(frame(-1));contact=false;unchanged(frame(1));unchanged(frame(1));
+p.reset();unchanged(frame(0));p.advance(.3,{lateralVelocity:1});unchanged(frame(1));
+const clock=p.getClock();assert.throws(()=>frame(2));assert.deepEqual(p.getClock(),clock);
+allowed=false;unchanged(frame(-1));allowed=true;unchanged(frame(1));unchanged(frame(1));
+p.reset();unchanged(frame(0));unchanged(frame(.2));assert.notDeepEqual(frame(.2).pose,pose);p.advance(2);unchanged(p.sample());
+console.log('FMC146 runtime integration: clock, explicit telemetry, eligibility, pause/reset and gap passed');

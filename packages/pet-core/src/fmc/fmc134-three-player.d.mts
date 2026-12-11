@@ -1,10 +1,10 @@
 import type {Group} from "three";
-import type {BodyOwnership,Controller,Pose,RuntimeFrame,PostureId,PostureOptions,FmcAssetProfile} from "./index.mjs";
+import type {BodyOwnership,Controller,Pose,RuntimeFrame,PostureId,PostureOptions,FmcAssetProfile,FmcMotionInput} from "./index.mjs";
 export interface ThreeMotionOptions {loop?:boolean;speed?:number;transition?:number;ownership?:BodyOwnership;contact:boolean;}
 export interface ThreePose extends Pose {translations:Record<string,ArrayLike<number>>;scales:Record<string,ArrayLike<number>>;}
 export interface FmcThreePlayer {
  scene:Group;clips:{name:string;duration:number}[];
- advance(dt?:number):RuntimeFrame<ThreePose>;play(name:string,options:ThreeMotionOptions):RuntimeFrame<ThreePose>;
+ advance(dt?:number,input?:FmcMotionInput):RuntimeFrame<ThreePose>;play(name:string,options:ThreeMotionOptions):RuntimeFrame<ThreePose>;
  playPosture(id:PostureId,options?:PostureOptions):RuntimeFrame<ThreePose>;
  /** Returns true only if the authored exit was advanced; also cancels any queued posture. */
  exitPosture():boolean;
