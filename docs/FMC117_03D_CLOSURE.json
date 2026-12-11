@@ -1,0 +1,125 @@
+{
+  "stage": "03D",
+  "status": "limited_foundation_candidate_closure",
+  "variants": [
+    {
+      "id": "FMC97",
+      "integerFrames": 51,
+      "halfFrames": 101,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "newRegionalPeak": 0,
+      "scope": "previous checkpoint report rechecked"
+    },
+    {
+      "id": "FMC98",
+      "integerFrames": 151,
+      "halfFrames": 301,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "newRegionalPeak": 0,
+      "scope": "previous checkpoint report rechecked"
+    },
+    {
+      "id": "FMC100",
+      "integerFrames": 93,
+      "halfFrames": 185,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "newRegionalPeak": 0,
+      "scope": "previous checkpoint report rechecked"
+    },
+    {
+      "id": "FMC101",
+      "integerFrames": 149,
+      "halfFrames": 297,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "newRegionalPeak": 0,
+      "scope": "previous checkpoint report rechecked"
+    },
+    {
+      "id": "FMC102",
+      "integerFrames": 81,
+      "halfFrames": 161,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "newRegionalPeak": 0,
+      "scope": "previous checkpoint report rechecked"
+    },
+    {
+      "id": "FMC103",
+      "integerFrames": 119,
+      "halfFrames": 237,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "newRegionalPeak": 0,
+      "scope": "previous checkpoint report rechecked"
+    },
+    {
+      "id": "FMC114",
+      "integerFrames": 101,
+      "halfFrames": 201,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "newRegionalPeak": 0,
+      "scope": "previous checkpoint report rechecked"
+    },
+    {
+      "id": "FMC117",
+      "integerFrames": 101,
+      "halfFrames": 201,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "newRegionalPeak": 0,
+      "scope": "fresh replay"
+    }
+  ],
+  "totals": {
+    "integerFrames": 846,
+    "halfFrames": 1684
+  },
+  "runningFrozen": "FMC114 user visual basically accepted; FMC112 metric reference retained",
+  "newHug": {
+    "sourceSHA": "d9cce5c7eb2aa8622c96275e1de3fc1eee8e14fad084160075c1ccaee1f2e6d1",
+    "correctedSHA": "cca5dee0e5d452ecbd8f081dce113d0b3a347ef542964858cc1977428e03d6c4",
+    "assetBytes": 50451992,
+    "oldPeak": 224,
+    "newPeak": 96,
+    "cpuHugFrames": 51,
+    "unchangedRaiseFrames": 51,
+    "soleReportIdentical": true,
+    "bakedSupplementWeightMaxError": 2.6490953208835322e-8
+  },
+  "handoff": {
+    "offsets": [
+      0.25,
+      0.4,
+      0.6
+    ],
+    "samplesPerPath": 101,
+    "allPathsClearSamples": 303,
+    "nearHoldSamples": 21,
+    "holdDuration": 0.4,
+    "selectedOffset": 0.4,
+    "minOtherClearance": 0.011205092072486877,
+    "correctedWristGapMaxDifference": 0,
+    "contactCertified": false,
+    "externallyDriven": true
+  },
+  "nodeTests": 6,
+  "productionAdmitted": false,
+  "deferred": [
+    "Arbitrary actual pickup/hold/release, anatomical palm contact and force closure, actual event routing: FMC-02",
+    "Arbitrary blended poses, full continuous collision, NORMAL/TANGENT/PBR: FMC-01/02",
+    "Formal asset integration and size optimization: FMC-03"
+  ],
+  "next": "04 facial expression and recognizability",
+  "artifact": {
+    "name": "FMC117-03D-closure-regression.zip",
+    "size": 3387068,
+    "sha256": "6ab2df0db2b2624744f27fe24880bb34e6ef89b7912ca4308b75b508a74b26be",
+    "members": 77,
+    "fullGLBIncluded": false
+  }
+}
