@@ -1,5 +1,5 @@
 import type {Group} from "three";
-import type {BodyOwnership,Controller,Pose,RuntimeFrame,PostureId,PostureOptions} from "./index.mjs";
+import type {BodyOwnership,Controller,Pose,RuntimeFrame,PostureId,PostureOptions,FmcAssetProfile} from "./index.mjs";
 export interface ThreeMotionOptions {loop?:boolean;speed?:number;transition?:number;ownership?:BodyOwnership;contact:boolean;}
 export interface ThreePose extends Pose {translations:Record<string,ArrayLike<number>>;scales:Record<string,ArrayLike<number>>;}
 export interface FmcThreePlayer {
@@ -14,4 +14,4 @@ export interface FmcThreePlayer {
  setEmotion:Controller["setEmotion"];requestYawn:Controller["requestYawn"];
  pause():void;resume():void;getClock:Controller["getClock"];
 }
-export function createFmcThreePlayer(glb:Uint8Array|ArrayBuffer,options?:{controllerOptions?:{seed?:number;autoBlink?:boolean;emotionPeriod?:number;breathPeriod?:number}}):Promise<FmcThreePlayer>;
+export function createFmcThreePlayer(glb:Uint8Array|ArrayBuffer,options?:{assetProfile?:FmcAssetProfile;controllerOptions?:{seed?:number;autoBlink?:boolean;emotionPeriod?:number;breathPeriod?:number}}):Promise<FmcThreePlayer>;

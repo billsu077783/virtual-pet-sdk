@@ -2,11 +2,11 @@
 // The body provider evaluates a fresh pose; Physics may resolve explicit
 // regional pressure correctives. No full physics solver or second rig writer.
 import {createFmcController} from "./fmc132-controller.mjs";
-import {FMC128_SHA256} from "./fmc128-mouth-targets.mjs";
+import {isFmcAssetSHA256} from "./fmc143-asset-profile.mjs";
 import {resolveFmcSupport,applyFmcSupport} from "./fmc136-support.mjs";
 import {resolveFmcOwnership} from "./fmc133-physics-policy.mjs";
 export function createFmcRuntime({binding,body,physics,controllerOptions}={}){
- if(binding?.assetSHA256!==FMC128_SHA256||typeof binding.apply!=="function")throw new TypeError("exact FMC128 binding required");
+ if(!isFmcAssetSHA256(binding?.assetSHA256)||typeof binding.apply!=="function")throw new TypeError("exact diagnostic binding required");
  if(typeof body?.sample!=="function"||typeof physics?.sample!=="function")throw new TypeError("body and physics providers required");
  const expression=createFmcController(controllerOptions);
  function advance(dt=0){

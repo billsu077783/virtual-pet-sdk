@@ -1,4 +1,4 @@
-// FMC134 Three.js host adapter. Experimental; exact private FMC128 only.
+// FMC134 Three.js host adapter. Experimental; pinned private asset profiles only.
 import {AnimationMixer} from "three";
 import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
 import {clone} from "three/addons/utils/SkeletonUtils.js";
@@ -7,12 +7,12 @@ import {createFmcRuntime} from "./fmc133-runtime.mjs";
 import {createMotionTimeline} from "./fmc135-motion.mjs";
 import {withPostureRoutes} from "./fmc141-posture.mjs";
 import {createThreePoseBridge} from "./fmc134-three-bridge.mjs";
-export async function createFmcThreePlayer(glb,{controllerOptions}={}){
+export async function createFmcThreePlayer(glb,{controllerOptions,assetProfile="fmc128"}={}){
  const source=glb instanceof Uint8Array?glb:glb instanceof ArrayBuffer?new Uint8Array(glb):null;
  if(!source)throw new TypeError("GLB bytes required");
  // Copy once: asset verified and loaded from the same immutable snapshot.
  const bytes=source.slice();
- const binding=await createFmcBinding(bytes);
+ const binding=await createFmcBinding(bytes,{assetProfile});
  const n=new DataView(bytes.buffer).getUint32(12,true);
  const json=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+n)));
  const loaded=await new GLTFLoader().parseAsync(bytes.buffer,"");

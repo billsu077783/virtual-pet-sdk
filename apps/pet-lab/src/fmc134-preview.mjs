@@ -46,14 +46,14 @@ try{
 }catch(e){message(e);}
 el("file").addEventListener("change",async()=>{
  const file=el("file").files?.[0];if(!file||!renderer||dead)return;
- const token=++generation;message("正在校验并加载模型…");
+ const token=++generation,assetProfile=el("assetProfile").value;message("正在校验并加载模型…");
  let candidate=null;
  try{
-  candidate=await createFmcThreePlayer(await file.arrayBuffer());
+  candidate=await createFmcThreePlayer(await file.arrayBuffer(),{assetProfile});
   if(dead||token!==generation){candidate.dispose();return;}
   player?.dispose();player=candidate;candidate=null;scene.add(player.scene);
   setOptions(el("clip"),player.clips.map(c=>c.name));el("clip").value="FMC119_Idle_D";el("contact").checked=false;el("preserve").checked=true;
-  fit(player.scene);message(`精确资产已加载 · ${player.clips.length} 段动作`);schedule();
+  fit(player.scene);message(`精确资产 ${assetProfile} 已加载 · ${player.clips.length} 段动作`);schedule();
  }catch(e){candidate?.dispose();if(token===generation)message(e);}
 });
 el("clip").addEventListener("change",()=>{el("contact").checked=true;});

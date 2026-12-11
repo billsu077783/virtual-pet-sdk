@@ -1,5 +1,5 @@
 // Exact asset gate and pure local-pose binding for FMC132.
-import {FMC128_SHA256} from "./fmc128-mouth-targets.mjs";
+import {verifyFmcAsset} from "./fmc143-asset-profile.mjs";
 export const RIG_LAYOUT=Object.freeze({"dragon_mesh":["jawCorrectHalf","jawCorrectFull","noseScrunch","nostrilPlus","nostrilMinus","FMC01_corrective_92","FMC01_corrective_95","FMC_negX_browUp","FMC_negX_browDown","FMC_negX_cornerUp","FMC_negX_cornerDown","FMC_negX_cheekPuff","FMC_negX_cheekLift","FMC_posX_browUp","FMC_posX_browDown","FMC_posX_cornerUp","FMC_posX_cornerDown","FMC_posX_cheekPuff","FMC_posX_cheekLift","FMC_lipRound","FMC_lipWide","FMC_posX_paw_curl","FMC_posX_paw_extend","FMC_negX_paw_curl","FMC_negX_paw_extend","FMC_breath","FMC_crouchSupport","FMC_straightRound","FMC65_supine_F2","FMC69_contact_supine","FMC69_contact_side","FMC69_contact_prone","FMC70_supineLumbar","FMC70_sideHeadChest","FMC107_raise_8","FMC107_raise_16","FMC107_raise_25","FMC107_hug_8","FMC107_hug_16","FMC107_hug_25","FMC117_hug_16","FMC117_hug_25","FMC126_negX_broadPuff","FMC126_posX_broadPuff","FMC126_negX_frown","FMC126_posX_frown","FMC128_mouthLine","FMC128_mouthInvertedV","FMC128_mouthRound"],"lid_overlay_+1":["blink25","blink50","blink75","blink100","FMC125_smileCrescent"],"lid_overlay_-1":["blink25","blink50","blink75","blink100","FMC125_smileCrescent"],"lower_tooth_L":["FMC127_lowerToothClearance","FMC128_roundTooth"],"lower_tooth_R":["FMC128_roundTooth"],"tongue":["FMC_tongue_up","FMC_tongue_down","FMC_tongue_left","FMC_tongue_right"]});
 for(const names of Object.values(RIG_LAYOUT))Object.freeze(names);
 export const OWNED_BONES=Object.freeze(["jaw_probe","head_probe","neck_probe","posX_eye_probe","negX_eye_probe","posX_ear","negX_ear"]);
@@ -14,11 +14,9 @@ function mul(a,b){const [x,y,z,w]=a,[X,Y,Z,W]=b;return [w*X+x*W+y*Z-z*Y,w*Y-x*Z+
 function norm(q){const n=Math.hypot(...q);if(!(n>1e-8))throw new RangeError("invalid quaternion");return q.map(x=>x/n);}
 function axis(i,degrees){if(!Number.isFinite(degrees))throw new RangeError("invalid degrees");const a=degrees*Math.PI/360,q=[0,0,0,Math.cos(a)];q[i]=Math.sin(a);return q;}
 function offset(q,a){return norm(mul(norm(q),mul(mul(axis(0,a[0]),axis(1,a[1])),axis(2,a[2]))));}
-export async function createFmcBinding(glb){
+export async function createFmcBinding(glb,{assetProfile="fmc128"}={}){
  const bytes=glb instanceof Uint8Array?glb:glb instanceof ArrayBuffer?new Uint8Array(glb):null;
- if(!bytes||bytes.byteLength!==38378908)throw new RangeError("FMC128 asset size mismatch");
- const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");
- if(digest!==FMC128_SHA256)throw new RangeError("FMC128 asset SHA mismatch");
+ const digest=await verifyFmcAsset(bytes,assetProfile);
  const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),n=d.getUint32(12,true);
  if(d.getUint32(0,true)!==0x46546c67||d.getUint32(4,true)!==2||d.getUint32(8,true)!==bytes.byteLength||d.getUint32(16,true)!==0x4e4f534a||n>bytes.length-20)throw new RangeError("invalid GLB");
  const j=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+n)));

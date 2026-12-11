@@ -1,4 +1,4 @@
-/** Experimental FMC128-only runtime. No production/renderer admission. */
+/** Experimental exact FMC128/FMC140 diagnostic runtime. No production/renderer admission. */
 export type Emotion = 'neutral'|'happy'|'laugh'|'squintSmile'|'sad'|'aggrieved'|'disdain'|'angry'|'fierce'|'clingy'|'shy'|'enjoyment'|'thinking'|'confused'|'dizzy'|'sleepy'|'sleep'|'surprised';
 export interface Ownership { contact:boolean; face?:boolean; head?:boolean; gaze?:boolean; ear?:boolean; breath?:boolean; }
 export interface Frame {
@@ -23,7 +23,9 @@ export const FMC128_SHA256:string;
 export const RIG_LAYOUT:Readonly<Record<string,readonly string[]>>;
 export const OWNED_BONES:readonly string[];
 export function createFmcController(options?:{seed?:number;autoBlink?:boolean;emotionPeriod?:number;breathPeriod?:number}):Controller;
-export function createFmcBinding(glb:Uint8Array|ArrayBuffer):Promise<{readonly assetSHA256:string;apply<T extends Pose>(base:T,frame:Frame):Omit<T,"bones"|"morphs"> & Pose}>;
+export type FmcAssetProfile = 'fmc128'|'fmc140';
+export const FMC_ASSET_PROFILES:Readonly<Record<FmcAssetProfile,Readonly<{bytes:number;sha256:string}>>>;
+export function createFmcBinding(glb:Uint8Array|ArrayBuffer,options?:{assetProfile?:FmcAssetProfile}):Promise<{readonly assetSHA256:string;apply<T extends Pose>(base:T,frame:Frame):Omit<T,"bones"|"morphs"> & Pose}>;
 
 export type BodyOwnership = Omit<Ownership,"contact">;
 export type SupportRegion = "supine"|"side"|"prone";

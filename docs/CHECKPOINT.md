@@ -318,3 +318,6 @@ FMC128/FMC140 exact private GLBs unchanged; see FMC140_LOSSLESS_ASSET.md and FMC
 
 ## FMC142 diagnostic checkpoint
 FMC128 and FMC140 unchanged; see FMC142_POSTURE_LIFECYCLE.md for Motion indefinite hold, scheduled release and queued switch. Private regression pack is CPU-only evidence. FMC114 recovery and visual admission still pending.
+
+## FMC143 diagnostic checkpoint
+FMC128 default and FMC140 lossless compact explicit experimental profile; both exact SHA pins retained. All 105 clips retained; 19 named dependencies, 86 historical raw playback entries. See FMC143_ASSET_PROFILES_INVENTORY.md. No production admission or asset pruning.
