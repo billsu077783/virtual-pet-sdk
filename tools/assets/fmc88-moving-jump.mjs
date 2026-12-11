@@ -1,4 +1,5 @@
 // FMC88 finite moving jump diagnostics. Not a runtime locomotion or collision solver.
+import {sampleLandingFeedback} from './fmc87-jump-targets.mjs';
 const configs={
  walk:{frames:[0,16,28,42,54,66,80],z:[0,.04,.115,.31,.405,.46,.48],v:[0,.13,.21,.21,.16,.09,0],steps:{posX:[[0,16,.08,.045],[28,42,.31,.15],[42,54,.45,.045],[66,80,.48,.035]],negX:[[16,28,.15,.045],[28,42,.38,.15],[54,66,.48,.045]]},height:.12,impact:.55},
  run:{frames:[0,12,22,36,46,56,68],z:[0,.05,.14,.37,.48,.55,.58],v:[0,.19,.29,.29,.23,.12,0],steps:{posX:[[0,12,.10,.06],[19,22,.10,.035],[22,36,.39,.173],[46,56,.58,.065]],negX:[[12,22,.18,.065],[22,36,.43,.173],[36,46,.52,.065],[56,68,.58,.04]]},height:.145,impact:.70}
@@ -25,8 +26,8 @@ export function sampleMovingJump({mode,time,restAnkles,offset=0}){
   if(on)support.push(s);
   const a=restAnkles[s];feet[s]={world:[a[0],a[1]+lift,a[2]+offset+target],yaw:0};
  }
- const weight=p===3&&support.length?c.impact*env:0;
+ const landing=p===3?sampleLandingFeedback({elapsed:(t-fs[p])/25,duration:dur,impact:c.impact,contact:support.length>0}):null;
  return {root:[0,y,offset+z],rootYaw:0,feet,support,flight:support.length===0,
   bodyDegrees:{spinePitch:sign*3*env,chestPitch:sign*2*env,headPitch:-sign*2*env,tailBasePitch:-sign*6*env,tailMidPitch:-sign*3*env,shoulderPosX:-sign*6*env,shoulderNegX:-sign*6*env},
-  physicalRequests:weight>0?{landing:{weight,rootCompression:.06*weight,active:true,admitted:false}}:{},admitted:false};
+  physicalRequests:landing?.active?{landing}:{},admitted:false};
 }
