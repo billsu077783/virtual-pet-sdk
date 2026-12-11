@@ -1,0 +1,68 @@
+import * as T from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {createFmcThreePlayer} from "@virtual-pet/core/fmc-three-experimental";
+import {EXPRESSIONS} from "@virtual-pet/core/fmc-experimental";
+const el=id=>document.getElementById(id),status=el("status"),stage=el("stage");
+let player=null,renderer,controls,observer,raf=0,last=0,generation=0,dead=false,lost=false;
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.01,100);
+scene.add(new T.HemisphereLight(0xfff8e9,0x799b94,2.1));
+for(const [color,intensity,pos] of [[0xfff3df,3,[-3,5,4]],[0xd3efff,1.5,[3,3,-4]]]){
+ const l=new T.DirectionalLight(color,intensity);l.position.set(...pos);scene.add(l);
+}
+const message=e=>{status.textContent=e instanceof Error?e.message:String(e);};
+const guard=fn=>()=>{if(!player)return;try{fn();}catch(e){message(e);}};
+const setOptions=(select,items)=>{select.replaceChildren(...items.map(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;return o;}));};
+setOptions(el("emotion"),EXPRESSIONS);
+function resize(){if(!renderer||lost)return;const w=stage.clientWidth,h=stage.clientHeight;if(w&&h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}}
+function frame(now){
+ raf=0;if(dead||lost||document.hidden)return;
+ try{
+  const dt=last?Math.min((now-last)/1000,.05):0;last=now;
+  if(player){const f=player.advance(dt);el("telemetry").textContent=`时间 ${f.time.toFixed(2)}s · ${f.expression.emotion} · ${f.expression.suppressed.join(" / ")||"自由叠加"}`;}
+  controls.update();renderer.render(scene,camera);
+ }catch(e){message(e);player?.pause();last=0;return;}
+ raf=requestAnimationFrame(frame);
+}
+function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}
+function schedule(){if(!dead&&!lost&&!document.hidden&&!raf&&renderer){last=0;raf=requestAnimationFrame(frame);}}
+function fit(object){
+ object.updateMatrixWorld(true);const box=new T.Box3().setFromObject(object,true),center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3());
+ const radius=Math.max(size.length(),.1),dist=radius*1.8;
+ camera.position.copy(center).add(new T.Vector3(0,radius*.18,dist));
+ camera.near=Math.max(.001,radius*.002);camera.far=radius*100;camera.updateProjectionMatrix();
+ controls.target.copy(center);controls.update();
+}
+function applyMotion(){
+ const ownership=el("preserve").checked?{face:true,head:true,gaze:true,ear:true,breath:true}:{};
+ player.play(el("clip").value,{speed:Number(el("speed").value),loop:el("loop").checked,ownership,contact:el("contact").checked});
+}
+try{
+ renderer=new T.WebGLRenderer({alpha:false,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setClearColor(0xdfe8e4);
+ renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;
+ stage.append(renderer.domElement);camera.position.set(0,1,4);controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
+ observer=new ResizeObserver(resize);observer.observe(stage);resize();schedule();
+ renderer.domElement.addEventListener("webglcontextlost",e=>{e.preventDefault();lost=true;stop();message("WebGL 上下文丢失，已暂停；恢复后可继续。");});
+ renderer.domElement.addEventListener("webglcontextrestored",()=>{lost=false;resize();schedule();});
+}catch(e){message(e);}
+el("file").addEventListener("change",async()=>{
+ const file=el("file").files?.[0];if(!file||!renderer||dead)return;
+ const token=++generation;message("正在校验并加载模型…");
+ let candidate=null;
+ try{
+  candidate=await createFmcThreePlayer(await file.arrayBuffer());
+  if(dead||token!==generation){candidate.dispose();return;}
+  player?.dispose();player=candidate;candidate=null;scene.add(player.scene);
+  setOptions(el("clip"),player.clips.map(c=>c.name));el("clip").value="FMC119_Idle_D";el("contact").checked=false;el("preserve").checked=true;
+  fit(player.scene);message(`精确资产已加载 · ${player.clips.length} 段动作`);schedule();
+ }catch(e){candidate?.dispose();if(token===generation)message(e);}
+});
+el("clip").addEventListener("change",()=>{el("contact").checked=true;});
+el("play").addEventListener("click",guard(applyMotion));
+el("express").addEventListener("click",guard(()=>{if(!player.setEmotion(el("emotion").value,Number(el("strength").value)))message("哈欠期间暂不切换情绪");}));
+el("yawn").addEventListener("click",guard(()=>{if(!player.requestYawn())message("当前情绪或过渡不允许哈欠");}));
+el("pause").addEventListener("click",guard(()=>player.pause()));
+el("resume").addEventListener("click",guard(()=>{player.resume();schedule();}));
+el("reset").addEventListener("click",guard(()=>{player.reset();el("clip").value="FMC119_Idle_D";el("preserve").checked=true;el("contact").checked=false;el("speed").value="1";el("loop").checked=true;el("emotion").value="neutral";el("strength").value="1";schedule();}));
+document.addEventListener("visibilitychange",()=>document.hidden?stop():schedule());
+window.addEventListener("pagehide",e=>{stop();if(e.persisted)return;dead=true;generation++;observer?.disconnect();controls?.dispose();player?.dispose();renderer?.dispose();renderer?.domElement.remove();});
+window.addEventListener("pageshow",schedule);

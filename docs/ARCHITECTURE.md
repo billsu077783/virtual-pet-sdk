@@ -50,3 +50,5 @@ Three.js 0.180.0 / TypeScript 5.8.3 / Vite 6.3.5 / Node 22。固定初始版本�
 每帧共享时钟：采样新身体基姿态 -> 读取物理约束 -> 生成/裁剪情绪动态 -> 统一姿态求解（必要时最终物理修正） -> 单次绑定 Rig -> 渲染。最终写入者唯一，禁止把上帧已经叠加的结果重新当身体基姿态。身体所有权与物理约束必须独立声明，安全保护优先。身体、情绪和物理可以独立测试/配置，但共用角色契约和时间轴，不新增无实际需求的引擎或独立包。
 
 FMC133 首步：在原实验子路径新增 createFmcRuntime、resolveFmcOwnership 与显式 body/physics provider，复用原情绪/生理求解器和精确GLB绑定，提取接触策略，旧接口兼容。当前 physics provider 仅声明 contact，不是碰撞、重力或接触求解器；body provider 尚由宿主提供实际动作采样，不等同于完成动作调度器。现有 Three.js 渲染器、正式 createPet 和默认资产不替换，待实际渲染适配及人工验收。详见 FMC133_THREE_SYSTEM_RUNTIME.md。
+
+FMC134 新增 Three.js 宿主实验适配器，隔离隐藏 Motion Rig 与可见最终 Rig；仅为 ADR-004 的下游实现，不新增顶层系统。私有本地文件预览与实际 Three/浏览器门禁见 FMC134_THREE_ADAPTER.md。
