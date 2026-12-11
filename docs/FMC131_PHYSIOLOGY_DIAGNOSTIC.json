@@ -1,0 +1,66 @@
+{
+  "id": "FMC131",
+  "status": "physiology-compatible-transition-diagnostic-not-production-admitted",
+  "sourceSHA256": "fc6d8847a9ba63ec553038af373957839a8451478d20be288fa414b10ebee28a",
+  "sourceBytes": 38378908,
+  "assetModified": false,
+  "newClips": 0,
+  "environment": {
+    "blender": "4.5.17 LTS",
+    "buildHash": "2f5ec98689b8",
+    "actualProcessExit": [
+      0,
+      0
+    ],
+    "previousPrecheck": 48783458378,
+    "previousBlenderCI": 48783458386
+  },
+  "method": {
+    "blink": "convex five-target eyelid blend to existing blink100; 0.24s explicit caller event envelope",
+    "breath": "existing FMC_breath body index25, additive budget 0.22, default 3.8s period; disabled when supported head or existing animation owns breathing",
+    "yawn": "2.4s caller event, release closed lip profile before opening to 14deg, reject round profile",
+    "tongue": "existing FMC_tongue_up, weight <=0.18 smoothly gated from jaw 8 to 10 degrees; no new geometry",
+    "transitions": "same shape support and jaw limits => direct smoothstep blend, otherwise FMC130 neutral bridge"
+  },
+  "regression": {
+    "parameterSuite": 8723,
+    "clockSuite": 2401,
+    "repositoryTestSuite": 9205,
+    "note": "suites overlap; not unique sample counts",
+    "actualPoses": 99,
+    "physiologyPoses": 33,
+    "transitionPoses": 54,
+    "mixedBodyPoses": 12,
+    "outerPeak": 0,
+    "degeneratePeak": 0,
+    "nonfinitePeak": 0,
+    "unownedWeightErrorPeak": 0,
+    "unownedBoneMatrixErrorPeak": 1.7881393432617188e-7,
+    "protectedHeadErrorPeak": 5.960464477539063e-8,
+    "actualCyclesRenders": 19,
+    "breathDelta": {
+      "peakWorldDisplacement": 0.0040986930413426876,
+      "changedMainRows": 38413,
+      "otherMeshDisplacementMax": 0
+    }
+  },
+  "visual": "Blink and yawn are visible; yawn peak resembles closed-eye laugh, needs temporal context. Breath is deliberately subtle. Sampled GIF not continuous geometry or exact 2.4s event playback.",
+  "limitations": [
+    "No autonomous event scheduler, production runtime binding, stronger angry/fierce art or full 105 historical clip replay.",
+    "Finite sampled outer oral BVH, not continuous/full-body/eye collision, tooth attachment, contact or PBR certification.",
+    "No full local npm precheck or user visual acceptance.",
+    "Four tongue morphs exist but only up used in new diagnostic; other independent tongue motions remain untested."
+  ],
+  "artifact": {
+    "name": "FMC131-physiology-regression.zip",
+    "bytes": 2560021,
+    "sha256": "7e5642d0cdbac1ac248e6d18a92c173ce6397cd589725db441bd38b595a14d74",
+    "members": 42,
+    "crcPassed": true,
+    "containsGLB": false
+  },
+  "codeCommit": "c84923a0d8310ffdde1ac859624443df23df9c18",
+  "testCommit": "dab964e75617822b0a3e0b0d2fd6c969a2f5bf13",
+  "next": "Proceed with runtime integration architecture and full-body action ownership/transition regression, including event scheduling, explicit conflict policy, actual visual and historical motion gates. Strengthen angry/fierce only if useful; keep approved appearance.",
+  "productionAdmitted": false
+}
