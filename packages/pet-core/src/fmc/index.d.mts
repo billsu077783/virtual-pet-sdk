@@ -31,19 +31,22 @@ export type BodyOwnership = Omit<Ownership,"contact">;
 export type SupportRegion = "supine"|"side"|"prone";
 /** Optional per-frame normalized host lateral velocity; no device sensor dependency. */
 export interface FmcMotionInput {lateralVelocity:number;}
-export interface PhysicsConstraints {contact:boolean; pressure?:number;tailInertia?:boolean;}
+export interface PhysicsConstraints {contact:boolean; pressure?:number;tailInertia?:boolean;elasticRegion?:SupportRegion;}
 export interface MotionSample<T extends Pose=Pose> {pose:T;ownership?:BodyOwnership;supportRegion?:SupportRegion;}
 export interface RuntimeFrame<T extends Pose=Pose> {
  time:number;motion:MotionSample<T>;expression:Frame;physics:PhysicsConstraints;
  pose:Omit<T,"bones"|"morphs"> & Pose;
 }
 export function resolveFmcOwnership(body:BodyOwnership|undefined,physics:Pick<PhysicsConstraints,"contact">):Required<Ownership>;
+export interface ContactElasticState {active:boolean;applied:boolean;reason:string;scale?:number;offset?:number;coverage?:number;penetration?:number;}
+export interface ContactGeometrySample {reference:number[];candidate:number[];referenceMinimum:number;candidateMinimum:number;}
 export function createFmcRuntime<T extends Pose>(options:{
  binding:Awaited<ReturnType<typeof createFmcBinding>>;
  body:{sample(time:number):MotionSample<T>};
  physics:{sample(input:{time:number;motion:MotionSample<T>}):PhysicsConstraints};
+ contactGeometry?:(reference:Omit<T,'bones'|'morphs'> & Pose,candidate:Omit<T,'bones'|'morphs'> & Pose)=>ContactGeometrySample;
  controllerOptions?:Parameters<typeof createFmcController>[0];
-}):Omit<Controller,"advance"|"sample"> & {advance(dt?:number,input?:FmcMotionInput):RuntimeFrame<T>;sample():RuntimeFrame<T>;requestTailImpulse(strength:number):boolean};
+}):Omit<Controller,"advance"|"sample"> & {advance(dt?:number,input?:FmcMotionInput):RuntimeFrame<T>;sample():RuntimeFrame<T>;requestTailImpulse(strength:number):boolean;requestContactElastic():boolean;getContactElasticState():ContactElasticState};
 
 /** Diagnostic only: explicit authored pose, not force or a contact solver. */
 export const SUPPORT_REGIONS:readonly SupportRegion[];

@@ -330,3 +330,6 @@ FMC144 exact 40-clip asset remains unchanged. Explicit bounded tail impulse on s
 
 ## FMC146 diagnostic checkpoint
 FMC144 unchanged. Optional normalized host velocity input to existing bounded tail inertia; no real sensor or contact elasticity admission. See FMC146_HOST_MOTION_INPUT.md.
+
+## FMC147 diagnostic checkpoint
+FMC144 unchanged. Stable lying contact elasticity explicit opt-in with full CPU geometry gate; expensive and not production mobile performance-admitted. See FMC147_CONTACT_ELASTIC_RUNTIME.md.

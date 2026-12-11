@@ -8,6 +8,8 @@ import {createMotionTimeline} from "./fmc135-motion.mjs";
 import {withPostureRoutes} from "./fmc141-posture.mjs";
 import {createThreePoseBridge} from "./fmc134-three-bridge.mjs";
 import {tailInertiaEligible} from "./fmc145-tail-inertia.mjs";
+import {contactElasticRegion} from "./fmc147-contact-runtime.mjs";
+import {createContactScratch} from "./fmc147-contact-scratch.mjs";
 export async function createFmcThreePlayer(glb,{controllerOptions,assetProfile="fmc128"}={}){
  const source=glb instanceof Uint8Array?glb:glb instanceof ArrayBuffer?new Uint8Array(glb):null;
  if(!source)throw new TypeError("GLB bytes required");
@@ -18,8 +20,8 @@ export async function createFmcThreePlayer(glb,{controllerOptions,assetProfile="
  const json=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+n)));
  const loaded=await new GLTFLoader().parseAsync(bytes.buffer,"");
  const scene=loaded.scene;
- let bridge,runtime,hidden,disposed=false;
- function releaseHidden(){if(!hidden)return;const s=new Set();hidden.traverse(o=>{if(o.skeleton)s.add(o.skeleton);});for(const k of s)k.dispose();}
+ let bridge,runtime,hidden,scratch,disposed=false;
+ function releaseHidden(){scratch?.dispose();if(!hidden)return;const s=new Set();hidden.traverse(o=>{if(o.skeleton)s.add(o.skeleton);});for(const k of s)k.dispose();}
  function release(){
   const geometry=new Set(),materials=new Set(),textures=new Set(),images=new Set(),skeletons=new Set();
   scene.traverse(o=>{
@@ -47,13 +49,14 @@ export async function createFmcThreePlayer(glb,{controllerOptions,assetProfile="
   }
   bridge=createThreePoseBridge({visible,shadow,mixer:new AnimationMixer(hidden),clips:loaded.animations});
   const motion=withPostureRoutes(createMotionTimeline(bridge),bridge);
-  runtime=createFmcRuntime({binding,controllerOptions,body:{sample:motion.sample},physics:{sample({time}){const contact=motion.contact();return {contact,tailInertia:tailInertiaEligible(motion.state(time),contact)};}}});
+  scratch=createContactScratch({source:hidden,nodes:shadow,clone,createBridge:(map,root)=>createThreePoseBridge({visible:map,shadow,mixer:new AnimationMixer(root),clips:[]})});
+  runtime=createFmcRuntime({binding,controllerOptions,contactGeometry:scratch.evaluate,body:{sample:motion.sample},physics:{sample({time}){const contact=motion.contact();return {contact,tailInertia:tailInertiaEligible(motion.state(time),contact),elasticRegion:contactElasticRegion(motion.state(time),contact)};}}});
   const check=()=>{if(disposed)throw new Error("player disposed");};
   function advance(dt=0,input){check();const frame=runtime.advance(dt,input);bridge.apply(frame.pose);scene.updateMatrixWorld(true);return frame;}
   function play(name,options){check();motion.play(name,options,runtime.getClock().time);return advance(0);}
   function reset(){check();runtime.reset();motion.reset();return advance(0);}
   function dispose(){if(disposed)return;disposed=true;bridge.dispose();releaseHidden();release();}
-  const out={scene,clips:bridge.clips,advance,play,reset,dispose, playPosture(id,options){check();motion.playPosture(id,options,runtime.getClock().time);return advance(0);},exitPosture(){check();return motion.exitPosture(runtime.getClock().time);},switchPosture(id,options){check();motion.switchPosture(id,options,runtime.getClock().time);return advance(0);},requestTailImpulse(strength){check();return runtime.requestTailImpulse(strength);},getMotionState(){check();return motion.state(runtime.getClock().time);},
+  const out={scene,clips:bridge.clips,advance,play,reset,dispose, playPosture(id,options){check();motion.playPosture(id,options,runtime.getClock().time);return advance(0);},exitPosture(){check();return motion.exitPosture(runtime.getClock().time);},switchPosture(id,options){check();motion.switchPosture(id,options,runtime.getClock().time);return advance(0);},requestTailImpulse(strength){check();return runtime.requestTailImpulse(strength);},requestContactElastic(){check();return runtime.requestContactElastic();},getContactElasticState(){check();return runtime.getContactElasticState();},getMotionState(){check();return motion.state(runtime.getClock().time);},
    setEmotion(...args){check();return runtime.setEmotion(...args);},requestYawn(){check();return runtime.requestYawn();},
    pause(){check();runtime.pause();},resume(){check();runtime.resume();},getClock(){check();return runtime.getClock();}};
   advance(0);

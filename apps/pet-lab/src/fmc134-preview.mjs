@@ -18,7 +18,7 @@ function frame(now){
  raf=0;if(dead||lost||document.hidden)return;
  try{
   const dt=last?Math.min((now-last)/1000,.05):0;last=now;
-  if(player){const input=el("hostVelocityEnabled").checked?{lateralVelocity:Number(el("hostVelocity").value)}:undefined;const f=player.advance(dt,input),motion=player.getMotionState();el("telemetry").textContent=`时间 ${f.time.toFixed(2)}s · ${f.expression.emotion} · ${f.expression.suppressed.join(" / ")||"自由叠加"} · ${motion.posture??motion.name}${motion.phase?" / "+motion.phase:""}${motion.queuedPosture?" → "+motion.queuedPosture:""}`;}
+  if(player){const input=el("hostVelocityEnabled").checked?{lateralVelocity:Number(el("hostVelocity").value)}:undefined;const f=player.advance(dt,input),motion=player.getMotionState(),elastic=player.getContactElasticState();el("telemetry").textContent=`时间 ${f.time.toFixed(2)}s · ${f.expression.emotion} · ${f.expression.suppressed.join(" / ")||"自由叠加"} · ${motion.posture??motion.name}${motion.phase?" / "+motion.phase:""}${motion.queuedPosture?" → "+motion.queuedPosture:""}${elastic.active?" · 弹性 "+elastic.reason:""}`;}
   controls.update();renderer.render(scene,camera);
  }catch(e){message(e);player?.pause();last=0;return;}
  raf=requestAnimationFrame(frame);
@@ -65,6 +65,7 @@ el("switchPosture").addEventListener("click",guard(()=>player.switchPosture(el("
 el("express").addEventListener("click",guard(()=>{if(!player.setEmotion(el("emotion").value,Number(el("strength").value)))message("哈欠期间暂不切换情绪");}));
 el("yawn").addEventListener("click",guard(()=>{if(!player.requestYawn())message("当前情绪或过渡不允许哈欠");}));
 for(const [id,strength] of [["tailLeft",-1],["tailRight",1]])el(id).addEventListener("click",guard(()=>{if(!player.requestTailImpulse(strength))message("当前动作、接触、暂停或未结束的响应不允许触发尾巴惯性");}));
+el("contactElastic").addEventListener("click",guard(()=>{if(!player.requestContactElastic())message("仅稳定卧姿保持、无待切换、未暂停且无活动响应时允许弹性测试");}));
 el("pause").addEventListener("click",guard(()=>player.pause()));
 el("resume").addEventListener("click",guard(()=>{player.resume();schedule();}));
 el("reset").addEventListener("click",guard(()=>{player.reset();el("clip").value="FMC119_Idle_D";el("preserve").checked=true;el("contact").checked=false;el("speed").value="1";el("transition").value="0";el("loop").checked=true;el("emotion").value="neutral";el("strength").value="1";schedule();}));
