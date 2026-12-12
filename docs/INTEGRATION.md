@@ -48,3 +48,6 @@ M0 验收需记录实际 OS、设备、WebView/浏览器版本和宿主框架版
 
 ## FMC153 experimental transport implementation
 `createFmcTransport` provides ordered local JSON v1 hello/getState/dispatch/lifecycle commands over FMC152. IDs are strictly increasing req-N; unsolicited events use id:null and sequence. Resource loading and frame rendering remain local; no URL/script/scene bridge. See [protocol and limits](FMC153_TRANSPORT.md). Actual native channel and device verification pending.
+
+## FMC154 local Web loopback
+Existing fmc152.html demonstrates actual JSON command roundtrip using FMC153, with renderer and resources local. This is an in-process ordered channel, not a native WebView transport. Chromium regression includes optional exact private `FMC144_GLB`. See FMC154_WEB_CHANNEL.md.

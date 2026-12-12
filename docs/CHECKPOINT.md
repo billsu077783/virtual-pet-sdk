@@ -351,3 +351,6 @@ FMC144 unchanged. Unified host session owns async player replacement, behavior, 
 
 ## FMC153 diagnostic checkpoint
 FMC144 unchanged; ordered JSON v1 transport over FMC152, mock validation only. See FMC153_TRANSPORT.md. Native adapter, private asset restoration and visual/device acceptance remain pending.
+
+## FMC154 diagnostic checkpoint
+FMC144 unchanged. Existing Web host demo now routes controls through the FMC153 serialized local loopback. Mock integration passed; browser/real asset/native validation pending. See FMC154_WEB_CHANNEL.md.

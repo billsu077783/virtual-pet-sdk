@@ -310,6 +310,28 @@ try{
     await screenshot('fmc-'+profileName);
     report.fmcPrivateProfiles.push({profile:profileName,status:'pass'});
   }
+  await cdp('Page.navigate',{url:url+'fmc152.html'});
+  await waitFor(async()=>{try{return await evaluate("document.querySelector('#protocol')?.dataset.ready==='true'&&!!document.querySelector('#stage canvas')");}catch{return false;}},'FMC154 protocol handshake and canvas');
+  check('FMC154 commands gated before verified model',await evaluate("document.querySelector('#state').dataset.ready==='false'&&[...document.querySelectorAll('#commands button')].every(b=>b.disabled)&&document.querySelector('#reset').disabled"),null);
+  await click('#pause');check('FMC154 pause roundtrip',await evaluate("document.querySelector('#state').dataset.paused==='true'&&Number(document.querySelector('#protocol').dataset.sequence)>0"),null);
+  await click('#resume');check('FMC154 resume roundtrip',await evaluate("document.querySelector('#state').dataset.paused==='false'"),null);
+  await click('#auto');check('FMC154 autonomy roundtrip',await evaluate("document.querySelector('#state').dataset.autonomous==='false'&&!document.querySelector('#auto').checked"),null);
+  await evaluate("(()=>{const d=new DataTransfer();d.items.add(new File([new Uint8Array(24)],'invalid.glb'));const i=document.querySelector('#file');i.files=d.files;i.dispatchEvent(new Event('change'));})()");
+  await waitFor(async()=>await evaluate("document.querySelector('#status').textContent.includes('加载失败')&&document.querySelector('#state').dataset.loading==='false'"),'FMC154 invalid local asset rejected');
+  check('FMC154 rejection preserves empty revision',await evaluate("document.querySelector('#state').dataset.ready==='false'&&document.querySelector('#state').dataset.revision==='0'"),null);
+  report.fmc154Private= 'skipped: FMC144_GLB not supplied';
+  if(process.env.FMC144_GLB){
+    await access(resolve(process.env.FMC144_GLB));await cdp('DOM.enable');
+    const dom=await cdp('DOM.getDocument');const input=await cdp('DOM.querySelector',{nodeId:dom.root.nodeId,selector:'#file'});
+    await cdp('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[resolve(process.env.FMC144_GLB)]});
+    await waitFor(async()=>await evaluate("document.querySelector('#state').dataset.ready==='true'&&document.querySelector('#state').dataset.revision==='1'"),'FMC154 exact private model',120000);
+    await advancing('FMC154 real model renders');
+    await click('[data-event=tap]');await waitFor(async()=>await evaluate("document.querySelector('#state').textContent.includes('greet')"),'FMC154 greeting through protocol');
+    await click('#reset');check('FMC154 reset through protocol',await evaluate("document.querySelector('#state').textContent.includes('idle')"),null);
+    report.fmc154Private='pass';await screenshot('fmc154-private');
+  }
+  await click('#dispose');check('FMC154 dispose event and close',await evaluate("document.querySelector('#state').dataset.disposed==='true'&&document.querySelector('#protocol').dataset.ready==='false'&&!document.querySelector('#stage canvas')"),null);
+  await stopped('FMC154 disposed frame callbacks');
   assert.deepEqual(report.errors,[],'uncaught browser errors');
   report.success=true;
 }catch(e){
