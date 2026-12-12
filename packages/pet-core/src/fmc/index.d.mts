@@ -134,3 +134,11 @@ export function createFmcHost<T,S>(options:{createPlayer(bytes:Uint8Array|ArrayB
  dispatch(event:FmcBehaviorEvent):boolean;setVisible(value:boolean):void;setAutonomous(value:boolean):void;
  pause():void;resume():void;reset():void;invalidate():void;dispose():void;
 };
+
+/** Experimental ordered JSON v1 transport; renderer and resource loading remain local. */
+export interface FmcTransportHost {
+ getState():FmcHostState;subscribe(listener:(event:FmcHostEvent)=>void):()=>boolean;
+ dispatch(event:FmcBehaviorEvent):boolean;setVisible(value:boolean):void;setAutonomous(value:boolean):void;
+ pause():void;resume():void;reset():void;dispose():void;
+}
+export function createFmcTransport(options:{host:FmcTransportHost;send(rawJson:string):void}):{receive(rawJson:string):string;close():void};

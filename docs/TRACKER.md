@@ -733,3 +733,6 @@ FMC150远程Precheck 48913616943/Blender CI 48913616913成功；本地Blender4.5
 
 ### FMC152 统一宿主实例接口（CPU诊断）
 FMC151 Precheck 48914959960/Blender CI 48914960025成功，本地Blender4.5.17 LTS及FMC144 SHA核验正常。新增createFmcHost复用原行为与帧策略，宿主管理渲染/循环，固定资源版本、独立字节快照、latest-wins加载/失败保留旧角色/过期及销毁后迟到实例释放、低频冻结状态事件、重入命令保护、暂停/可见/自主状态保持；替换重置角色时钟，非取消底层解码。Node23通知/重入拒绝、600隐藏、四mock各释放一次通过；此前实际CI Three player及FMC149/151源与新host，742帧/60102实际顶点/470接触、600隐藏、恢复姿态完全一致、真实篡改加载回滚、合法暂停替换、2实际player各释放一次，29事件。首次测试跳过帧及Buffer共享修正后全部复跑通过。新独立Web host示例复用指针、拖拽、循环，保留原诊断。未完整本地npm precheck/新Web源码build/DOM/GPU/真机/Flutter/RN/桥接协议实现，无正式准入。私有FMC152-host-session-regression.zip 11555 bytes SHA256 9534b7d005625716ac87c6f04f87ec93f0fac565417ce5744046d3951e22959f 11成员CRC通过无GLB。FMC144不变，FMC114缺。详见docs/FMC152_HOST_SESSION.md。PR Draft。
+
+### FMC153 实验宿主消息协议（mock诊断）
+FMC152远程Precheck 48916123056/Blender CI 48916123060成功；本地恢复精确Blender4.5.17 LTS，版本及后台bpy启动通过。新增FMC152上层JSON v1传输，hello握手、递增请求ID、白名单命令、严格参数、长度/重入限制、低频事件序号及显式标量状态、close解绑、dispose释放宿主；不传GLB/场景/逐帧数据，不增加表现系统。实际JS mock 33断言通过，同测试加入Node套件；未完整本地npm precheck/浏览器/真实native通道或私有资产复验，新CI待确认。FMC144不改，FMC114仍缺，PR Draft，未生产准入。详见docs/FMC153_TRANSPORT.md。

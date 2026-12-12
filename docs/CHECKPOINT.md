@@ -348,3 +348,6 @@ FMC144 unchanged. Host-neutral frame policy and single callback loop; active/idl
 
 ## FMC152 diagnostic checkpoint
 FMC144 unchanged. Unified host session owns async player replacement, behavior, frame admission and low-frequency state events. Minimal Web example; browser/device and native transport acceptance pending. See FMC152_HOST_SESSION.md.
+
+## FMC153 diagnostic checkpoint
+FMC144 unchanged; ordered JSON v1 transport over FMC152, mock validation only. See FMC153_TRANSPORT.md. Native adapter, private asset restoration and visual/device acceptance remain pending.
