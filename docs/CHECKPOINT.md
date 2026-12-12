@@ -342,3 +342,6 @@ FMC144 unchanged. Optional behavior facade owns existing player commands and sha
 
 ## FMC150 diagnostic checkpoint
 FMC144 unchanged. Host-neutral gesture classifier, actual Three mesh hit and opt-in Web pointer/placement adapter. CPU/structural evidence only; actual browser and device acceptance pending. See FMC150_INTERACTION.md.
+
+## FMC151 diagnostic checkpoint
+FMC144 unchanged. Host-neutral frame policy and single callback loop; active/idle/rest/sleep/hidden target cadence with pause, rebase and disposal guards. Actual CPU simulation and mock loop only; browser/device acceptance pending. See FMC151_LIFECYCLE.md.

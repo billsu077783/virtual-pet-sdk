@@ -105,3 +105,18 @@ export function createFmcGesture():{
  end(sample:FmcPointerSample):(FmcGestureUpdate & {event:FmcBehaviorEvent|null})|null;
  cancel():void;readonly active:boolean;
 };
+
+/** Host monotonic timestamps are milliseconds; returned dt is simulation seconds. */
+export type FmcFrameMode="hidden"|"paused"|"empty"|"active"|"idle"|"rest"|"sleep";
+export interface FmcFrameContext {
+ visible?:boolean;ready?:boolean;paused?:boolean;interactive?:boolean;manual?:boolean;telemetry?:boolean;elastic?:boolean;
+ behavior?:Pick<FmcBehaviorState,"mode"> & Partial<Pick<FmcBehaviorState,"pending"|"exiting">>;
+ motion?:{name?:string;posture?:PostureId;phase?:'enter'|'hold'|'exit'|'done';transitioning?:boolean;queuedPosture?:PostureId};
+}
+export function selectFmcFrameMode(state?:FmcFrameContext):{mode:FmcFrameMode;targetFps:number;advancing:boolean};
+export function createFmcFramePolicy():{
+ sample(now:number,state?:FmcFrameContext):{mode:FmcFrameMode|"disposed";targetFps:number;render:boolean;dt:number;rebased:boolean};
+ invalidate():void;reset():void;dispose():void;
+};
+/** Host requestFrame must schedule asynchronously and return a non-null cancellation handle. */
+export function createFmcFrameLoop<H>(options:{requestFrame(callback:(now:number)=>void):H;cancelFrame(handle:H):void;canRun():boolean;step(now:number):void;onError?(error:unknown):void}):{start():boolean;stop():void;dispose():void;readonly running:boolean};

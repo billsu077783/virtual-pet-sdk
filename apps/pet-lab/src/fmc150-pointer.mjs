@@ -61,5 +61,5 @@ export function bindFmcPointer({canvas,controls,getContext,hit,prepareDrag,onMes
  function interrupted(e){if(session&&e.pointerId===session.id){consume(e);cancel();}}
  const handlers={pointerdown:down,pointermove:move,pointerup:up,pointercancel:interrupted,lostpointercapture:interrupted};
  for(const [type,handler] of Object.entries(handlers))canvas.addEventListener(type,handler,{capture:true,passive:false});
- return Object.freeze({cancel,dispose(){if(disposed)return;disposed=true;cancel();for(const [type,handler] of Object.entries(handlers))canvas.removeEventListener(type,handler,true);}});
+ return Object.freeze({cancel,get active(){return session!==null;},dispose(){if(disposed)return;disposed=true;cancel();for(const [type,handler] of Object.entries(handlers))canvas.removeEventListener(type,handler,true);}});
 }
