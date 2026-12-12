@@ -28,6 +28,8 @@ export async function createFmcCanvasPet(container,{profile='fmc144',glb,signal}
  abort();
  let session,loaded,renderer,resizeObserver,intersectionObserver,apply,dead=false,lost=false,failed=false,visible=true,inViewport=true,pageActive=true,raf=null,previous=null,frames=0,reason=null;
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.001,1000);
+ let focus=null,radius=1,yaw=0;
+ function updateCamera(){if(!focus)return;const a=yaw*Math.PI/180;camera.position.copy(focus).add(new T.Vector3(Math.sin(a)*radius*3.5,radius*.15,Math.cos(a)*radius*3.5));camera.lookAt(focus);}
  const light=new T.DirectionalLight(0xfff3df,3);light.position.set(3,5,4);scene.add(light,new T.HemisphereLight(0xfff8e9,0x799b94,2.1));
  const canvas=doc.createElement('canvas');canvas.style.cssText='display:block;width:100%;height:100%;';canvas.setAttribute('aria-label','Virtual pet');
  const cancel=()=>{if(raf!==null)win.cancelAnimationFrame(raf);raf=null;previous=null;};
@@ -54,8 +56,7 @@ export async function createFmcCanvasPet(container,{profile='fmc144',glb,signal}
   apply=await bindThreeFrame(loaded,json,session.layoutJSON,session.width,profile);abort();
   if(!session.command(1)||(!real&&!session.command(3)))throw Error('initial runtime command failed');
   apply(session.step(0));scene.add(loaded.scene);
-  const box=new T.Box3().setFromObject(loaded.scene,true),center=box.getCenter(new T.Vector3()),radius=Math.max(box.getSize(new T.Vector3()).length()*.5,.1);
-  camera.position.copy(center).add(new T.Vector3(0,radius*.15,radius*3.5));camera.lookAt(center);
+  const box=new T.Box3().setFromObject(loaded.scene,true);focus=box.getCenter(new T.Vector3());radius=Math.max(box.getSize(new T.Vector3()).length()*.5,.1);updateCamera();
   renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setClearColor(0,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;
   canvas.addEventListener('webglcontextlost',onLost);canvas.addEventListener('webglcontextrestored',onRestored);
   container.append(canvas);doc.addEventListener('visibilitychange',schedule);win.addEventListener('pagehide',onHide);win.addEventListener('pageshow',onShow);
@@ -65,6 +66,7 @@ export async function createFmcCanvasPet(container,{profile='fmc144',glb,signal}
   resize();
   return Object.freeze({
    command(action,value=0){if(dead||failed)return false;const op=resolveFmc162Command(action,value,profile);if(op===null)return false;try{return session.command(op,value)===true;}catch(e){failed=true;reason=String(e);cancel();return false;}},
+   setViewAngle(degrees){if(!Number.isFinite(degrees)||Math.abs(degrees)>180)throw RangeError('view angle must be in [-180,180]');if(dead)return;yaw=degrees;updateCamera();schedule();},
    setVisible(v){if(typeof v!=='boolean')throw TypeError('visibility must be boolean');if(dead)return;visible=v;schedule();},
    status(){return {profile,ready:!dead&&!failed&&!lost,visible,foreground:pageActive&&!doc.hidden,failed,renderedFrames:frames,contextLost:lost,disposed:dead,error:reason};},dispose
   });
