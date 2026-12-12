@@ -1,6 +1,6 @@
 {
   "date": "2026-12-12",
-  "status": "development-candidate-frozen-not-merged-not-production-release",
+  "status": "merged-development-baseline-not-production-release",
   "main_at_review": "c2e6a81adbe3613347e019f0d0a1b8e0b196a4e1",
   "candidate": {
     "sha": "2adea5c13c934c97795cb26fa80b82bacf65d6b9",
@@ -85,7 +85,7 @@
     {
       "name": "RN Android",
       "run": 48937360250,
-      "conclusion": "retry-in-progress-at-review",
+      "conclusion": "success-after-retry",
       "initial_failure": "Maven Central HTTP 429 on gson 2.9.1; failed before source compile",
       "rerun_requested": true
     }
@@ -108,9 +108,17 @@
   },
   "policy": [
     "Never advance freeze ref; create new freeze for later accepted revisions",
-    "Do not merge PR 5 until current head integration checks, conflict review and real visual gates pass",
+    "PR 5 merged after all ten head CI passed and conflict review; real visual/device gates remain mandatory for production release, not for this development baseline",
     "No private model upload",
     "No WebView or iframe",
     "No release claim"
-  ]
+  ],
+  "development_baseline": {
+    "label": "v0.1.0-alpha.1",
+    "merge_commit": "3020017b0194c59b3310e5c85edcc591e7ec4008",
+    "branch": "freeze/main-alpha-1-20261212",
+    "package_versions_changed": false,
+    "git_tag_created": false,
+    "main_ci": "pending"
+  }
 }

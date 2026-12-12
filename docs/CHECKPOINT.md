@@ -429,3 +429,6 @@ Current actual CI C/QuickJS real asset parity rerun passed; 41 semantic commands
 
 ## Product developer site
 Root product demo candidate replaces experimental index; lab.html retains legacy. Shared Canvas and semantic catalog, real private GLB local-only. Build/browser and independent project-site deployment pending.
+
+## 2026-12-12 merged alpha development baseline
+PR #5 merged at 3020017b0194c59b3310e5c85edcc591e7ec4008 after 10/10 head CI success (RN Android retry passed) and disjoint main changes. PR #3 closed/unmerged. No open PR at merge. Freeze merged main source, preserve pinned project site and private FMC144. Real GPU/device performance and full product release gates remain open. Main CI and live Pages not yet verified. See NEXT_DEVELOPMENT_PLAN.md.

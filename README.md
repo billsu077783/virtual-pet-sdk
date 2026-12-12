@@ -2,13 +2,13 @@
 
 面向 App 与 Web 的跨平台 3D 虚拟桌宠 SDK（交付跨平台，核心语言与技术栈不受宿主框架限制）。第一目标是完成一只可爱、自然、有生命感的标准小龙，再基于实际成果提炼多种角色的定制与生成能力。**不是自研渲染引擎。**
 
-当前版本：`0.0.1`，M0 初始框架。Three.js 程序化几何占位原型，不是最终小龙造型。Flutter 与 React Native 真机适配尚未实现；尚未发布正式 SDK。[主线 Web Lab](https://billsu077783.github.io/virtual-pet-sdk/) 已完成初始部署。
+当前开发基线：`v0.1.0-alpha.1`（基线标识，非正式发布；现有包版本不变）。PR #5 已合并，原头十项 CI 全绿；Flutter/RN Android/iOS 原生候选与 Web 双宿主已构建验证，真实模型 GPU、真机性能及正式发布验收未完成。[项目产品演示站](https://billsu077783.github.io/virtual-pet-sdk/)（独立发布，线上新版待核验） · [冻结记录](docs/FROZEN_BASELINE_20261212.json) · [下一阶段计划](docs/NEXT_DEVELOPMENT_PLAN.md)
 
 ## 技术路线
 
 2026-12-07 路线重置：最新彩色高品质 Q 版东方幼龙效果图为视觉质量标杆；原五视角线稿仅供灵感，不约束比例、轮廓或姿态。停止 A–E 自动几何堆叠/融合实验；先获得真正三维、可编辑、高品质角色资产，再进行实时渲染与动画集成。允许 AI 3D 初稿、专业人工/半人工雕刻或合法授权资产，代码负责可重复生产、检查及运行时行为，不要求纯代码生成最终美术造型。详见 [角色质量标准](docs/CHARACTER_REFERENCE.md) 与 [新生产路线](docs/ASSET_PIPELINE.md)。
 
-当前 TypeScript + Three.js + Vite 是可替换的验证原型，不是最终 SDK 的强制选型。允许 C++、Rust、C#、其他合适语言及成熟引擎；可通过 Native/FFI、WASM、WebView 或其他可行方式交付。优先以角色质量、开发效率、实际嵌入可行性、性能与维护成本决策，使用新高质量资产完成移动端渲染、动画及嵌入验证后再冻结。详见 [技术选型原则](docs/TECHNOLOGY_SELECTION.md)。
+当前采用共享 Motion / Expression / Physics Runtime；Android/iOS 通过 QuickJS + Filament 原生渲染，Web 通过 Browser JS + Three.js direct Canvas。Flutter/RN 为宿主适配层，App 不使用 WebView，Web 不使用 iframe。FMC144 私有 GLB 锁定 SHA；40 段烘焙动画、骨骼、蒙皮和 66 个 Morph 通道存于资产，情绪、混合、状态编排、实时物理由共享 Runtime 计算。候选渲染后端和接口仍待真机验收。
 
 ## 本地运行（当前 Web 原型）
 
@@ -23,9 +23,9 @@ npm run test:browser # 需已构建及本地 Chrome/Chromium
 npm run preview
 ```
 
-依赖锁文件由 GitHub Actions 实际生成并纳入版本管理。使用 `npm ci`；修改依赖时更新并提交锁文件。M0 尚未通过跨端验收。
+依赖锁文件由 GitHub Actions 实际生成并纳入版本管理。使用 `npm ci`；修改依赖时更新并提交锁文件。六种宿主具备成功构建记录，正式设备验收仍待完成。
 
-Lab 提供 3D 占位角色、角度滑杆、待机/步态/跳跃/睡眠、点击反馈、暂停/恢复和实例重建。步态仅原地演示，不是完整导航或 IK。
+项目首页提供 11 个栏目、41 项语义控制、实时 Canvas、平台代码示例及多实例演示。公开默认是合成诊断模型，正式 FMC144 仅在本地加载。历史实验室保留在 lab.html。
 
 ## 目录
 
@@ -37,7 +37,7 @@ docs/               # 开发规范、里程碑、跨端契约和验收
 .github/            # CI 与 PR 模板
 ```
 
-## 核心 API（初始实现）
+## 历史原型 API（保留供实验室回归）
 
 ```ts
 import { createPet } from '@virtual-pet/core';
