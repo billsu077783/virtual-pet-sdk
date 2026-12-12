@@ -739,3 +739,6 @@ FMC152远程Precheck 48916123056/Blender CI 48916123060成功；本地恢复精�
 
 ### FMC154 Web宿主协议联调（mock诊断）
 FMC153 Precheck 48920829246/Blender CI 48920829300成功；当前本地Blender4.5.17版本启动正常。原fmc152入口原位接入FMC153真实JSON回环，握手、ID关联、事件序号、命令/指针行为/可见/暂停/自主/复位/销毁，模型读取/渲染本地保留，未新增运行系统。实际JS工具对精确FMC153源及mock host 14断言通过；新增Node及Chromium生产页面回归（无模型门禁、坏文件、生命周期、可选FMC144_GLB实际渲染/问候/复位）。本地DNS不通，未全量npm预检、实际浏览器或私有GLB复验；新CI待确认。FMC144不变、FMC114仍缺，未native/真机/生产准入，PR Draft。详见docs/FMC154_WEB_CHANNEL.md。
+
+### FMC155 原生异步消息通道基础（mock诊断）
+FMC154 Precheck 48921288774/Blender CI 48921288780成功；本地Blender4.5.17 build 2f5ec98689b8版本核验通过，Node22.16.0可用。复用FMC153的endpoint/client，独立session关联、严格外层包、单在途请求/有界队列、结果关联/事件序号/标量状态校验、超时/异常关闭与拒绝待处理请求、不自动重试、显式解绑；session非认证，平台必须提供可信本地origin及销毁。实际JS工具对精确FMC153源码及异步双向mock 27断言通过，新增Node回归。DNS受限未完整本地npm precheck或真实native/设备验收；新CI待确认。FMC144不改，FMC114仍缺，PR Draft，不冻结、不合并。详见docs/FMC155_NATIVE_CHANNEL.md。

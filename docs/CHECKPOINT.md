@@ -354,3 +354,6 @@ FMC144 unchanged; ordered JSON v1 transport over FMC152, mock validation only. S
 
 ## FMC154 diagnostic checkpoint
 FMC144 unchanged. Existing Web host demo now routes controls through the FMC153 serialized local loopback. Mock integration passed; browser/real asset/native validation pending. See FMC154_WEB_CHANNEL.md.
+
+## FMC155 diagnostic checkpoint
+FMC144 unchanged. Asynchronous native-channel primitives over FMC153, tested with queued mock link and timers; platform integration and native acceptance pending. See FMC155_NATIVE_CHANNEL.md.

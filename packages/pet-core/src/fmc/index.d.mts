@@ -142,3 +142,16 @@ export interface FmcTransportHost {
  pause():void;resume():void;reset():void;dispose():void;
 }
 export function createFmcTransport(options:{host:FmcTransportHost;send(rawJson:string):void}):{receive(rawJson:string):string;close():void};
+
+/** Experimental native-channel primitives. Session is correlation, not authentication; platform owns origin and lifetime. */
+export type FmcNativeMethod='getState'|'dispatch'|'setVisible'|'setAutonomous'|'pause'|'resume'|'reset'|'dispose';
+export interface FmcNativeEvent {readonly version:1;readonly id:null;readonly type:'event';readonly sequence:number;readonly event:FmcHostEvent['type'];readonly state:FmcHostState;readonly code?:FmcHostEvent['code'];}
+export function createFmcNativeEndpoint(options:{host:FmcTransportHost;session:string;send(raw:string):void;onError?(code:string):void}):{receive(raw:string):boolean;close():void;readonly closed:boolean};
+export function createFmcNativeClient(options:{session:string;send(raw:string):void;timeoutMs?:number;maxPending?:number;onEvent?(event:FmcNativeEvent):void;onError?(code:string):void}):{
+ connect():Promise<{protocol:1;methods:FmcNativeMethod[];state:FmcHostState}>;
+ request(method:'getState',params?:Record<string,never>):Promise<FmcHostState>;
+ request(method:'dispatch',params:FmcBehaviorEvent):Promise<{accepted:boolean;state:FmcHostState}>;
+ request(method:'setVisible'|'setAutonomous',params:{value:boolean}):Promise<{state:FmcHostState}>;
+ request(method:'pause'|'resume'|'reset'|'dispose',params?:Record<string,never>):Promise<{state:FmcHostState}>;
+ receive(raw:string):boolean;close():void;getState():FmcHostState|null;readonly status:'new'|'connecting'|'ready'|'closed';
+};

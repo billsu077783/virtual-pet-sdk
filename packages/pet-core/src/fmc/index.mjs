@@ -11,3 +11,4 @@ export {createFmcGesture} from "./fmc150-gesture.mjs";
 export {createFmcFramePolicy,selectFmcFrameMode,createFmcFrameLoop} from "./fmc151-frame-policy.mjs";
 export {createFmcHost} from "./fmc152-host.mjs";
 export {createFmcTransport} from "./fmc153-transport.mjs";
+export {createFmcNativeEndpoint,createFmcNativeClient} from "./fmc155-native-channel.mjs";

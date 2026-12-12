@@ -51,3 +51,6 @@ M0 验收需记录实际 OS、设备、WebView/浏览器版本和宿主框架版
 
 ## FMC154 local Web loopback
 Existing fmc152.html demonstrates actual JSON command roundtrip using FMC153, with renderer and resources local. This is an in-process ordered channel, not a native WebView transport. Chromium regression includes optional exact private `FMC144_GLB`. See FMC154_WEB_CHANNEL.md.
+
+## FMC155 asynchronous native-channel primitives
+`createFmcNativeEndpoint` and `createFmcNativeClient` wrap FMC153 with session-correlated envelopes, ordered async requests, bounded queue and fail-closed timeout/response checks. Host platform must bind trusted local origin/instance and own navigation, native callbacks, loading and disposal. No native adapter is shipped yet. See FMC155_NATIVE_CHANNEL.md.
