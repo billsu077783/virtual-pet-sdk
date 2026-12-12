@@ -202,6 +202,18 @@ try{
   await evaluate("HTMLCanvasElement.prototype.getContext=window.__oldGetContext");
   await click('#reset');await waitFor(async()=> (await status())?.includes('ready'),'recover from unsupported context');
   await advancing('recover after failed initialization');await screenshot('recovered');
+  await cdp('Page.navigate',{url:url+'fmc164.html'});
+  await waitFor(async()=> (await status())==='ready synthetic','direct canvas ready');
+  check('direct SDK canvas without iframe',await evaluate("document.querySelectorAll('#stage canvas').length===1&&document.querySelectorAll('iframe').length===0"),null);
+  await advancing('direct SDK actual WebGL draw');
+  const direct=await sample();check('direct SDK transparent canvas',direct.opaque>0&&direct.transparent>8&&direct.corner===0,direct);
+  await click('#walk');check('direct semantic command accepted',(await status()).includes('accepted motion.walk'),await status());
+  await click('#hide');await stopped('direct SDK hidden stops frame loop');
+  await click('#show');await advancing('direct SDK show resumes');
+  await click('#dispose');await stopped('direct SDK dispose stops loop');check('direct SDK removes canvas',(await state()).canvases===0,null);
+  await click('#synthetic');await waitFor(async()=> (await status())==='ready synthetic','direct remount');await advancing('direct SDK remount');
+  await evaluate("(()=>{const d=new DataTransfer();d.items.add(new File([new Uint8Array(24)],'invalid.glb'));const i=document.querySelector('#file');i.files=d.files;i.dispatchEvent(new Event('change'));})()");
+  await waitFor(async()=> (await status())?.startsWith('load failed:'),'direct SDK rejects wrong real asset');check('no synthetic fallback on real error',(await state()).canvases===0,null);
   await cdp('Page.navigate',{url:url+'asset-review.html'});
   await waitFor(async()=>{try{return await evaluate("document.querySelector('#asset-status')?.textContent==='等待真实 GLB'&&!!document.querySelector('#asset-stage canvas')");}catch{return false;}},'asset intake viewer ready');
   check('asset viewer no fake model',await evaluate("document.querySelector('#asset-metrics').textContent===''"),null);

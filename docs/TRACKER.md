@@ -804,3 +804,6 @@ E3a五CI全部通过。完整参考保留，新增contact 29..33线性高度delt
 
 ### FMC163-B RN iOS及依赖隔离
 87fd481除Blender外七CI在npm ci失败，root packages/*意外吸纳Expo/RN manifest，修复15208e3改template、仅stage生成package.json，保留原lock/npm ci。新增Swift ExpoView/ObjC++共享Probe/C Runtime直接CAMetalLayer，透明候选/30Hz/1024上限/生命周期/同语义协议，iOS unsigned CI。detach释放、reattach重启状态，非最终生命周期；未本地编译/设备/独立Fabric验收，待CI。无WebView，不改不传GLB，PR Draft。
+
+### FMC164-A Web direct Canvas候选
+b18d52e四CI通过、移动端查询时运行。新增直接DOM canvas Three渲染，复用正式shared session/Float32/语义catalog，SHA验证、全node/morph primitive映射、显式profile、透明/DPR上限/单RAF/可见性/context loss/abort/dispose；纯fixture拆分、lab fmc164、Node和Chromium smoke新增。未本地执行新测试/真实Web GPU/Flutter Web和RN Web wrapper，待CI。GLB不改不传，无iframe/WebView，PR Draft。详见FMC164_WEB_CANVAS.md。

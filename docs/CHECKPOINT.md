@@ -417,3 +417,6 @@ Shared SurfacePet extracted from Flutter and reused in Expo native view, same C 
 
 ## FMC163-B checkpoint
 Root npm workspace isolation fix 15208e3; RN iOS direct Metal view candidate, shared Probe and command map. New CI/device pending; temporary detach resets state. See FMC163_RN_NATIVE.md.
+
+## FMC164-A checkpoint
+Direct Web canvas candidate using same native session and Float32 rig packet; synthetic Three mapping/browser smoke added, CI and actual real GPU/framework wrappers pending. See FMC164_WEB_CANVAS.md.
