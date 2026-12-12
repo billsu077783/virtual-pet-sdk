@@ -742,3 +742,6 @@ FMC153 Precheck 48920829246/Blender CI 48920829300成功；当前本地Blender4.
 
 ### FMC155 原生异步消息通道基础（mock诊断）
 FMC154 Precheck 48921288774/Blender CI 48921288780成功；本地Blender4.5.17 build 2f5ec98689b8版本核验通过，Node22.16.0可用。复用FMC153的endpoint/client，独立session关联、严格外层包、单在途请求/有界队列、结果关联/事件序号/标量状态校验、超时/异常关闭与拒绝待处理请求、不自动重试、显式解绑；session非认证，平台必须提供可信本地origin及销毁。实际JS工具对精确FMC153源码及异步双向mock 27断言通过，新增Node回归。DNS受限未完整本地npm precheck或真实native/设备验收；新CI待确认。FMC144不改，FMC114仍缺，PR Draft，不冻结、不合并。详见docs/FMC155_NATIVE_CHANNEL.md。
+
+### FMC156 Flutter宿主候选（源码阶段）
+FMC155 Precheck 48921617404/Blender CI 48921617403成功。共享fmc156页面与FMC155 endpoint、Dart有界异步client、移动端受控本地WebView/loopback、Web同源iframe、透明渲染/可见性/销毁、私有FMC144校验打包。实际JS工具7项断言通过；新增Node及Dart测试、Flutter Web/Android独立CI。无本地Flutter/Dart、DNS受限，未完整npm/Flutter/设备验证，iOS编译待Mac，未冻结后端或生产准入。FMC144不改、FMC114仍缺、PR Draft。详见docs/FMC156_FLUTTER_HOST.md。

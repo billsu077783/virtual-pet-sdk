@@ -54,3 +54,6 @@ Existing fmc152.html demonstrates actual JSON command roundtrip using FMC153, wi
 
 ## FMC155 asynchronous native-channel primitives
 `createFmcNativeEndpoint` and `createFmcNativeClient` wrap FMC153 with session-correlated envelopes, ordered async requests, bounded queue and fail-closed timeout/response checks. Host platform must bind trusted local origin/instance and own navigation, native callbacks, loading and disposal. No native adapter is shipped yet. See FMC155_NATIVE_CHANNEL.md.
+
+## FMC156 Flutter host candidate
+Generated isolated local runner: Android/iOS WebView loopback, Flutter Web same-origin iframe, shared FMC155 endpoint and Dart client. Fixed offline asset path and exact model hash. Compile-only mode does not contain private assets. See FMC156_FLUTTER_HOST.md. Device acceptance pending.

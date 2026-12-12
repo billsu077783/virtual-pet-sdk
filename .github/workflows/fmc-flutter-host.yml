@@ -1,0 +1,39 @@
+name: FMC Flutter host compile
+on:
+  pull_request:
+    paths:
+      - 'examples/flutter-host/**'
+      - 'tools/flutter/**'
+      - 'apps/pet-lab/src/fmc156-*'
+      - 'apps/pet-lab/fmc156.html'
+      - 'packages/pet-core/**'
+      - '.github/workflows/fmc-flutter-host.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm ci --no-audit --no-fund && npm run build
+      - name: Install pinned Flutter SDK
+        run: |
+          git clone --depth 1 --branch 3.35.5 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter --version
+      - run: node tools/flutter/prepare-demo.mjs .local/flutter-demo --no-model
+      - name: Dart test and Flutter Web compile
+        working-directory: .local/flutter-demo
+        run: |
+          flutter pub get
+          flutter test
+          flutter analyze --no-fatal-infos --no-fatal-warnings
+          flutter build web --no-pub
+      - name: Android debug compile
+        working-directory: .local/flutter-demo
+        run: flutter build apk --debug --no-pub

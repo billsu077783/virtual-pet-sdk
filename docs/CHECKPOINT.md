@@ -357,3 +357,6 @@ FMC144 unchanged. Existing Web host demo now routes controls through the FMC153 
 
 ## FMC155 diagnostic checkpoint
 FMC144 unchanged. Asynchronous native-channel primitives over FMC153, tested with queued mock link and timers; platform integration and native acceptance pending. See FMC155_NATIVE_CHANNEL.md.
+
+## FMC156 diagnostic checkpoint
+FMC144 unchanged. Flutter mobile/Web candidate source, isolated runner generation and compile CI. Actual native/device and private asset acceptance pending. See FMC156_FLUTTER_HOST.md.

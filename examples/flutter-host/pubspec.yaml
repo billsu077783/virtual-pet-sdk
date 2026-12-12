@@ -1,0 +1,19 @@
+name: virtual_pet_flutter_demo
+description: Experimental private local Virtual Pet SDK integration.
+publish_to: none
+version: 0.0.1+1
+environment:
+  sdk: '>=3.6.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  webview_flutter: 4.13.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/pet/
+    - assets/pet/assets/
+    - assets/pet/private/
