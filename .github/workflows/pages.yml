@@ -1,4 +1,4 @@
-name: Deploy Lab (main + PR previews)
+name: Deploy project product site and independent PR previews
 on:
   workflow_run:
     workflows: [Precheck]
@@ -17,8 +17,45 @@ permissions:
 concurrency:
   group: pages-main
   cancel-in-progress: false
+# Explicit immutable, reviewed product-site revision, retained by site/product-demo.
+# Never dynamically execute PR head code in Pages.
+env:
+  PRODUCT_SHA: '2adea5c13c934c97795cb26fa80b82bacf65d6b9'
 jobs:
+  product:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.PRODUCT_SHA }}
+          persist-credentials: false
+      - name: Verify pinned product source
+        run: test "$(git rev-parse HEAD)" = "$PRODUCT_SHA"
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run precheck
+      - run: npm run test:browser
+      - name: Guard public product artifact
+        run: |
+          test -f apps/pet-lab/dist/index.html
+          test -f apps/pet-lab/dist/lab.html
+          test -z "$(find apps/pet-lab/dist -type l -print -quit)"
+          test -z "$(find apps/pet-lab/dist -type f \( -iname '*.glb' -o -iname '*.gltf' -o -iname '*.blend' -o -iname '*.apk' -o -iname '*.ipa' \) -print -quit)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pinned-product-site
+          path: apps/pet-lab/dist/
+          if-no-files-found: error
+          retention-days: 7
   build:
+    needs: product
     if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -40,11 +77,16 @@ jobs:
       - run: npm run precheck
       - name: Main Chromium smoke
         run: npm run test:browser
-      - name: Assemble all open PR previews without executing PR code
+      - uses: actions/download-artifact@v4
+        with:
+          name: pinned-product-site
+          path: product-dist
+      - name: Assemble pinned product site and independent PR previews without executing PR code
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           export MAIN_SHA="$(git rev-parse HEAD)"
+          export PRODUCT_DIST=product-dist
           python3 .github/scripts/preview_site.py
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -79,6 +121,7 @@ jobs:
               try:
                   m=json.loads(get("previews/index.json?run="+run_id))
                   assert m["deployment_run_id"]==run_id
+                  assert m["product_sha"]==os.environ["PRODUCT_SHA"]
                   assert get("?run="+run_id)
                   for p in m["previews"]:
                       if p["preview_sha"]:

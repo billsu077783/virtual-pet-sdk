@@ -81,7 +81,7 @@ def artifact_for(repo, run):
         raise ValueError("Compressed archive exceeds limits")
     return artifact
 
-def compose(repo, main_dist, site, main_sha, run_id):
+def compose(repo, main_dist, site, main_sha, run_id, product_sha=None):
     if site.exists():
         raise ValueError("Site directory must be absent")
     shutil.copytree(main_dist, site)
@@ -125,7 +125,7 @@ def compose(repo, main_dist, site, main_sha, run_id):
         for p in sorted(site.rglob("*"))
         if p.is_file() and p.suffix.lower() in {".html", ".js", ".mjs", ".css", ".wasm"}
     ]
-    manifest = {"main_sha": main_sha, "deployment_run_id": str(run_id), "previews": entries,
+    manifest = {"main_sha": main_sha, "product_sha": product_sha or main_sha, "deployment_run_id": str(run_id), "previews": entries,
                 "verified_files": verified_files}
     (previews / "index.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     rows = []
@@ -137,10 +137,10 @@ def compose(repo, main_dist, site, main_sha, run_id):
     (previews / "index.html").write_text(
         '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         '<title>Virtual Pet SDK · PR previews</title><body><main><h1>独立 PR 预览</h1>'
-        '<p><a href="../">主线 Web Lab</a> · <a href="index.json">版本清单</a></p>'
+        '<p><a href="../">项目产品演示站</a> · <a href="index.json">版本清单</a></p>'
         '<p>current = 当前提交；previous = 上次成功预检版本；unavailable = 暂无可用产物。</p><ul>'
         + "".join(rows) + '</ul></main></body></html>', encoding="utf-8")
 
 if __name__ == "__main__":
-    compose(os.environ["GITHUB_REPOSITORY"], Path("apps/pet-lab/dist"), Path("site"),
-            os.environ["MAIN_SHA"], os.environ["GITHUB_RUN_ID"])
+    compose(os.environ["GITHUB_REPOSITORY"], Path(os.environ.get("PRODUCT_DIST", "apps/pet-lab/dist")), Path("site"),
+            os.environ["MAIN_SHA"], os.environ["GITHUB_RUN_ID"], os.environ.get("PRODUCT_SHA"))
