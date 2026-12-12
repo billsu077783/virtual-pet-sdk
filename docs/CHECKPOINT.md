@@ -384,3 +384,6 @@ QuickJS callback signature corrected; independent GLB authored-pose sampler and 
 
 ## FMC161-D1 persistent kernel checkpoint
 Prior desktop embedded VM parity green. Persistent C session and typed frame ABI, independent instance CI added; mobile renderer link and real asset pending. See FMC161_PERSISTENT_KERNEL.md.
+
+## FMC161-D2 mobile kernel checkpoint
+D1 five CI green; shared C session linked at source level into Android JNI and iOS static native probe, synthetic projection only, new build/device pending. See FMC161_MOBILE_KERNEL.md.

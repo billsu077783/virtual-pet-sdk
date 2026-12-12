@@ -5,9 +5,9 @@ settings:
   base:
     CLANG_CXX_LANGUAGE_STANDARD: c++20
     CLANG_ENABLE_OBJC_ARC: YES
-    HEADER_SEARCH_PATHS: ["$(FILAMENT_ROOT)/include"]
+    HEADER_SEARCH_PATHS: ["$(FILAMENT_ROOT)/include", "$(SRCROOT)/../native-kernel"]
     LIBRARY_SEARCH_PATHS: ["$(FILAMENT_ROOT)/lib/arm64", "$(FILAMENT_ROOT)/lib/universal"]
-    OTHER_LDFLAGS: ["-lfilament", "-lbackend", "-lfilaflat", "-lktxreader", "-lfilabridge", "-lutils", "-lsmol-v", "-lgeometry", "-libl", "-labseil", "-lzstd", "-lgltfio_core", "-luberarchive", "-limage", "-ldracodec", "-lmeshoptimizer", "-lbasis_transcoder", "-lstb", "-luberzlib"]
+    OTHER_LDFLAGS: ["-lfilament", "-lbackend", "-lfilaflat", "-lktxreader", "-lfilabridge", "-lutils", "-lsmol-v", "-lgeometry", "-libl", "-labseil", "-lzstd", "-lgltfio_core", "-luberarchive", "-limage", "-ldracodec", "-lmeshoptimizer", "-lbasis_transcoder", "-lstb", "-luberzlib", "$(KERNEL_ROOT)/libfmc-kernel-session.a", "$(KERNEL_ROOT)/qjs/libqjs.a"]
 targets:
   NativeProbe:
     type: application

@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.22)
+project(FmcAndroidKernel C)
+get_filename_component(KERNEL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../../../native-kernel" ABSOLUTE)
+add_subdirectory("${KERNEL_DIR}" kernel EXCLUDE_FROM_ALL)
+add_library(fmc_mobile SHARED mobile.c)
+target_link_libraries(fmc_mobile PRIVATE fmc-kernel-session)

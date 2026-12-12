@@ -771,3 +771,6 @@ fb21298 Precheck 48925030052/Blender 48925030047/iOS 48925030057成功；QuickJS
 
 ### FMC161-D1 持久原生计算ABI（诊断）
 69f9cf3 Precheck 48925375907/Blender 48925375849/iOS 48925375868/QuickJS 48925375886成功，Linux/macOS日志均8帧2849数值1e-6容差；Android查询时运行。新增持久C session、独立VM、初始化layout、调用方Float32 buffer、数字诊断指令、释放及错误处理、双实例隔离CI；无逐帧JSON（CLI证据除外）。复用合成provider及已有计算，未接Filament/实际GLB/移动链接/真机，新增C/Node未本地运行，待CI，不改GLB，不使用WebView，PR Draft。详见FMC161_PERSISTENT_KERNEL.md。
+
+### FMC161-D2 原生计算与Filament联调（合成候选源码）
+D1 c09c744 Android 48925764151/iOS 48925764156/Blender 48925764145/Kernel 48925764161/Precheck 48925764192全部通过；Linux/macOS各3195 float32、8帧+独立实例。新增同源C session移动端链接：Android NDK/JNI、iOS arm64静态库/ObjC++，共享runtime输出投影到ProbeJoint/ProbeMesh、固定18 float buffer、GPU skin更新前写入、尾惯性/暂停/释放；私有FMC144仍原clip，合成投影非正式映射。新增Node与原生构建CI，未本地编译/执行新测试/真机/真实采样与contact，待CI。不改GLB，不使用WebView，PR Draft。详见FMC161_MOBILE_KERNEL.md。

@@ -4,7 +4,8 @@ on:
     paths:
       - 'examples/native-android/**'
       - 'tools/native/**'
-      - 'packages/pet-core/src/fmc/fmc161-native-pose.mjs'
+      - 'packages/pet-core/src/fmc/**'
+      - 'examples/native-kernel/**'
       - '.github/workflows/fmc-native-android.yml'
   workflow_dispatch:
 permissions:
@@ -12,7 +13,7 @@ permissions:
 jobs:
   native:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,7 +33,14 @@ jobs:
       - name: Install Android platform
         run: |
           command -v sdkmanager
-          sdkmanager "platforms;android-36" "build-tools;35.0.0"
+          sdkmanager "platforms;android-36" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+      - run: npm ci --no-audit --no-fund
+      - name: Pin shared QuickJS-ng source
+        run: |
+          git clone --depth 1 --branch v0.18.0 https://github.com/quickjs-ng/quickjs.git "$RUNNER_TEMP/quickjs"
+          test "$(git -C "$RUNNER_TEMP/quickjs" rev-parse HEAD)" = d7215b0ad3fc2c562e8317fd9bca058fd4863804
+          echo "QJS_SOURCE=$RUNNER_TEMP/quickjs" >> "$GITHUB_ENV"
+      - run: node tools/native/build-kernel-probe.mjs examples/native-android/app/src/main/assets/fmc-mobile.js --mobile
       - run: node tools/native/make-fixture.mjs examples/native-android/app/src/main/assets/native-probe.glb
       - run: node tools/native/make-pose-fixture.mjs examples/native-android/app/src/main/assets/native-pose.json
       - run: gradle -p examples/native-android :app:assembleDebug --stacktrace

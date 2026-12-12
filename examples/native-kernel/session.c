@@ -31,7 +31,9 @@ FmcKernel *fmc_kernel_create(const char *source,size_t length){
  JS_SetMemoryLimit(k->rt,64*1024*1024);JS_SetMaxStackSize(k->rt,512*1024);
  k->budget=100000;JS_SetInterruptHandler(k->rt,interrupt,k);
  k->ctx=JS_NewContext(k->rt);if(!k->ctx)goto bad;
- JSValue v=JS_Eval(k->ctx,source,length,"fmc-local.js",JS_EVAL_TYPE_GLOBAL);
+ char *script=malloc(length+1);if(!script)goto bad;
+ memcpy(script,source,length);script[length]=0;
+ JSValue v=JS_Eval(k->ctx,script,length,"fmc-local.js",JS_EVAL_TYPE_GLOBAL);free(script);
  if(JS_IsException(v)){failure(k,1);JS_FreeValue(k->ctx,v);goto bad;}JS_FreeValue(k->ctx,v);
  JSValue global=JS_GetGlobalObject(k->ctx),fn=JS_GetPropertyStr(k->ctx,global,"fmcCreateDiagnosticSession");
  if(JS_IsFunction(k->ctx,fn))k->instance=JS_Call(k->ctx,fn,JS_UNDEFINED,0,NULL);

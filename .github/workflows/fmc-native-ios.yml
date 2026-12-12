@@ -4,7 +4,8 @@ on:
     paths:
       - 'examples/native-ios/**'
       - 'tools/native/**'
-      - 'packages/pet-core/src/fmc/fmc161-native-pose.mjs'
+      - 'packages/pet-core/src/fmc/**'
+      - 'examples/native-kernel/**'
       - '.github/workflows/fmc-native-ios.yml'
   workflow_dispatch:
 permissions:
@@ -12,7 +13,7 @@ permissions:
 jobs:
   native:
     runs-on: macos-15
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,6 +34,18 @@ jobs:
             echo "No device library in known archive layout"; exit 1
           fi
           echo "FILAMENT_ROOT=$root" >> "$GITHUB_ENV"
+      - run: npm ci --no-audit --no-fund
+      - name: Pin shared QuickJS-ng source
+        run: |
+          git clone --depth 1 --branch v0.18.0 https://github.com/quickjs-ng/quickjs.git "$RUNNER_TEMP/quickjs"
+          test "$(git -C "$RUNNER_TEMP/quickjs" rev-parse HEAD)" = d7215b0ad3fc2c562e8317fd9bca058fd4863804
+          echo "QJS_SOURCE=$RUNNER_TEMP/quickjs" >> "$GITHUB_ENV"
+      - name: Build shared kernel for iPhone device
+        run: |
+          cmake -S examples/native-kernel -B "$RUNNER_TEMP/ios-kernel" -DQJS_SOURCE="$QJS_SOURCE" -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/ios-kernel" --target fmc-kernel-session --parallel 2
+          echo "KERNEL_ROOT=$RUNNER_TEMP/ios-kernel" >> "$GITHUB_ENV"
+      - run: node tools/native/build-kernel-probe.mjs examples/native-ios/Assets/fmc-mobile.js --mobile
       - run: node tools/native/make-fixture.mjs examples/native-ios/Assets/native-probe.glb
       - run: node tools/native/make-pose-fixture.mjs examples/native-ios/Assets/native-pose.json
       - name: Generate Xcode project
@@ -43,4 +56,4 @@ jobs:
       - name: Compile unsigned device app
         run: |
           xcodebuild -version
-          xcodebuild -project examples/native-ios/VirtualPetNativeProbe.xcodeproj -scheme NativeProbe -configuration Debug -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/native-ios-build" CODE_SIGNING_ALLOWED=NO FILAMENT_ROOT="$FILAMENT_ROOT" build
+          xcodebuild -project examples/native-ios/VirtualPetNativeProbe.xcodeproj -scheme NativeProbe -configuration Debug -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/native-ios-build" CODE_SIGNING_ALLOWED=NO FILAMENT_ROOT="$FILAMENT_ROOT" KERNEL_ROOT="$KERNEL_ROOT" build

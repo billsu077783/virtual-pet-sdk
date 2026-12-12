@@ -1,6 +1,9 @@
 #ifndef FMC_KERNEL_SESSION_H
 #define FMC_KERNEL_SESSION_H
 #include <stddef.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
 typedef struct FmcKernel FmcKernel;
 /* Diagnostic ABI; a caller owns each handle, and calls it from its creation thread only.
  * No JavaScript objects cross this ABI. Layout JSON is initialization metadata only. */
@@ -10,4 +13,7 @@ const char *fmc_kernel_layout(const FmcKernel *k); /* borrowed until destroy */
 int fmc_kernel_command(FmcKernel *k,int opcode,double value); /* 1 accepted, 0 rejected, -1 failure */
 int fmc_kernel_step(FmcKernel *k,double dt,float *output,size_t count); /* 1 written, -1 failure */
 void fmc_kernel_destroy(FmcKernel *k);
+#ifdef __cplusplus
+}
+#endif
 #endif

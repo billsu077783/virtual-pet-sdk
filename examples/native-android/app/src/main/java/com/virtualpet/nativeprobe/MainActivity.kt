@@ -31,6 +31,11 @@ class MainActivity : Activity() {
     private var clip = -1
     private var finalPose: JSONObject? = null
     private var overridePose = false
+    private var kernel: MobileKernel? = null
+    private var jointInstance = 0
+    private var morphInstance = 0
+    private val kernelMatrix = FloatArray(16)
+    private val kernelWeight = FloatArray(1)
     private val frames = Choreographer.getInstance()
     private val callback = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
@@ -46,6 +51,13 @@ class MainActivity : Activity() {
                         if (duration > 0f) a.applyAnimation(clip, (time % duration.toDouble()).toFloat())
                     }
                     if (overridePose) finalPose?.let { applyPose(v, it) }
+                    else kernel?.let { k ->
+                        k.step(if (!paused && delta in 0.0..0.25) delta.coerceAtMost(0.12) else 0.0)
+                        k.frame.copyInto(kernelMatrix,0,1,17)
+                        kernelWeight[0] = k.frame[17]
+                        v.engine.transformManager.setTransform(jointInstance,kernelMatrix)
+                        v.engine.renderableManager.setMorphWeights(morphInstance,kernelWeight,0)
+                    }
                     a.updateBoneMatrices()
                 }
                 v.render(frameTimeNanos)
@@ -70,12 +82,18 @@ class MainActivity : Activity() {
             isEnabled = false
             setOnClickListener { overridePose = !overridePose; lastNanos = 0L }
         }
+        val impulse = Button(this).apply {
+            text = "Shared runtime tail impulse"
+            isEnabled = false
+            setOnClickListener { try { kernel?.command(2,.8) } catch (e: Exception) { stop();label.text = e.message } }
+        }
         setContentView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(label)
             addView(texture, LinearLayout.LayoutParams(-1,0,1f))
             addView(pause)
             addView(poseButton)
+            addView(impulse)
         })
         texture.post {
             if (dead) return@post
@@ -102,11 +120,23 @@ class MainActivity : Activity() {
                 }
                 if (!available) {
                     finalPose = JSONObject(assets.open("native-pose.json").bufferedReader().use { it.readText() })
+                    val asset = checkNotNull(v.asset)
+                    val joints = asset.getEntitiesByName("ProbeJoint")
+                    val meshes = asset.getEntitiesByName("ProbeMesh")
+                    check(joints.size == 1 && meshes.size == 1)
+                    jointInstance = v.engine.transformManager.getInstance(joints[0])
+                    morphInstance = v.engine.renderableManager.getInstance(meshes[0])
+                    check(jointInstance != 0 && morphInstance != 0 && v.engine.renderableManager.getMorphTargetCount(morphInstance) == 1)
+                    kernel = MobileKernel(assets.open("fmc-mobile.js").use { it.readBytes() }).also { k ->
+                        try { k.command(1);k.command(3);k.step(0.0) } catch (e: Exception) { k.close();throw e }
+                    }
                     poseButton.isEnabled = true
+                    impulse.isEnabled = true
                 }
-                label.text = if (available) "FMC144 native authored clip probe (not runtime parity)" else "Synthetic native skin + morph probe (not the dragon)"
+                label.text = if (available) "FMC144 native authored clip probe (not runtime parity)" else "Shared Runtime → native GPU (synthetic projection, not the dragon)"
                 if (resumed) start()
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
+                stop();kernel?.close();kernel=null
                 label.text = "Native load failed: " + e.message
             }
         }
@@ -171,6 +201,7 @@ class MainActivity : Activity() {
         dead=true
         stop()
         // ModelViewer's detach listener owns native engine destruction.
+        kernel?.close();kernel=null
         viewer=null
         super.onDestroy()
     }
