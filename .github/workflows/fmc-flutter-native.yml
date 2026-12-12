@@ -1,0 +1,58 @@
+name: FMC Flutter native Android Texture
+on:
+  pull_request:
+    paths:
+      - 'packages/flutter-native/**'
+      - 'examples/flutter-native-host/**'
+      - 'examples/native-android/**'
+      - 'examples/native-kernel/**'
+      - 'packages/pet-core/src/fmc/**'
+      - 'tools/native/**'
+      - 'tools/flutter/prepare-native-demo.mjs'
+      - '.github/workflows/fmc-flutter-native.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+          log-accepted-android-sdk-licenses: false
+      - run: sdkmanager "platforms;android-36" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+      - name: Pin QuickJS source
+        run: |
+          git clone --depth 1 --branch v0.18.0 https://github.com/quickjs-ng/quickjs.git "$RUNNER_TEMP/quickjs"
+          test "$(git -C "$RUNNER_TEMP/quickjs" rev-parse HEAD)" = d7215b0ad3fc2c562e8317fd9bca058fd4863804
+          echo "QJS_SOURCE=$RUNNER_TEMP/quickjs" >> "$GITHUB_ENV"
+      - name: Pin Flutter
+        run: |
+          git clone --depth 1 --branch 3.35.5 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter --version && flutter config --jdk-dir "$JAVA_HOME"
+      - run: node tools/flutter/prepare-native-demo.mjs .local/flutter-native-demo
+      - name: Test and compile native Flutter Android host
+        working-directory: .local/flutter-native-demo
+        run: |
+          rm -f test/widget_test.dart
+          flutter pub get
+          flutter test
+          flutter analyze --no-fatal-warnings --no-fatal-infos
+          flutter build apk --debug --no-pub --target-platform android-arm64,android-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flutter-native-android-texture-synthetic
+          path: .local/flutter-native-demo/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error

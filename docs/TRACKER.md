@@ -789,3 +789,6 @@ E3a五CI全部通过。完整参考保留，新增contact 29..33线性高度delt
 
 ### FMC161-F1 真实打包Runtime状态验收
 42aa6fb四CI通过，Android artifact 16596333245已生成。下载校验APK ZIP，提取实际fmc-mobile.js并加载私有精确FMC144；Node实际8285帧/7050535数值全有限，动作/情绪/尾惯性/四姿态/暂停恢复/重置/双实例隔离通过，P95 .653ms（不含contact，非移动）。contact opt-in三姿态各100帧/95 applied，原coverage/penetration均满足，P95约48–123ms，移动默认关闭。新增私有bundle/native replay及Linux/macOS CI可下载C程序（无私有资产），尚未执行新C/真实QuickJS/设备GPU，待CI。GLB不改不上传，无WebView，PR Draft。详见FMC161_REAL_STATE_AUDIT.md。
+
+### FMC161-F2 / FMC162-A 真实原生一致性与Flutter Texture
+实际下载CI Linux C/QuickJS artifact16597670395，ZIP SHA匹配；正式FMC144 8286帧/7051386值，max4.44e-16，native CPU平均1.365ms/帧（含证据写出），双实例初始化746.607ms，desktop非手机/GPU。新增Android Flutter SurfaceProducer直接Filament SwapChain、透明候选、共享JNI/KernelRig/C源码自动stage、scalar MethodChannel、生命周期和独立实例、Flutter CI。未本地Flutter编译/真机/透明/性能/iOS FlutterTexture，动态contact默认关闭，GLB不改不传，无WebView，PR Draft。详见FMC162_FLUTTER_NATIVE.md。

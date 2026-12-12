@@ -1,0 +1,16 @@
+name: virtual_pet_native
+description: Experimental native texture adapter for Virtual Pet SDK.
+version: 0.0.1
+publish_to: none
+environment:
+  sdk: '>=3.9.0 <4.0.0'
+  flutter: '>=3.35.5'
+dependencies:
+  flutter:
+    sdk: flutter
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.virtualpet.flutter_native
+        pluginClass: VirtualPetPlugin

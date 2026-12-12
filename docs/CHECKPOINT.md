@@ -402,3 +402,6 @@ E3a CI green. Exact candidate-height deltas and unchanged reference cache; 18 re
 
 ## FMC161-F1 actual packaged runtime audit
 Actual CI APK bundle + exact private GLB: 8285 main frames and independent instance passed Node state audit, opt-in contact 3x100 frames passed gates but expensive. Native private replay tooling added, CI pending; real QuickJS and device acceptance pending. See FMC161_REAL_STATE_AUDIT.md.
+
+## FMC161-F2 / FMC162-A checkpoint
+Actual private FMC144 C/QuickJS 8286-frame parity passed, 7051386 scalars. Android Flutter SurfaceProducer direct Filament adapter source + CI, iOS texture/device pending. See FMC162_FLUTTER_NATIVE.md.
