@@ -390,3 +390,6 @@ D1 five CI green; shared C session linked at source level into Android JNI and i
 
 ## FMC161-C/E1 real asset restored
 Exact FMC144 recovered from Library root; all 40 clips / 680 frames / 378080 local pose scalars pass independent NumPy/SciPy reference. Identity matrix node compatibility. Native real runtime/geometry and real Three parity pending. See FMC161_REAL_ASSET.md.
+
+## FMC161-E2 real runtime candidate
+Exact private GLB hash rechecked; full 851-float pose source integration on both mobile hosts, synthetic public CI and private CPU audit; real native run and geometry still pending. See FMC161_REAL_RUNTIME.md.

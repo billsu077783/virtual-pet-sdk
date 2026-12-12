@@ -52,9 +52,11 @@ public:
     bool overridePose=false;
     NSDictionary* packet=nil;
     FmcKernel* kernel=nullptr;
-    TransformManager::Instance kernelJoint{};
-    RenderableManager::Instance kernelMorph{};
-    float kernelFrame[18]{};
+    struct LocalSlot{TransformManager::Instance id;size_t offset;};
+    struct MorphSlot{RenderableManager::Instance id;size_t offset,count;};
+    std::vector<LocalSlot> kernelLocals;
+    std::vector<MorphSlot> kernelMorphs;
+    std::vector<float> kernelFrame;
     bool kernelFailed=false;
 
     bool init(void* layer, NSData* bytes, const char* expected) {
@@ -103,19 +105,43 @@ public:
         asset->releaseSourceData();
         return true;
     }
-    bool attachKernel(NSData* source){
+    bool attachKernel(NSData* source,NSData* verifiedAsset){
         if(!source||!asset||kernel)return false;
-        utils::Entity joints[2],meshes[2];
-        if(asset->getEntitiesByName("ProbeJoint",joints,2)!=1||asset->getEntitiesByName("ProbeMesh",meshes,2)!=1)return false;
-        kernelJoint=engine->getTransformManager().getInstance(joints[0]);
-        auto& rm=engine->getRenderableManager();kernelMorph=rm.getInstance(meshes[0]);
-        if(!kernelJoint||!kernelMorph||rm.getMorphTargetCount(kernelMorph)!=1)return false;
-        kernel=fmc_kernel_create(static_cast<const char*>(source.bytes),source.length);
+        const bool real=verifiedAsset!=nil;
+        kernel=real?fmc_kernel_create_verified_asset(static_cast<const char*>(source.bytes),source.length,static_cast<const unsigned char*>(verifiedAsset.bytes),verifiedAsset.length):fmc_kernel_create(static_cast<const char*>(source.bytes),source.length);
         if(!kernel)return false;
-        const char* expected="{\"version\":1,\"nodes\":[\"ProbeJoint\"],\"morphs\":[{\"name\":\"ProbeMesh\",\"count\":1}]}";
-        if(fmc_kernel_width(kernel)!=18||std::strcmp(fmc_kernel_layout(kernel),expected)||fmc_kernel_command(kernel,1,0)!=1||fmc_kernel_command(kernel,3,0)!=1||fmc_kernel_step(kernel,0,kernelFrame,18)!=1){
-            fmc_kernel_destroy(kernel);kernel=nullptr;return false;
+        size_t width=fmc_kernel_width(kernel);if(width!=(real?851:18))return false;
+        NSString* layout=[NSString stringWithUTF8String:fmc_kernel_layout(kernel)];
+        NSData* data=[layout dataUsingEncoding:NSUTF8StringEncoding];
+        NSDictionary* j=data?[NSJSONSerialization JSONObjectWithData:data options:0 error:nullptr]:nil;
+        if(![j isKindOfClass:NSDictionary.class]||![j[@"version"] isEqual:@1])return false;
+        NSArray* nodes=j[@"nodes"];NSArray* morphs=j[@"morphs"];
+        if(![nodes isKindOfClass:NSArray.class]||![morphs isKindOfClass:NSArray.class]||nodes.count!=(real?49:1)||morphs.count!=(real?6:1))return false;
+        auto& tm=engine->getTransformManager();auto& rm=engine->getRenderableManager();
+        NSMutableSet* names=[NSMutableSet set];size_t offset=1,primitives=0;
+        for(NSString* name in nodes){
+            if(![name isKindOfClass:NSString.class]||[names containsObject:name])return false;
+            [names addObject:name];utils::Entity entities[2];if(asset->getEntitiesByName(name.UTF8String,entities,2)!=1)return false;
+            auto id=tm.getInstance(entities[0]);if(!id)return false;kernelLocals.push_back({id,offset});offset+=16;
         }
+        NSMutableSet* morphNames=[NSMutableSet set];
+        for(NSDictionary* m in morphs){
+            if(![m isKindOfClass:NSDictionary.class])return false;NSString* name=m[@"name"];
+            if(![name isKindOfClass:NSString.class]||[morphNames containsObject:name]||(real&&![names containsObject:name]))return false;
+            [morphNames addObject:name];utils::Entity entities[2];if(asset->getEntitiesByName(name.UTF8String,entities,2)!=1)return false;
+            size_t count=[m[@"count"] unsignedIntegerValue],p=m[@"primitives"]?[m[@"primitives"] unsignedIntegerValue]:1;auto id=rm.getInstance(entities[0]);
+            if(!id||!count||rm.getMorphTargetCount(id)!=count||rm.getPrimitiveCount(id)!=p)return false;
+            kernelMorphs.push_back({id,offset,count});offset+=count;primitives+=p;
+        }
+        if(offset!=width||primitives!=(real?14:1))return false;
+        kernelFrame.resize(width);
+        return fmc_kernel_command(kernel,1,0)==1&&(real||fmc_kernel_command(kernel,3,0)==1)&&stepKernel(0);
+    }
+    bool stepKernel(double dt){
+        if(fmc_kernel_step(kernel,dt,kernelFrame.data(),kernelFrame.size())!=1)return false;
+        auto& tm=engine->getTransformManager();auto& rm=engine->getRenderableManager();
+        for(auto& l:kernelLocals){math::mat4f m;for(size_t j=0;j<16;j++)m[j/4][j%4]=kernelFrame[l.offset+j];tm.setTransform(l.id,m);}
+        for(auto& m:kernelMorphs)rm.setMorphWeights(m.id,kernelFrame.data()+m.offset,m.count);
         return true;
     }
     void resize(CGSize size) {
@@ -128,14 +154,9 @@ public:
         const double dt=previous>0?now-previous:0;previous=now;
         if(!paused&&dt>=0&&dt<=0.25)time+=std::min(dt,0.12);
         const float duration=animator->getAnimationDuration(clip);
-        if(duration>0)animator->applyAnimation(clip,static_cast<float>(std::fmod(time,duration)));
+        if(!kernel&&duration>0)animator->applyAnimation(clip,static_cast<float>(std::fmod(time,duration)));
         if(overridePose && packet) { if(!applyPose(packet)) {kernelFailed=true;return;} }
-        else if(kernel){
-            if(fmc_kernel_step(kernel,!paused&&dt>=0&&dt<=0.25?std::min(dt,0.12):0,kernelFrame,18)!=1){kernelFailed=true;return;}
-            math::mat4f matrix;for(size_t j=0;j<16;j++)matrix[j/4][j%4]=kernelFrame[j+1];
-            engine->getTransformManager().setTransform(kernelJoint,matrix);
-            engine->getRenderableManager().setMorphWeights(kernelMorph,kernelFrame+17,1);
-        }
+        else if(kernel&&!stepKernel(!paused&&dt>=0&&dt<=0.25?std::min(dt,0.12):0)){kernelFailed=true;return;}
         animator->updateBoneMatrices();
         if(renderer->beginFrame(swap)){renderer->render(view);renderer->endFrame();}
     }
@@ -205,6 +226,8 @@ static BOOL validPrivate(NSData* data) {
     MTKView* _surface;
     UILabel* _status;
     std::unique_ptr<Probe> _probe;
+    BOOL _walking;
+    BOOL _resting;
 }
 - (void)viewDidLoad {
     [super viewDidLoad];
@@ -222,7 +245,9 @@ static BOOL validPrivate(NSData* data) {
     UIButton* impulse=[UIButton buttonWithType:UIButtonTypeSystem];
     [impulse setTitle:@"Shared runtime tail impulse" forState:UIControlStateNormal];
     [impulse addTarget:self action:@selector(impulse:) forControlEvents:UIControlEventTouchUpInside];impulse.enabled=NO;
-    UIStackView* stack=[[UIStackView alloc] initWithArrangedSubviews:@[_status,_surface,button,pose,impulse]];
+    UIButton* walk=[UIButton buttonWithType:UIButtonTypeSystem];[walk setTitle:@"Walk / idle" forState:UIControlStateNormal];[walk addTarget:self action:@selector(walk:) forControlEvents:UIControlEventTouchUpInside];walk.enabled=NO;
+    UIButton* rest=[UIButton buttonWithType:UIButtonTypeSystem];[rest setTitle:@"Prone / exit" forState:UIControlStateNormal];[rest addTarget:self action:@selector(rest:) forControlEvents:UIControlEventTouchUpInside];rest.enabled=NO;
+    UIStackView* stack=[[UIStackView alloc] initWithArrangedSubviews:@[_status,_surface,button,pose,impulse,walk,rest]];
     stack.axis=UILayoutConstraintAxisVertical;stack.translatesAutoresizingMaskIntoConstraints=NO;
     [self.view addSubview:stack];
     UILayoutGuide* safe=self.view.safeAreaLayoutGuide;
@@ -239,10 +264,11 @@ static BOOL validPrivate(NSData* data) {
         NSData* poseData=posePath?[NSData dataWithContentsOfFile:posePath]:nil;
         id parsed=poseData?[NSJSONSerialization JSONObjectWithData:poseData options:0 error:nullptr]:nil;
         if([parsed isKindOfClass:NSDictionary.class]){_probe->packet=parsed;pose.enabled=YES;}}
-    if(!privatePath){NSString* script=[[NSBundle mainBundle] pathForResource:@"fmc-mobile" ofType:@"js"];
+    {NSString* script=[[NSBundle mainBundle] pathForResource:@"fmc-mobile" ofType:@"js"];
         NSData* source=script?[NSData dataWithContentsOfFile:script]:nil;
-        if(!_probe->attachKernel(source)){_probe.reset();_status.text=@"Shared native kernel init/layout failed";return;}impulse.enabled=YES;}
-    _status.text=privatePath?@"FMC144 native authored clip (not runtime parity)":@"Shared Runtime → native GPU (synthetic projection, not the dragon)";
+        if(!_probe->attachKernel(source,privatePath?data:nil)){_probe.reset();_status.text=@"Shared native kernel init/layout failed";return;}impulse.enabled=YES;}
+    _status.text=privatePath?@"FMC144 shared native Runtime (contact geometry pending)":@"Shared Runtime → native GPU (synthetic projection, not the dragon)";
+    walk.enabled=privatePath!=nil;rest.enabled=privatePath!=nil;
     _surface.delegate=self;_surface.preferredFramesPerSecond=60;
     [_surface setNeedsLayout];
     _probe->resize(_surface.drawableSize);
@@ -254,8 +280,10 @@ static BOOL validPrivate(NSData* data) {
 - (void)background:(NSNotification*)n{_surface.paused=YES;if(_probe)_probe->previous=0;}
 - (void)foreground:(NSNotification*)n{if(_probe&&self.view.window){_probe->previous=0;_surface.paused=NO;}}
 - (void)impulse:(id)sender{if(_probe&&_probe->kernel&&fmc_kernel_command(_probe->kernel,2,.8)<0){_surface.paused=YES;_status.text=@"Native command failed";}}
+- (void)walk:(id)sender{if(_probe&&_probe->kernel){int r=fmc_kernel_command(_probe->kernel,_walking?8:3,0);if(r==1)_walking=!_walking;else if(r<0){_surface.paused=YES;_status.text=@"Native command failed";}}}
+- (void)rest:(id)sender{if(_probe&&_probe->kernel){int r=fmc_kernel_command(_probe->kernel,_resting?14:13,0);if(r==1)_resting=!_resting;else if(r<0){_surface.paused=YES;_status.text=@"Native command failed";}}}
 - (void)togglePose:(id)sender{if(_probe&&_probe->packet){_probe->overridePose=!_probe->overridePose;_probe->previous=0;}}
-- (void)toggle:(id)sender{if(_probe){_probe->paused=!_probe->paused;_probe->previous=0;}}
+- (void)toggle:(id)sender{if(_probe){_probe->paused=!_probe->paused;_probe->previous=0;if(_probe->kernel&&fmc_kernel_command(_probe->kernel,_probe->paused?5:6,0)<0){_surface.paused=YES;_status.text=@"Native command failed";}}}
 - (void)mtkView:(MTKView*)view drawableSizeWillChange:(CGSize)size{if(_probe)_probe->resize(size);}
 - (void)drawInMTKView:(MTKView*)view{if(_probe){_probe->draw(CACurrentMediaTime());if(_probe->kernelFailed){_surface.paused=YES;_status.text=@"Native frame failed";}}}
 - (void)dealloc{[[NSNotificationCenter defaultCenter] removeObserver:self];_surface.paused=YES;_surface.delegate=nil;_probe.reset();}

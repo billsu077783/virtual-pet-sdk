@@ -777,3 +777,6 @@ D1 c09c744 Android 48925764151/iOS 48925764156/Blender 48925764145/Kernel 489257
 
 ### FMC161-C/E1 真实FMC144恢复及采样数值验收
 D2 iOS 48926190277/Precheck 48926190267/Blender 48926190281/Kernel 48926190273通过，Android查询时运行。Library根目录恢复FMC144，36344340字节SHA精确匹配；49节点/40clip/685 LINEAR采样器，dragon_mesh唯一identity matrix，修复严格支持identity且禁止TRS共存/动画。实际本地Node+独立NumPy/SciPy 680帧378080数值，最大旋转误差4.757e-7，全部1e-6内；切换隔离通过。新增私有复现工具与矩阵测试；未实际Three真实资产比较、原生GPU/完整三系统/contact/多primitive映射，CI待验。私有GLB不改不上传，不使用WebView，PR Draft。详见FMC161_REAL_ASSET.md。
+
+### FMC161-E2 真实FMC144 Runtime接入（源码候选）
+424008b五项CI全部通过。实际本地确认GLB SHA/49节点/40clips/66 morph/14 primitives。新增verified asset C入口、真实GLB sampler+原Motion/Expression/Physics+姿态route、851 float frame、双端预绑定全节点/primitive count校验、单次写姿态再skin、walk/idle/prone/exit；私有资产不进入公开CI，动态contact geometry未接。新增私有CPU audit与拒绝测试，未执行新真实Runtime/移动编译/真机，待CI，160MiB VM上限非实测，PR Draft。详见FMC161_REAL_RUNTIME.md。

@@ -32,10 +32,7 @@ class MainActivity : Activity() {
     private var finalPose: JSONObject? = null
     private var overridePose = false
     private var kernel: MobileKernel? = null
-    private var jointInstance = 0
-    private var morphInstance = 0
-    private val kernelMatrix = FloatArray(16)
-    private val kernelWeight = FloatArray(1)
+    private var rig: KernelRig? = null
     private val frames = Choreographer.getInstance()
     private val callback = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
@@ -46,17 +43,14 @@ class MainActivity : Activity() {
                 lastNanos = frameTimeNanos
                 if (!paused && delta in 0.0..0.25) time += delta.coerceAtMost(0.12)
                 v.animator?.let { a ->
-                    if (clip >= 0 && clip < a.animationCount) {
+                    if (kernel == null && clip >= 0 && clip < a.animationCount) {
                         val duration = a.getAnimationDuration(clip)
                         if (duration > 0f) a.applyAnimation(clip, (time % duration.toDouble()).toFloat())
                     }
                     if (overridePose) finalPose?.let { applyPose(v, it) }
                     else kernel?.let { k ->
                         k.step(if (!paused && delta in 0.0..0.25) delta.coerceAtMost(0.12) else 0.0)
-                        k.frame.copyInto(kernelMatrix,0,1,17)
-                        kernelWeight[0] = k.frame[17]
-                        v.engine.transformManager.setTransform(jointInstance,kernelMatrix)
-                        v.engine.renderableManager.setMorphWeights(morphInstance,kernelWeight,0)
+                        checkNotNull(rig).apply(k.frame)
                     }
                     a.updateBoneMatrices()
                 }
@@ -75,7 +69,7 @@ class MainActivity : Activity() {
         label = TextView(this).apply { text = "Loading native diagnostic asset" }
         val pause = Button(this).apply {
             text = "Pause / resume"
-            setOnClickListener { paused = !paused; lastNanos = 0L }
+            setOnClickListener { paused = !paused; lastNanos = 0L; try { kernel?.command(if(paused)5 else 6) } catch(e:Exception){stop();label.text=e.message} }
         }
         val poseButton = Button(this).apply {
             text = "Synthetic final pose override"
@@ -87,6 +81,11 @@ class MainActivity : Activity() {
             isEnabled = false
             setOnClickListener { try { kernel?.command(2,.8) } catch (e: Exception) { stop();label.text = e.message } }
         }
+        val walk = Button(this).apply { text="Walk / idle";isEnabled=false }
+        val posture = Button(this).apply { text="Prone / exit";isEnabled=false }
+        var walking=false;var resting=false
+        walk.setOnClickListener { try { if(kernel?.command(if(walking)8 else 3)==true)walking=!walking } catch(e:Exception){stop();label.text=e.message} }
+        posture.setOnClickListener { try { if(kernel?.command(if(resting)14 else 13)==true)resting=!resting } catch(e:Exception){stop();label.text=e.message} }
         setContentView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(label)
@@ -94,6 +93,8 @@ class MainActivity : Activity() {
             addView(pause)
             addView(poseButton)
             addView(impulse)
+            addView(walk)
+            addView(posture)
         })
         texture.post {
             if (dead) return@post
@@ -120,23 +121,19 @@ class MainActivity : Activity() {
                 }
                 if (!available) {
                     finalPose = JSONObject(assets.open("native-pose.json").bufferedReader().use { it.readText() })
-                    val asset = checkNotNull(v.asset)
-                    val joints = asset.getEntitiesByName("ProbeJoint")
-                    val meshes = asset.getEntitiesByName("ProbeMesh")
-                    check(joints.size == 1 && meshes.size == 1)
-                    jointInstance = v.engine.transformManager.getInstance(joints[0])
-                    morphInstance = v.engine.renderableManager.getInstance(meshes[0])
-                    check(jointInstance != 0 && morphInstance != 0 && v.engine.renderableManager.getMorphTargetCount(morphInstance) == 1)
-                    kernel = MobileKernel(assets.open("fmc-mobile.js").use { it.readBytes() }).also { k ->
-                        try { k.command(1);k.command(3);k.step(0.0) } catch (e: Exception) { k.close();throw e }
-                    }
                     poseButton.isEnabled = true
-                    impulse.isEnabled = true
                 }
-                label.text = if (available) "FMC144 native authored clip probe (not runtime parity)" else "Shared Runtime → native GPU (synthetic projection, not the dragon)"
+                val k=MobileKernel(assets.open("fmc-mobile.js").use { it.readBytes() },if(available)bytes else null)
+                kernel=k
+                rig=KernelRig(v,k.layout,k.frame.size,available)
+                check(k.command(1))
+                if(!available)check(k.command(3))
+                k.step(0.0);checkNotNull(rig).apply(k.frame);checkNotNull(v.animator).updateBoneMatrices()
+                impulse.isEnabled=true;walk.isEnabled=available;posture.isEnabled=available
+                label.text = if (available) "FMC144 shared native Runtime (contact geometry pending)" else "Shared Runtime → native GPU (synthetic projection, not the dragon)"
                 if (resumed) start()
             } catch (e: Throwable) {
-                stop();kernel?.close();kernel=null
+                stop();kernel?.close();kernel=null;rig=null
                 label.text = "Native load failed: " + e.message
             }
         }
@@ -201,7 +198,7 @@ class MainActivity : Activity() {
         dead=true
         stop()
         // ModelViewer's detach listener owns native engine destruction.
-        kernel?.close();kernel=null
+        kernel?.close();kernel=null;rig=null
         viewer=null
         super.onDestroy()
     }

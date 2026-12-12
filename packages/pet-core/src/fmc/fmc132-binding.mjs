@@ -17,15 +17,21 @@ function offset(q,a){return norm(mul(norm(q),mul(mul(axis(0,a[0]),axis(1,a[1])),
 export async function createFmcBinding(glb,{assetProfile="fmc128"}={}){
  const bytes=glb instanceof Uint8Array?glb:glb instanceof ArrayBuffer?new Uint8Array(glb):null;
  const digest=await verifyFmcAsset(bytes,assetProfile);
+ validateFmcRig(bytes);
+ return Object.freeze({assetSHA256:digest,apply:applyFmcPose});
+}
+// Layout validation only; caller must separately authenticate the asset bytes.
+export function validateFmcRig(bytes){
  const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),n=d.getUint32(12,true);
  if(d.getUint32(0,true)!==0x46546c67||d.getUint32(4,true)!==2||d.getUint32(8,true)!==bytes.byteLength||d.getUint32(16,true)!==0x4e4f534a||n>bytes.length-20)throw new RangeError("invalid GLB");
- const j=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+n)));
+ const raw=bytes.subarray(20,20+n);
+ const j=JSON.parse(typeof TextDecoder==='function'?new TextDecoder('utf-8',{fatal:true}).decode(raw):decodeURIComponent(Array.from(raw,x=>'%'+x.toString(16).padStart(2,'0')).join('')));
  for(const [name,names] of Object.entries(RIG_LAYOUT)){
   const found=j.nodes.filter(x=>x.name===name);
   if(found.length!==1||JSON.stringify(j.meshes[found[0].mesh]?.extras?.targetNames)!==JSON.stringify(names))throw new RangeError("rig layout mismatch "+name);
  }
  for(const name of OWNED_BONES)if(j.nodes.filter(x=>x.name===name&&!x.rotation&&!x.matrix).length!==1)throw new RangeError("bone layout mismatch "+name);
- return Object.freeze({assetSHA256:digest,apply:applyFmcPose});
+ return j;
 }
 export function applyFmcPose(base,frame){
   if(!base?.bones||!base?.morphs||!frame?.ownership||!frame?.control)throw new TypeError("base and frame required");

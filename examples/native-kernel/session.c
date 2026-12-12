@@ -24,19 +24,23 @@ static JSValue call(FmcKernel *k,const char *name,int argc,JSValueConst *argv){
  if(!JS_IsFunction(k->ctx,fn)){JS_FreeValue(k->ctx,fn);return JS_ThrowTypeError(k->ctx,"missing session method");}
  JSValue v=JS_Call(k->ctx,fn,k->instance,argc,argv);JS_FreeValue(k->ctx,fn);return v;
 }
-FmcKernel *fmc_kernel_create(const char *source,size_t length){
+static FmcKernel *create(const char *source,size_t length,const unsigned char *asset,size_t asset_length){
+ if(asset&&(asset_length!=36344340))return NULL;
  if(!source||!length||length>4*1024*1024)return NULL;
  FmcKernel *k=calloc(1,sizeof(*k));if(!k)return NULL;k->instance=JS_UNDEFINED;
  k->rt=JS_NewRuntime();if(!k->rt)goto bad;
- JS_SetMemoryLimit(k->rt,64*1024*1024);JS_SetMaxStackSize(k->rt,512*1024);
+ JS_SetMemoryLimit(k->rt,(asset?160:64)*1024*1024);JS_SetMaxStackSize(k->rt,512*1024);
  k->budget=100000;JS_SetInterruptHandler(k->rt,interrupt,k);
  k->ctx=JS_NewContext(k->rt);if(!k->ctx)goto bad;
  char *script=malloc(length+1);if(!script)goto bad;
  memcpy(script,source,length);script[length]=0;
  JSValue v=JS_Eval(k->ctx,script,length,"fmc-local.js",JS_EVAL_TYPE_GLOBAL);free(script);
  if(JS_IsException(v)){failure(k,1);JS_FreeValue(k->ctx,v);goto bad;}JS_FreeValue(k->ctx,v);
- JSValue global=JS_GetGlobalObject(k->ctx),fn=JS_GetPropertyStr(k->ctx,global,"fmcCreateDiagnosticSession");
- if(JS_IsFunction(k->ctx,fn))k->instance=JS_Call(k->ctx,fn,JS_UNDEFINED,0,NULL);
+ JSValue global=JS_GetGlobalObject(k->ctx),fn=JS_GetPropertyStr(k->ctx,global,asset?"fmcCreateVerifiedRealSession":"fmcCreateDiagnosticSession");
+ if(JS_IsFunction(k->ctx,fn)){
+  if(asset){JSValue input=JS_NewArrayBufferCopy(k->ctx,asset,asset_length);if(JS_IsException(input))k->instance=input;else {k->instance=JS_Call(k->ctx,fn,JS_UNDEFINED,1,&input);JS_FreeValue(k->ctx,input);}}
+  else k->instance=JS_Call(k->ctx,fn,JS_UNDEFINED,0,NULL);
+ }
  JS_FreeValue(k->ctx,fn);JS_FreeValue(k->ctx,global);
  if(JS_IsException(k->instance)){failure(k,1);goto bad;}
  if(!JS_IsObject(k->instance))goto bad;
@@ -49,6 +53,8 @@ FmcKernel *fmc_kernel_create(const char *source,size_t length){
  JS_FreeValue(k->ctx,v);if(!k->layout)goto bad;return k;
 bad:fmc_kernel_destroy(k);return NULL;
 }
+FmcKernel *fmc_kernel_create(const char *source,size_t length){return create(source,length,NULL,0);}
+FmcKernel *fmc_kernel_create_verified_asset(const char *source,size_t length,const unsigned char *asset,size_t asset_length){if(!asset||asset_length!=36344340)return NULL;return create(source,length,asset,asset_length);}
 size_t fmc_kernel_width(const FmcKernel *k){return k?k->width:0;}
 const char *fmc_kernel_layout(const FmcKernel *k){return k?k->layout:NULL;}
 int fmc_kernel_command(FmcKernel *k,int opcode,double value){
