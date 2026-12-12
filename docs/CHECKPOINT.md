@@ -426,3 +426,6 @@ Core direct Canvas Chromium and Three mapping green. Flutter Web HtmlElementView
 
 ## FMC165-A0
 Current actual CI C/QuickJS real asset parity rerun passed; 41 semantic commands replayed in Node, 16355 frames. Web host corrections pending new CI; real GPU/device acceptance not complete. See FMC165_QUALIFICATION.md.
+
+## Product developer site
+Root product demo candidate replaces experimental index; lab.html retains legacy. Shared Canvas and semantic catalog, real private GLB local-only. Build/browser and independent project-site deployment pending.
