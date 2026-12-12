@@ -9,3 +9,4 @@ export {FMC_ASSET_PROFILES} from "./fmc143-asset-profile.mjs";
 export {createFmcBehavior} from "./fmc149-behavior.mjs";
 export {createFmcGesture} from "./fmc150-gesture.mjs";
 export {createFmcFramePolicy,selectFmcFrameMode,createFmcFrameLoop} from "./fmc151-frame-policy.mjs";
+export {createFmcHost} from "./fmc152-host.mjs";

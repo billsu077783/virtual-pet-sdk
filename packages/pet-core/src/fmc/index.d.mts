@@ -120,3 +120,17 @@ export function createFmcFramePolicy():{
 };
 /** Host requestFrame must schedule asynchronously and return a non-null cancellation handle. */
 export function createFmcFrameLoop<H>(options:{requestFrame(callback:(now:number)=>void):H;cancelFrame(handle:H):void;canRun():boolean;step(now:number):void;onError?(error:unknown):void}):{start():boolean;stop():void;dispose():void;readonly running:boolean};
+
+/** Experimental host session, renderer and scheduling remain host-owned. */
+export interface FmcHostState {readonly version:1;readonly revision:number;readonly ready:boolean;readonly loading:boolean;readonly disposed:boolean;readonly visible:boolean;readonly paused:boolean;readonly autonomous:boolean;readonly profile:FmcAssetProfile|null;readonly time:number;readonly mode:FmcBehaviorMode|null;readonly pending:FmcBehaviorMode|null;readonly posture:PostureId|null;readonly phase:'enter'|'hold'|'exit'|'done'|null;}
+export interface FmcHostEvent {readonly type:'loading'|'ready'|'error'|'state'|'disposed';readonly state:FmcHostState;readonly code?:'load-failed'|'dispose-failed';}
+export type FmcHostLoadResult={status:'ready';revision:number}|{status:'failed'|'superseded'};
+export interface FmcHostPlayer<T,S> extends FmcBehaviorHost<T> {scene:S;dispose():void;}
+export function createFmcHost<T,S>(options:{createPlayer(bytes:Uint8Array|ArrayBuffer,options:{assetProfile:FmcAssetProfile}):Promise<FmcHostPlayer<T,S>>;behaviorOptions?:{seed?:number;autonomous?:boolean;minIdle?:number;maxIdle?:number}}):{
+ load(bytes:Uint8Array|ArrayBuffer,options?:{assetProfile?:FmcAssetProfile}):Promise<FmcHostLoadResult>;
+ tick(now:number,options?:{interactive?:boolean;input?:FmcMotionInput}):{mode:FmcFrameMode|'disposed';targetFps:number;render:boolean;dt:number;rebased:boolean;frame:T|null};
+ getState():FmcHostState;getScene():S|null;
+ subscribe(listener:(event:FmcHostEvent)=>void):()=>boolean;
+ dispatch(event:FmcBehaviorEvent):boolean;setVisible(value:boolean):void;setAutonomous(value:boolean):void;
+ pause():void;resume():void;reset():void;invalidate():void;dispose():void;
+};

@@ -345,3 +345,6 @@ FMC144 unchanged. Host-neutral gesture classifier, actual Three mesh hit and opt
 
 ## FMC151 diagnostic checkpoint
 FMC144 unchanged. Host-neutral frame policy and single callback loop; active/idle/rest/sleep/hidden target cadence with pause, rebase and disposal guards. Actual CPU simulation and mock loop only; browser/device acceptance pending. See FMC151_LIFECYCLE.md.
+
+## FMC152 diagnostic checkpoint
+FMC144 unchanged. Unified host session owns async player replacement, behavior, frame admission and low-frequency state events. Minimal Web example; browser/device and native transport acceptance pending. See FMC152_HOST_SESSION.md.

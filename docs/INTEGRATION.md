@@ -42,3 +42,6 @@ JSON 对象，`version:1`、`id` 请求关联、`type` 为 command/result/event�
 - https://github.com/react-native-webview/react-native-webview
 
 M0 验收需记录实际 OS、设备、WebView/浏览器版本和宿主框架版本。
+
+## FMC152 已实现的实验宿主本地契约
+`createFmcHost({createPlayer:createFmcThreePlayer})` / `load(bytes,{assetProfile:'fmc144'})` / `dispatch(event)` / `tick(monotonicMs)` / `getState()` / `subscribe(fn)` / `setVisible` / `setAutonomous` / `pause` / `resume` / `reset` / `dispose`。低频状态事件可序列化，getScene 和 frame 仅本地渲染，不逐帧跨桥。宿主提供可信资产工厂、命中及渲染、生命周期调度；文件读取由宿主负责。加载失败保留当前、成功替换旧实例、过期实例释放。Web 示例 fmc152.html 仅待验证候选；Flutter/RN 包装及实际 version/id 白名单消息传输尚未实现，不冻结技术选型。详见 FMC152_HOST_SESSION.md。
