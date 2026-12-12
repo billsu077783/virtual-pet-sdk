@@ -420,3 +420,6 @@ Root npm workspace isolation fix 15208e3; RN iOS direct Metal view candidate, sh
 
 ## FMC164-A checkpoint
 Direct Web canvas candidate using same native session and Float32 rig packet; synthetic Three mapping/browser smoke added, CI and actual real GPU/framework wrappers pending. See FMC164_WEB_CANVAS.md.
+
+## FMC164-B framework Web candidate
+Core direct Canvas Chromium and Three mapping green. Flutter Web HtmlElementView and RN Web direct DOM adapters with same bundled runtime, new build/smoke matrix pending. See FMC164_FRAMEWORK_WEB.md.

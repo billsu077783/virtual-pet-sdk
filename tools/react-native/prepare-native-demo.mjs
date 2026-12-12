@@ -11,7 +11,7 @@ await cp('examples/react-native-native-host',out,{recursive:true});
 const mod=join(out,'modules/virtual-pet-native-view');await mkdir(join(out,'modules'),{recursive:true});await cp('packages/react-native-native',mod,{recursive:true});
 // Do not register the template as a root npm workspace. Only staged host installs Expo.
 await cp(join(mod,'package.template.json'),join(mod,'package.json'));
-const platform=process.env.FMC_RN_PLATFORM??'android';if(!['android','ios'].includes(platform))throw Error('invalid platform');
+const platform=process.env.FMC_RN_PLATFORM??'android';if(!['android','ios','web'].includes(platform))throw Error('invalid platform');
 if(platform==='android'){
 const source='examples/native-android/app/src/main/';
 const shared=join(mod,'android/src/main/kotlin/com/virtualpet/nativeprobe');await mkdir(shared,{recursive:true});
@@ -21,7 +21,7 @@ await cp('packages/flutter-native/android/src/main/kotlin/com/virtualpet/flutter
 await writeFile(join(adapter,'PetCommands.kt'),nativeCommandSources().kt);
 await cp(source+'cpp/mobile.c',join(mod,'android/src/main/cpp/mobile.c'));
 await cp('examples/native-kernel',join(mod,'android/native-kernel'),{recursive:true});
-}else{
+}else if(platform==='ios'){
  const ios=join(mod,'ios'),vendor=join(ios,'Vendor');
  const root=process.env.FILAMENT_ROOT,kernel=process.env.KERNEL_ROOT;if(!root||!kernel)throw Error('FILAMENT_ROOT and KERNEL_ROOT required');
  await cp('examples/native-ios/Sources/NativeProbe.hpp',join(ios,'NativeProbe.hpp'));await cp('examples/native-kernel/session.h',join(ios,'session.h'));
@@ -32,10 +32,19 @@ await cp('examples/native-kernel',join(mod,'android/native-kernel'),{recursive:t
  for(const file of ['libfmc-kernel-session.a','qjs/libqjs.a'])await cp(join(kernel,file),join(vendor,'lib',file.split('/').at(-1)));
 }
 await cp('packages/pet-core/src/fmc/fmc162-command-contract.mjs',join(mod,'command-contract.mjs'));
+if(platform==='web'){
+ if(process.argv[3])throw Error('RN Web selects private GLB locally in browser, do not stage it');
+ run(process.execPath,['tools/web/build-host-bundle.mjs',join(mod,'fmc-web.js'),'es']);
+ const path=join(out,'package.json'),pkg=JSON.parse(await readFile(path,'utf8'));
+ Object.assign(pkg.dependencies,{'react-dom':'19.1.0','react-native-web':'~0.21.0','@expo/metro-runtime':'~6.1.2'});
+ await writeFile(path,JSON.stringify(pkg,null,2));
+}else{
 const assets=platform==='android'?join(mod,'android/src/main/assets'):join(mod,'ios/Assets');await mkdir(assets,{recursive:true});
 run(process.execPath,['tools/native/make-fixture.mjs',join(assets,'native-probe.glb')]);
 run(process.execPath,['tools/native/build-kernel-probe.mjs',join(assets,'fmc-mobile.js'),'--mobile']);
 if(process.argv[3]){
  const bytes=await readFile(process.argv[3]);if(bytes.length!==36344340||createHash('sha256').update(bytes).digest('hex')!=='9594e7441cbb18b3009eb3f887cec020e205f3d991436d811ecb09ade4ccaf16')throw Error('private asset mismatch');
  await writeFile(join(assets,'fmc144.glb'),bytes);
+}
+
 }

@@ -1,0 +1,65 @@
+name: FMC Flutter and RN Web direct Canvas
+on:
+  pull_request:
+    paths:
+      - 'packages/flutter-native/**'
+      - 'packages/react-native-native/**'
+      - 'examples/flutter-native-host/**'
+      - 'examples/react-native-native-host/**'
+      - 'packages/pet-core/**'
+      - 'tools/flutter/**'
+      - 'tools/react-native/**'
+      - 'tools/native/**'
+      - 'tools/web/**'
+      - '.github/workflows/fmc-framework-web.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [flutter, rn]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm ci --no-audit --no-fund
+      - name: Pin Flutter
+        if: matrix.host == 'flutter'
+        run: |
+          git clone --depth 1 --branch 3.35.5 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Build Flutter Web
+        if: matrix.host == 'flutter'
+        run: |
+          FMC_FLUTTER_PLATFORM=web node tools/flutter/prepare-native-demo.mjs .local/flutter-web
+          cd .local/flutter-web
+          rm -f test/widget_test.dart
+          flutter pub get
+          flutter test
+          flutter analyze --no-fatal-warnings --no-fatal-infos
+          flutter build web --release --no-pub
+      - name: Build RN Web
+        if: matrix.host == 'rn'
+        run: |
+          FMC_RN_PLATFORM=web node tools/react-native/prepare-native-demo.mjs .local/rn-web
+          cd .local/rn-web
+          npm install --no-audit --no-fund
+          CI=1 npx expo export --platform web
+      - name: Browser direct Canvas host smoke
+        run: |
+          if [ "${{ matrix.host }}" = flutter ]; then dist=.local/flutter-web/build/web; else dist=.local/rn-web/dist; fi
+          node tools/web/host-smoke.mjs "$dist"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fmc-framework-web-${{ matrix.host }}
+          path: |
+            .local/flutter-web/build/web/
+            .local/rn-web/dist/
+          include-hidden-files: true
+          if-no-files-found: error

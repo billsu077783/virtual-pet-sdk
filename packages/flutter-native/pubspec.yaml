@@ -8,6 +8,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  web: ^1.1.1
 flutter:
   plugin:
     platforms:
@@ -16,3 +19,6 @@ flutter:
         pluginClass: VirtualPetPlugin
       ios:
         pluginClass: VirtualPetPlugin
+      web:
+        pluginClass: VirtualPetWebPlugin
+        fileName: virtual_pet_web_plugin.dart

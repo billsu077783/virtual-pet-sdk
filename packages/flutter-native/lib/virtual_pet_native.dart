@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'src/pet_texture_native.dart' if (dart.library.js_interop) 'src/pet_texture_web.dart';
 
 enum PetAssetProfile { fmc144, synthetic }
 enum PetMotion { idle, walk, wave, jump, jumpForward, hop, walkJump, raise, hold, grasp, paw, chop, strike }
@@ -30,11 +33,12 @@ class VirtualPetController {
   void _checkLive() { if (_disposal != null) throw StateError('Controller disposed'); }
 
   static Future<VirtualPetController> create({int width = 512, int height = 512,
-    PetAssetProfile profile = PetAssetProfile.fmc144}) async {
+    PetAssetProfile profile = PetAssetProfile.fmc144, Uint8List? glb}) async {
     if (width < 64 || width > 1024 || height < 64 || height > 1024) {
       throw ArgumentError('Texture dimensions must be in [64,1024]');
     }
-    final id = await _channel.invokeMethod<int>('create', {'width':width,'height':height,'profile':profile.name});
+    if(glb!=null&&(!kIsWeb||profile!=PetAssetProfile.fmc144))throw ArgumentError('Explicit GLB bytes are supported for real Web profile only');
+    final id = await _channel.invokeMethod<int>('create', {'width':width,'height':height,'profile':profile.name,if(glb!=null)'glb':glb});
     if (id == null) throw StateError('Missing texture ID');
     return VirtualPetController._(id,profile);
   }
@@ -73,6 +77,6 @@ class VirtualPetController {
   Future<void> dispose() => _disposal ??= _channel.invokeMethod<void>('dispose', {'id':textureId});
   Widget texture() {
     _checkLive();
-    return Texture(textureId: textureId);
+    return petTexture(textureId);
   }
 }

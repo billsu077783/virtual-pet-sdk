@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:virtual_pet_native/virtual_pet_native.dart';
 void main()=>runApp(const MaterialApp(home:PetDemo()));
 class PetDemo extends StatefulWidget{
@@ -13,7 +15,8 @@ class _PetDemoState extends State<PetDemo>{
   @override void initState(){super.initState();load();}
   Future<void> load() async {
     try{
-      final p=await VirtualPetController.create(profile:real?PetAssetProfile.fmc144:PetAssetProfile.synthetic);
+      final data=kIsWeb&&real?await rootBundle.load('assets/fmc144.glb'):null;
+      final p=await VirtualPetController.create(profile:real?PetAssetProfile.fmc144:PetAssetProfile.synthetic,glb:data?.buffer.asUint8List(data.offsetInBytes,data.lengthInBytes));
       if(!mounted){await p.dispose();return;}
       setState((){pet=p;status='Native texture: ${p.profile.name}';});
     }catch(e){if(mounted)setState(()=>status=e.toString());}

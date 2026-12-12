@@ -807,3 +807,6 @@ E3a五CI全部通过。完整参考保留，新增contact 29..33线性高度delt
 
 ### FMC164-A Web direct Canvas候选
 b18d52e四CI通过、移动端查询时运行。新增直接DOM canvas Three渲染，复用正式shared session/Float32/语义catalog，SHA验证、全node/morph primitive映射、显式profile、透明/DPR上限/单RAF/可见性/context loss/abort/dispose；纯fixture拆分、lab fmc164、Node和Chromium smoke新增。未本地执行新测试/真实Web GPU/Flutter Web和RN Web wrapper，待CI。GLB不改不传，无iframe/WebView，PR Draft。详见FMC164_WEB_CANVAS.md。
+
+### FMC164-B Flutter/RN Web宿主候选
+ a068352主线Precheck含真实Chromium软件WebGL direct Canvas合成draw/alpha/visibility/dispose/remount/错误资产拒绝、Node Three映射均通过。新增Flutter Web conditional HtmlElementView+JS interop同Dart controller、RN index.web.js直接DOM canvas+取消/语义ref，统一Vite bundle，stage隔离，双Web build+Chromium smoke CI。未本地编译新宿主/真实Web GPU/设备，待CI；GLB不改不传，无iframe/WebView，PR Draft。详见FMC164_FRAMEWORK_WEB.md。
