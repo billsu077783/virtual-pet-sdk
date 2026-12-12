@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-12",
+  "status": "development-candidate-frozen-not-merged-not-production-release",
+  "main_at_review": "c2e6a81adbe3613347e019f0d0a1b8e0b196a4e1",
+  "candidate": {
+    "sha": "2adea5c13c934c97795cb26fa80b82bacf65d6b9",
+    "tree": "03cca8c3b5b6a4fa1e7f2d8a8ca29e754f440470",
+    "branch": "freeze/fmc165-a0-20261212",
+    "pr": 5,
+    "changed_files": 708,
+    "commits": 572
+  },
+  "archive": {
+    "pr": 3,
+    "sha": "b40f91754c083c38f61f28d706761bd3c0ead8c5",
+    "branch": "archive/m0-tech-e2-20261212",
+    "status": "closed-unmerged-visual-rejected"
+  },
+  "asset": {
+    "profile": "fmc144",
+    "name": "FMC144-representative-runtime.glb",
+    "bytes": 36344340,
+    "sha256": "9594e7441cbb18b3009eb3f887cec020e205f3d991436d811ecb09ade4ccaf16",
+    "status": "private-runtime-candidate-not-production-admitted",
+    "nodes": 49,
+    "skin_joints": 35,
+    "morph_channels": 66,
+    "authored_clips": 40,
+    "frame_width": 851
+  },
+  "product_site": {
+    "source_sha": "2adea5c13c934c97795cb26fa80b82bacf65d6b9",
+    "branch": "site/product-demo",
+    "deployment_config": "c2e6a81adbe3613347e019f0d0a1b8e0b196a4e1",
+    "url": "https://billsu077783.github.io/virtual-pet-sdk/",
+    "browser_precheck": 48937360157,
+    "live_deployment": "not_verified"
+  },
+  "ci": [
+    {
+      "name": "Precheck",
+      "run": 48937360157,
+      "conclusion": "success"
+    },
+    {
+      "name": "native kernel",
+      "run": 48937360186,
+      "conclusion": "success"
+    },
+    {
+      "name": "Blender",
+      "run": 48937360220,
+      "conclusion": "success"
+    },
+    {
+      "name": "native Android",
+      "run": 48937360192,
+      "conclusion": "success"
+    },
+    {
+      "name": "native iOS",
+      "run": 48937360175,
+      "conclusion": "success"
+    },
+    {
+      "name": "Flutter Android",
+      "run": 48937360199,
+      "conclusion": "success"
+    },
+    {
+      "name": "Flutter iOS",
+      "run": 48937360176,
+      "conclusion": "success"
+    },
+    {
+      "name": "RN iOS",
+      "run": 48937360203,
+      "conclusion": "success"
+    },
+    {
+      "name": "framework Web",
+      "run": 48937360190,
+      "conclusion": "success"
+    },
+    {
+      "name": "RN Android",
+      "run": 48937360250,
+      "conclusion": "retry-in-progress-at-review",
+      "initial_failure": "Maven Central HTTP 429 on gson 2.9.1; failed before source compile",
+      "rerun_requested": true
+    }
+  ],
+  "acceptance": {
+    "real_cpu_parity": {
+      "frames": 8286,
+      "scalars": 7051386,
+      "max_absolute_error": 4.440892098500626e-16,
+      "reference_commit": "248140b8e37b33ed51ee0772ca92851b96b60643"
+    },
+    "semantic_node": {
+      "commands": 41,
+      "frames": 16355
+    },
+    "synthetic_framework_browser": "passed",
+    "real_browser_gpu": "pending",
+    "mobile_gpu": "pending",
+    "performance_and_lifecycle": "pending"
+  },
+  "policy": [
+    "Never advance freeze ref; create new freeze for later accepted revisions",
+    "Do not merge PR 5 until current head integration checks, conflict review and real visual gates pass",
+    "No private model upload",
+    "No WebView or iframe",
+    "No release claim"
+  ]
+}
