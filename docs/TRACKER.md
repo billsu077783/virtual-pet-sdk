@@ -759,3 +759,6 @@ FMC158 Precheck 48923267353/Blender 48923267352成功，Android 48923267450在sd
 
 ### FMC160 渲染无关pose接口（第一步）
 FMC159 Precheck 48923740018/Blender 48923740031成功，Android 48923740021失败在setup-android默认tools已废弃，明确platform-tools；iOS 48923740076下载及SHA成功，路径断言失败，支持arm64/universal lib并输出诊断。提取createFmcPosePort并接入原Three bridge，局部TRS/morph、fresh snapshot、预校验、单次写入、apply-only contact scratch、释放；实际JS工具10项断言通过，新增Node回归。尚非Native ABI/原生驱动/三系统移植，CI待确认，无真实资产/真机验收，不修改GLB，PR Draft。详见FMC160_POSE_PORT.md。
+
+### FMC161 原生最终姿态写入探针（第一步）
+FMC160 Precheck 48924071404/Blender 48924071321成功；Android 48924071328 APK编译与artifact成功，非设备渲染。iOS 48924071327实际编译Aabb错误，按v1.68.2 center()/extent()修复。新增glTF局部TRS->float32列主序矩阵及有名Morph诊断包、同一合成JSON、Android/iOS实际原生写入入口（先校验全包、再写局部矩阵/Morph、更新skin），仅合成测试toggle。实际JS工具6断言通过，Node及CI新增；原生重编/真机/真实FMC144映射/三系统原生计算均待验，不改GLB，不使用WebView，PR Draft。详见FMC161_NATIVE_POSE.md。

@@ -372,3 +372,6 @@ Android SDK setup correction and iOS Metal standalone authored-clip probe, CI pe
 
 ## FMC160 pose boundary checkpoint
 Native build environment fixes; renderer-neutral JS pose IO now used by existing Three bridge. Native driver and full parity pending. See FMC160_POSE_PORT.md.
+
+## FMC161 native pose diagnostic checkpoint
+Android previous native APK compile succeeded. iOS Aabb compile fix. Shared synthetic matrix/morph packet and both native write probes, CI/device pending. Not full native runtime. See FMC161_NATIVE_POSE.md.

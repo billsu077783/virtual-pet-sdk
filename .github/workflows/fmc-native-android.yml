@@ -4,6 +4,7 @@ on:
     paths:
       - 'examples/native-android/**'
       - 'tools/native/**'
+      - 'packages/pet-core/src/fmc/fmc161-native-pose.mjs'
       - '.github/workflows/fmc-native-android.yml'
   workflow_dispatch:
 permissions:
@@ -33,6 +34,7 @@ jobs:
           command -v sdkmanager
           sdkmanager "platforms;android-36" "build-tools;35.0.0"
       - run: node tools/native/make-fixture.mjs examples/native-android/app/src/main/assets/native-probe.glb
+      - run: node tools/native/make-pose-fixture.mjs examples/native-android/app/src/main/assets/native-pose.json
       - run: gradle -p examples/native-android :app:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:

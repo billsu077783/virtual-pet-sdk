@@ -10,6 +10,7 @@ import android.widget.TextView
 import com.google.android.filament.utils.ModelViewer
 import com.google.android.filament.utils.Utils
 import java.nio.ByteBuffer
+import org.json.JSONObject
 import java.security.MessageDigest
 
 /**
@@ -28,6 +29,8 @@ class MainActivity : Activity() {
     private var lastNanos = 0L
     private var time = 0.0
     private var clip = -1
+    private var finalPose: JSONObject? = null
+    private var overridePose = false
     private val frames = Choreographer.getInstance()
     private val callback = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
@@ -42,6 +45,7 @@ class MainActivity : Activity() {
                         val duration = a.getAnimationDuration(clip)
                         if (duration > 0f) a.applyAnimation(clip, (time % duration.toDouble()).toFloat())
                     }
+                    if (overridePose) finalPose?.let { applyPose(v, it) }
                     a.updateBoneMatrices()
                 }
                 v.render(frameTimeNanos)
@@ -61,11 +65,17 @@ class MainActivity : Activity() {
             text = "Pause / resume"
             setOnClickListener { paused = !paused; lastNanos = 0L }
         }
+        val poseButton = Button(this).apply {
+            text = "Synthetic final pose override"
+            isEnabled = false
+            setOnClickListener { overridePose = !overridePose; lastNanos = 0L }
+        }
         setContentView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(label)
             addView(texture, LinearLayout.LayoutParams(-1,0,1f))
             addView(pause)
+            addView(poseButton)
         })
         texture.post {
             if (dead) return@post
@@ -90,12 +100,59 @@ class MainActivity : Activity() {
                     }
                     check(clip >= 0) { "Expected diagnostic clip missing" }
                 }
+                if (!available) {
+                    finalPose = JSONObject(assets.open("native-pose.json").bufferedReader().use { it.readText() })
+                    poseButton.isEnabled = true
+                }
                 label.text = if (available) "FMC144 native authored clip probe (not runtime parity)" else "Synthetic native skin + morph probe (not the dragon)"
                 if (resumed) start()
             } catch (e: Exception) {
                 label.text = "Native load failed: " + e.message
             }
         }
+    }
+    // Validate entire diagnostic packet before mutating native transform or morph state.
+    private fun applyPose(v: ModelViewer, packet: JSONObject) {
+        check(packet.getInt("version") == 1)
+        val asset = checkNotNull(v.asset)
+        val tm = v.engine.transformManager
+        val rm = v.engine.renderableManager
+        val locals = mutableListOf<Pair<Int, FloatArray>>()
+        val morphs = mutableListOf<Pair<Int, FloatArray>>()
+        val seen = mutableSetOf<String>()
+        val ts = packet.getJSONArray("transforms")
+        for (i in 0 until ts.length()) {
+            val item = ts.getJSONObject(i)
+            val name = item.getString("name")
+            check(seen.add(name))
+            val entities = asset.getEntitiesByName(name)
+            check(entities.size == 1)
+            val instance = tm.getInstance(entities[0])
+            check(instance != 0)
+            val values = item.getJSONArray("matrix")
+            check(values.length() == 16)
+            val matrix = FloatArray(16) { values.getDouble(it).toFloat() }
+            check(matrix.all { it.isFinite() })
+            locals.add(instance to matrix)
+        }
+        seen.clear()
+        val ms = packet.getJSONArray("morphs")
+        for (i in 0 until ms.length()) {
+            val item = ms.getJSONObject(i)
+            val name = item.getString("name")
+            check(seen.add(name))
+            val entities = asset.getEntitiesByName(name)
+            check(entities.size == 1)
+            val instance = rm.getInstance(entities[0])
+            check(instance != 0)
+            val values = item.getJSONArray("weights")
+            check(values.length() > 0 && values.length() == rm.getMorphTargetCount(instance))
+            val weights = FloatArray(values.length()) { values.getDouble(it).toFloat() }
+            check(weights.all { it.isFinite() })
+            morphs.add(instance to weights)
+        }
+        for ((instance, matrix) in locals) tm.setTransform(instance, matrix)
+        for ((instance, weights) in morphs) rm.setMorphWeights(instance, weights, 0)
     }
     private fun start() {
         if (running || dead || viewer == null) return

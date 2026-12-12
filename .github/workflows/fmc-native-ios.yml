@@ -4,6 +4,7 @@ on:
     paths:
       - 'examples/native-ios/**'
       - 'tools/native/**'
+      - 'packages/pet-core/src/fmc/fmc161-native-pose.mjs'
       - '.github/workflows/fmc-native-ios.yml'
   workflow_dispatch:
 permissions:
@@ -33,6 +34,7 @@ jobs:
           fi
           echo "FILAMENT_ROOT=$root" >> "$GITHUB_ENV"
       - run: node tools/native/make-fixture.mjs examples/native-ios/Assets/native-probe.glb
+      - run: node tools/native/make-pose-fixture.mjs examples/native-ios/Assets/native-pose.json
       - name: Generate Xcode project
         run: |
           command -v xcodegen || brew install xcodegen

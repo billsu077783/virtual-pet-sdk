@@ -9,6 +9,10 @@
 #include <filament/SwapChain.h>
 #include <filament/LightManager.h>
 #include <filament/Viewport.h>
+#include <filament/TransformManager.h>
+#include <filament/RenderableManager.h>
+#include <math/mat4.h>
+#include <vector>
 #include <gltfio/AssetLoader.h>
 #include <gltfio/ResourceLoader.h>
 #include <gltfio/TextureProvider.h>
@@ -44,6 +48,8 @@ public:
     bool hasClip=false;
     double time=0, previous=0;
     bool paused=false;
+    bool overridePose=false;
+    NSDictionary* packet=nil;
 
     bool init(void* layer, NSData* bytes, const char* expected) {
         engine=Engine::create(Engine::Backend::METAL);
@@ -77,8 +83,9 @@ public:
         }
         scene->addEntities(asset->getEntities(),asset->getEntityCount());
         const auto box=asset->getBoundingBox();
-        const auto c=box.center;
-        const float radius=std::max({box.halfExtent.x,box.halfExtent.y,box.halfExtent.z,0.1f});
+        const auto c=box.center();
+        const auto extent=box.extent();
+        const float radius=std::max({extent.x,extent.y,extent.z,0.1f});
         camera->lookAt({c.x,c.y+radius*0.15,c.z+radius*3.5},{c.x,c.y,c.z});
         camera->setProjection(34.0,1.0,0.001,radius*100.0,Camera::Fov::VERTICAL);
         animator=asset->getInstance()->getAnimator();
@@ -101,8 +108,44 @@ public:
         if(!paused&&dt>=0&&dt<=0.25)time+=std::min(dt,0.12);
         const float duration=animator->getAnimationDuration(clip);
         if(duration>0)animator->applyAnimation(clip,static_cast<float>(std::fmod(time,duration)));
+        if(overridePose && packet && !applyPose(packet)) { overridePose=false; }
         animator->updateBoneMatrices();
         if(renderer->beginFrame(swap)){renderer->render(view);renderer->endFrame();}
+    }
+    bool applyPose(NSDictionary* p){
+        if(![p[@"version"] isEqual:@1])return false;
+        NSArray* transforms=p[@"transforms"];NSArray* morphs=p[@"morphs"];
+        if(![transforms isKindOfClass:NSArray.class]||![morphs isKindOfClass:NSArray.class])return false;
+        auto& tm=engine->getTransformManager();auto& rm=engine->getRenderableManager();
+        struct Local { TransformManager::Instance id; math::mat4f matrix; };
+        struct Morph { RenderableManager::Instance id; std::vector<float> weights; };
+        std::vector<Local> locals;std::vector<Morph> weights;
+        NSMutableSet* names=[NSMutableSet set];
+        for(NSDictionary* item in transforms){
+            if(![item isKindOfClass:NSDictionary.class])return false;
+            NSString* name=item[@"name"];NSArray* v=item[@"matrix"];
+            if(![name isKindOfClass:NSString.class]||[names containsObject:name]||![v isKindOfClass:NSArray.class]||v.count!=16)return false;
+            [names addObject:name];utils::Entity entity[2];
+            if(asset->getEntitiesByName(name.UTF8String,entity,2)!=1)return false;
+            auto id=tm.getInstance(entity[0]);if(!id)return false;
+            math::mat4f m;
+            for(NSUInteger j=0;j<16;j++){if(![v[j] isKindOfClass:NSNumber.class])return false;float x=[v[j] floatValue];if(!std::isfinite(x))return false;m[j/4][j%4]=x;}
+            locals.push_back({id,m});
+        }
+        [names removeAllObjects];
+        for(NSDictionary* item in morphs){
+            if(![item isKindOfClass:NSDictionary.class])return false;
+            NSString* name=item[@"name"];NSArray* v=item[@"weights"];
+            if(![name isKindOfClass:NSString.class]||[names containsObject:name]||![v isKindOfClass:NSArray.class]||v.count==0)return false;
+            [names addObject:name];utils::Entity entity[2];
+            if(asset->getEntitiesByName(name.UTF8String,entity,2)!=1)return false;
+            auto id=rm.getInstance(entity[0]);if(!id||v.count!=rm.getMorphTargetCount(id))return false;
+            std::vector<float> a;for(NSNumber* n in v){if(![n isKindOfClass:NSNumber.class]||!std::isfinite(n.floatValue))return false;a.push_back(n.floatValue);}
+            weights.push_back({id,std::move(a)});
+        }
+        for(auto& l:locals)tm.setTransform(l.id,l.matrix);
+        for(auto& m:weights)rm.setMorphWeights(m.id,m.weights.data(),m.weights.size());
+        return true;
     }
     ~Probe(){
         if(!engine)return;
@@ -145,7 +188,10 @@ static BOOL validPrivate(NSData* data) {
     UIButton* button=[UIButton buttonWithType:UIButtonTypeSystem];
     [button setTitle:@"Pause / resume" forState:UIControlStateNormal];
     [button addTarget:self action:@selector(toggle:) forControlEvents:UIControlEventTouchUpInside];
-    UIStackView* stack=[[UIStackView alloc] initWithArrangedSubviews:@[_status,_surface,button]];
+    UIButton* pose=[UIButton buttonWithType:UIButtonTypeSystem];
+    [pose setTitle:@"Synthetic final pose override" forState:UIControlStateNormal];
+    [pose addTarget:self action:@selector(togglePose:) forControlEvents:UIControlEventTouchUpInside];pose.enabled=NO;
+    UIStackView* stack=[[UIStackView alloc] initWithArrangedSubviews:@[_status,_surface,button,pose]];
     stack.axis=UILayoutConstraintAxisVertical;stack.translatesAutoresizingMaskIntoConstraints=NO;
     [self.view addSubview:stack];
     UILayoutGuide* safe=self.view.safeAreaLayoutGuide;
@@ -158,6 +204,10 @@ static BOOL validPrivate(NSData* data) {
     if(!_probe->init((__bridge void*)_surface.layer,data,privatePath?"FMC119_Idle_D":"NativeProbe")){
         _probe.reset();_status.text=@"Native GLB / clip qualification failed";return;
     }
+    if(!privatePath){NSString* posePath=[[NSBundle mainBundle] pathForResource:@"native-pose" ofType:@"json"];
+        NSData* poseData=posePath?[NSData dataWithContentsOfFile:posePath]:nil;
+        id parsed=poseData?[NSJSONSerialization JSONObjectWithData:poseData options:0 error:nullptr]:nil;
+        if([parsed isKindOfClass:NSDictionary.class]){_probe->packet=parsed;pose.enabled=YES;}}
     _status.text=privatePath?@"FMC144 native authored clip (not runtime parity)":@"Synthetic native skin + morph (not the dragon)";
     _surface.delegate=self;_surface.preferredFramesPerSecond=60;
     [_surface setNeedsLayout];
@@ -169,6 +219,7 @@ static BOOL validPrivate(NSData* data) {
 - (void)viewWillDisappear:(BOOL)animated{_surface.paused=YES;if(_probe)_probe->previous=0;[super viewWillDisappear:animated];}
 - (void)background:(NSNotification*)n{_surface.paused=YES;if(_probe)_probe->previous=0;}
 - (void)foreground:(NSNotification*)n{if(_probe&&self.view.window){_probe->previous=0;_surface.paused=NO;}}
+- (void)togglePose:(id)sender{if(_probe&&_probe->packet){_probe->overridePose=!_probe->overridePose;_probe->previous=0;}}
 - (void)toggle:(id)sender{if(_probe){_probe->paused=!_probe->paused;_probe->previous=0;}}
 - (void)mtkView:(MTKView*)view drawableSizeWillChange:(CGSize)size{if(_probe)_probe->resize(size);}
 - (void)drawInMTKView:(MTKView*)view{if(_probe)_probe->draw(CACurrentMediaTime());}
