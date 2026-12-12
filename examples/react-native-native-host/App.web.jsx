@@ -1,6 +1,6 @@
 import React,{useRef,useState} from 'react';
 import {View,Text,Button,StyleSheet,ScrollView} from 'react-native';
-import {VirtualPetView} from './modules/virtual-pet-native-view';
+import {VirtualPetView} from './modules/virtual-pet-native-view/index.web.js';
 export default function App(){
  const ref=useRef(null),[active,setActive]=useState(true),[mounted,setMounted]=useState(true),[status,setStatus]=useState('Synthetic diagnostic'),[glb,setGlb]=useState(undefined);
  const profile=glb?'fmc144':'synthetic';

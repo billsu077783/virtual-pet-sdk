@@ -33,6 +33,8 @@ await cp('examples/native-kernel',join(mod,'android/native-kernel'),{recursive:t
 }
 await cp('packages/pet-core/src/fmc/fmc162-command-contract.mjs',join(mod,'command-contract.mjs'));
 if(platform==='web'){
+ // Explicit entry selection: directory package.main and platform fallback can resolve native code.
+ await writeFile(join(out,'index.js'),"import {registerRootComponent} from 'expo';\nimport App from './App.web.jsx';\nregisterRootComponent(App);\n");
  if(process.argv[3])throw Error('RN Web selects private GLB locally in browser, do not stage it');
  run(process.execPath,['tools/web/build-host-bundle.mjs',join(mod,'fmc-web.js'),'es']);
  const path=join(out,'package.json'),pkg=JSON.parse(await readFile(path,'utf8'));

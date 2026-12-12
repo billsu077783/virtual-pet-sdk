@@ -43,7 +43,7 @@ jobs:
           flutter pub get
           flutter test
           flutter analyze --no-fatal-warnings --no-fatal-infos
-          flutter build web --release --no-pub
+          flutter build web --release --no-pub --no-web-resources-cdn
       - name: Build RN Web
         if: matrix.host == 'rn'
         run: |
@@ -56,10 +56,11 @@ jobs:
           if [ "${{ matrix.host }}" = flutter ]; then dist=.local/flutter-web/build/web; else dist=.local/rn-web/dist; fi
           node tools/web/host-smoke.mjs "$dist"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: fmc-framework-web-${{ matrix.host }}
           path: |
             .local/flutter-web/build/web/
             .local/rn-web/dist/
           include-hidden-files: true
-          if-no-files-found: error
+          if-no-files-found: warn
