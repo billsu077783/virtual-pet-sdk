@@ -753,3 +753,6 @@ FMC156 CI follow-up: 48922330066 Dart test/分析/Web编译成功，Android asse
 
 ### FMC158 原生接入转向（用户明确禁止WebView）
 停止FMC156/157移动端WebView路线，历史代码保留、自动CI关闭。fb140df Precheck 48922808741/Blender 48922808756/RN export 48922808832成功，Flutter 48922808794查询时运行中，均非原生验收。新增独立Android Kotlin+Filament1.68.2 TextureView诊断、固定本地GLB及SHA门禁、原始clip/生命周期、合成skin+morph GLB生成与APK CI；实际JS生成2428字节fixture并核验结构，未本地Android编译/设备/真实资产渲染、透明及三系统移植。FMC144不改、FMC114仍缺，PR Draft；详见FMC158_NATIVE_PIVOT.md。下一步原生后端验收而非WebView整改。
+
+### FMC159 iOS原生Metal探针（源码阶段）
+FMC158 Precheck 48923267353/Blender 48923267352成功，Android 48923267450在sdkmanager未找到处失败（未进入编译），已补Android SDK setup。新增iOS UIKit/MTKView+Filament1.68.2 Objective-C++候选、官方SDK SHA校验、同一合成fixture或精确私有FMC144、原始clip、生命周期/释放与unsigned device compile CI。未本地Xcode/Android构建、真机/透明/三系统验收；不宣称原生通过，不修改GLB，PR Draft。详见FMC159_IOS_NATIVE.md。

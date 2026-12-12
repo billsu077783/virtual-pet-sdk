@@ -1,0 +1,37 @@
+name: VirtualPetNativeProbe
+options:
+  bundleIdPrefix: com.virtualpet
+settings:
+  base:
+    CLANG_CXX_LANGUAGE_STANDARD: c++20
+    CLANG_ENABLE_OBJC_ARC: YES
+    HEADER_SEARCH_PATHS: ["$(FILAMENT_ROOT)/include"]
+    LIBRARY_SEARCH_PATHS: ["$(FILAMENT_ROOT)/lib/arm64", "$(FILAMENT_ROOT)/lib/universal"]
+    OTHER_LDFLAGS: ["-lfilament", "-lbackend", "-lfilaflat", "-lktxreader", "-lfilabridge", "-lutils", "-lsmol-v", "-lgeometry", "-libl", "-labseil", "-lzstd", "-lgltfio_core", "-luberarchive", "-limage", "-ldracodec", "-lmeshoptimizer", "-lbasis_transcoder", "-lstb", "-luberzlib"]
+targets:
+  NativeProbe:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: Sources
+      - path: Assets
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.virtualpet.nativeprobe.ios
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+    dependencies:
+      - sdk: UIKit.framework
+      - sdk: Metal.framework
+      - sdk: MetalKit.framework
+      - sdk: QuartzCore.framework
+      - sdk: CoreVideo.framework
+      - sdk: CoreGraphics.framework
+      - sdk: Foundation.framework
+      - sdk: IOSurface.framework
+      - sdk: CoreFoundation.framework
+      - sdk: OpenGLES.framework
+    scheme:
+      testTargets: []

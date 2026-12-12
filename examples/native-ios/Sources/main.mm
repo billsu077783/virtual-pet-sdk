@@ -1,0 +1,187 @@
+#import <UIKit/UIKit.h>
+#import <MetalKit/MetalKit.h>
+#import <CommonCrypto/CommonDigest.h>
+#include <filament/Engine.h>
+#include <filament/Renderer.h>
+#include <filament/Scene.h>
+#include <filament/View.h>
+#include <filament/Camera.h>
+#include <filament/SwapChain.h>
+#include <filament/LightManager.h>
+#include <filament/Viewport.h>
+#include <gltfio/AssetLoader.h>
+#include <gltfio/ResourceLoader.h>
+#include <gltfio/TextureProvider.h>
+#include <gltfio/FilamentAsset.h>
+#include <gltfio/FilamentInstance.h>
+#include <gltfio/Animator.h>
+#include <gltfio/materials/uberarchive.h>
+#include <utils/EntityManager.h>
+#include <algorithm>
+#include <cmath>
+#include <cstring>
+#include <memory>
+
+using namespace filament;
+using namespace filament::gltfio;
+
+// Standalone authored-clip renderer qualification, not the full FMC runtime.
+// All engine operations and destruction occur on the UIKit main thread.
+class Probe final {
+public:
+    Engine* engine=nullptr;
+    SwapChain* swap=nullptr;
+    Renderer* renderer=nullptr;
+    Scene* scene=nullptr;
+    View* view=nullptr;
+    Camera* camera=nullptr;
+    utils::Entity cameraEntity{}, light{};
+    AssetLoader* loader=nullptr;
+    MaterialProvider* materials=nullptr;
+    FilamentAsset* asset=nullptr;
+    Animator* animator=nullptr;
+    size_t clip=0;
+    bool hasClip=false;
+    double time=0, previous=0;
+    bool paused=false;
+
+    bool init(void* layer, NSData* bytes, const char* expected) {
+        engine=Engine::create(Engine::Backend::METAL);
+        if(!engine)return false;
+        swap=engine->createSwapChain(layer);
+        renderer=engine->createRenderer();
+        scene=engine->createScene();
+        view=engine->createView();
+        cameraEntity=utils::EntityManager::get().create();
+        camera=engine->createCamera(cameraEntity);
+        view->setScene(scene);view->setCamera(camera);
+        light=utils::EntityManager::get().create();
+        LightManager::Builder(LightManager::Type::DIRECTIONAL)
+            .color({1.0f,0.95f,0.88f}).intensity(100000.0f)
+            .direction({-0.4f,-0.8f,-0.6f}).castShadows(false).build(*engine,light);
+        scene->addEntity(light);
+        materials=createUbershaderProvider(engine,UBERARCHIVE_DEFAULT_DATA,UBERARCHIVE_DEFAULT_SIZE);
+        if(!materials)return false;
+        loader=AssetLoader::create({engine,materials});
+        if(!loader)return false;
+        asset=loader->createAsset(static_cast<const uint8_t*>(bytes.bytes),static_cast<uint32_t>(bytes.length));
+        if(!asset)return false;
+        // Decoder lifetime must extend beyond ResourceLoader destruction.
+        std::unique_ptr<TextureProvider> stb(createStbProvider(engine)),ktx(createKtx2Provider(engine));
+        {
+            ResourceLoader resources({.engine=engine,.gltfPath=nullptr,.normalizeSkinningWeights=true});
+            resources.addTextureProvider("image/png",stb.get());
+            resources.addTextureProvider("image/jpeg",stb.get());
+            resources.addTextureProvider("image/ktx2",ktx.get());
+            if(!resources.loadResources(asset))return false;
+        }
+        scene->addEntities(asset->getEntities(),asset->getEntityCount());
+        const auto box=asset->getBoundingBox();
+        const auto c=box.center;
+        const float radius=std::max({box.halfExtent.x,box.halfExtent.y,box.halfExtent.z,0.1f});
+        camera->lookAt({c.x,c.y+radius*0.15,c.z+radius*3.5},{c.x,c.y,c.z});
+        camera->setProjection(34.0,1.0,0.001,radius*100.0,Camera::Fov::VERTICAL);
+        animator=asset->getInstance()->getAnimator();
+        if(animator)for(size_t i=0;i<animator->getAnimationCount();++i){
+            const char* name=animator->getAnimationName(i);
+            if(name&&std::strcmp(name,expected)==0){clip=i;hasClip=true;break;}
+        }
+        if(!hasClip)return false;
+        asset->releaseSourceData();
+        return true;
+    }
+    void resize(CGSize size) {
+        if(!view||!camera||size.width<1||size.height<1)return;
+        view->setViewport({0,0,static_cast<uint32_t>(size.width),static_cast<uint32_t>(size.height)});
+        camera->setProjection(34.0,size.width/size.height,0.001,1000.0,Camera::Fov::VERTICAL);
+    }
+    void draw(double now) {
+        if(!renderer||!swap||!hasClip)return;
+        const double dt=previous>0?now-previous:0;previous=now;
+        if(!paused&&dt>=0&&dt<=0.25)time+=std::min(dt,0.12);
+        const float duration=animator->getAnimationDuration(clip);
+        if(duration>0)animator->applyAnimation(clip,static_cast<float>(std::fmod(time,duration)));
+        animator->updateBoneMatrices();
+        if(renderer->beginFrame(swap)){renderer->render(view);renderer->endFrame();}
+    }
+    ~Probe(){
+        if(!engine)return;
+        if(asset){scene->removeEntities(asset->getEntities(),asset->getEntityCount());loader->destroyAsset(asset);}
+        if(loader)AssetLoader::destroy(&loader);
+        if(materials){materials->destroyMaterials();delete materials;}
+        if(view)engine->destroy(view);
+        if(scene)engine->destroy(scene);
+        if(renderer)engine->destroy(renderer);
+        if(light){engine->destroy(light);utils::EntityManager::get().destroy(light);}
+        if(camera){engine->destroyCameraComponent(cameraEntity);utils::EntityManager::get().destroy(cameraEntity);}
+        if(swap)engine->destroy(swap);
+        Engine::destroy(&engine);
+    }
+};
+
+static BOOL validPrivate(NSData* data) {
+    if(data.length!=36344340)return NO;
+    unsigned char digest[CC_SHA256_DIGEST_LENGTH];
+    CC_SHA256(data.bytes,(CC_LONG)data.length,digest);
+    NSMutableString* hex=[NSMutableString string];
+    for(unsigned char b:digest)[hex appendFormat:@"%02x",b];
+    return [hex isEqualToString:@"9594e7441cbb18b3009eb3f887cec020e205f3d991436d811ecb09ade4ccaf16"];
+}
+
+@interface ProbeController : UIViewController <MTKViewDelegate>
+@end
+@implementation ProbeController {
+    MTKView* _surface;
+    UILabel* _status;
+    std::unique_ptr<Probe> _probe;
+}
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.view.backgroundColor=UIColor.systemBackgroundColor;
+    _surface=[[MTKView alloc] initWithFrame:CGRectZero device:MTLCreateSystemDefaultDevice()];
+    _surface.paused=YES;
+    _surface.translatesAutoresizingMaskIntoConstraints=NO;
+    _status=[UILabel new];_status.numberOfLines=0;_status.textAlignment=NSTextAlignmentCenter;
+    UIButton* button=[UIButton buttonWithType:UIButtonTypeSystem];
+    [button setTitle:@"Pause / resume" forState:UIControlStateNormal];
+    [button addTarget:self action:@selector(toggle:) forControlEvents:UIControlEventTouchUpInside];
+    UIStackView* stack=[[UIStackView alloc] initWithArrangedSubviews:@[_status,_surface,button]];
+    stack.axis=UILayoutConstraintAxisVertical;stack.translatesAutoresizingMaskIntoConstraints=NO;
+    [self.view addSubview:stack];
+    UILayoutGuide* safe=self.view.safeAreaLayoutGuide;
+    [NSLayoutConstraint activateConstraints:@[[stack.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor],[stack.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor],[stack.topAnchor constraintEqualToAnchor:safe.topAnchor],[stack.bottomAnchor constraintEqualToAnchor:safe.bottomAnchor],[_status.heightAnchor constraintGreaterThanOrEqualToConstant:44],[button.heightAnchor constraintEqualToConstant:44]]];
+    NSString* privatePath=[[NSBundle mainBundle] pathForResource:@"fmc144" ofType:@"glb"];
+    NSString* path=privatePath?:[[NSBundle mainBundle] pathForResource:@"native-probe" ofType:@"glb"];
+    NSData* data=path?[NSData dataWithContentsOfFile:path]:nil;
+    if(!data||(privatePath&&!validPrivate(data))||!_surface.device){_status.text=@"Asset / Metal unavailable or integrity failure";return;}
+    _probe=std::make_unique<Probe>();
+    if(!_probe->init((__bridge void*)_surface.layer,data,privatePath?"FMC119_Idle_D":"NativeProbe")){
+        _probe.reset();_status.text=@"Native GLB / clip qualification failed";return;
+    }
+    _status.text=privatePath?@"FMC144 native authored clip (not runtime parity)":@"Synthetic native skin + morph (not the dragon)";
+    _surface.delegate=self;_surface.preferredFramesPerSecond=60;
+    [_surface setNeedsLayout];
+    _probe->resize(_surface.drawableSize);
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(background:) name:UIApplicationWillResignActiveNotification object:nil];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(foreground:) name:UIApplicationDidBecomeActiveNotification object:nil];
+}
+- (void)viewDidAppear:(BOOL)animated{[super viewDidAppear:animated];if(_probe){_probe->previous=0;_surface.paused=NO;}}
+- (void)viewWillDisappear:(BOOL)animated{_surface.paused=YES;if(_probe)_probe->previous=0;[super viewWillDisappear:animated];}
+- (void)background:(NSNotification*)n{_surface.paused=YES;if(_probe)_probe->previous=0;}
+- (void)foreground:(NSNotification*)n{if(_probe&&self.view.window){_probe->previous=0;_surface.paused=NO;}}
+- (void)toggle:(id)sender{if(_probe){_probe->paused=!_probe->paused;_probe->previous=0;}}
+- (void)mtkView:(MTKView*)view drawableSizeWillChange:(CGSize)size{if(_probe)_probe->resize(size);}
+- (void)drawInMTKView:(MTKView*)view{if(_probe)_probe->draw(CACurrentMediaTime());}
+- (void)dealloc{[[NSNotificationCenter defaultCenter] removeObserver:self];_surface.paused=YES;_surface.delegate=nil;_probe.reset();}
+@end
+
+@interface AppDelegate : UIResponder <UIApplicationDelegate>
+@property(nonatomic,strong) UIWindow* window;
+@end
+@implementation AppDelegate
+- (BOOL)application:(UIApplication*)app didFinishLaunchingWithOptions:(NSDictionary*)options{
+    self.window=[[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
+    self.window.rootViewController=[ProbeController new];[self.window makeKeyAndVisible];return YES;
+}
+@end
+int main(int argc,char* argv[]){@autoreleasepool{return UIApplicationMain(argc,argv,nil,NSStringFromClass(AppDelegate.class));}}

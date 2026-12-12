@@ -63,3 +63,6 @@ Expo RN mobile/Web candidate using exact FMC155 JS client and FMC156 renderer. N
 
 ## FMC158 native qualification
 Native Android Filament standalone compile probe added, no Flutter/RN native adapter yet. Legacy WebView workflow triggers disabled; see FMC158_NATIVE_PIVOT.md. Native view/texture bridge follows after actual backend qualification.
+
+## FMC159 native iOS candidate
+UIKit MTKView / Filament Metal standalone qualification, same native renderer version and diagnostic GLB as Android. No Flutter/RN native adapter, no WebView, no acceptance until build and device results. See FMC159_IOS_NATIVE.md.

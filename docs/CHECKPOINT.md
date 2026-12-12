@@ -366,3 +366,6 @@ FMC144 unchanged. RN App/Web candidate source and local generator, Expo export C
 
 ## FMC158 native pivot
 User rejects WebView mobile integration. Freeze legacy candidates, start independent Filament native Android qualification; no model change. See FMC158_NATIVE_PIVOT.md.
+
+## FMC159 native iOS candidate
+Android SDK setup correction and iOS Metal standalone authored-clip probe, CI pending. No model changes or runtime parity. See FMC159_IOS_NATIVE.md.
