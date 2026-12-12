@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {ASSET_SHA,TARGETS,bindLowerCorrective as bind,sampleLowerCorrective as sample} from '../tools/assets/fmc112-lower-corrective.mjs';
+const names=Array.from({length:34},(_,i)=>`existing${i}`).concat(TARGETS);
+test('exact asset and 47 target layout',()=>{assert.deepEqual(bind({assetSha:ASSET_SHA,targetNames:names}).indices,Array.from({length:13},(_,i)=>34+i));assert.throws(()=>bind({assetSha:'bad',targetNames:names}));assert.throws(()=>bind({assetSha:ASSET_SHA,targetNames:[...names].reverse()}));});
+test('convex piecewise weights, protected approach and recovery',()=>{for(let f=0;f<=100;f+=.5){const r=sample({time:f/25});assert.equal(r.admitted,false);assert.ok(r.weights.every(x=>x>=0&&x<=1));assert.ok(r.weights.reduce((a,b)=>a+b,0)<=1+1e-12);assert.ok(r.weights.filter(x=>x>0).length<=2);if(f<=24||f>=80)assert.ok(r.weights.every(x=>x===0));}});
+test('exact anchors, continuous limits and invalid time',()=>{for(const [i,f] of [28,34,37,43,46,49,55,58,61,67,70,73,76].entries()){assert.equal(sample({time:f/25}).weights[i],1);const a=sample({time:(f-.000001)/25}),b=sample({time:(f+.000001)/25});assert.ok(a.weights.every((x,j)=>Math.abs(x-b.weights[j])<1e-6));}for(const time of [-1,NaN,Infinity,4.01])assert.throws(()=>sample({time}));});

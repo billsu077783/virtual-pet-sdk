@@ -1,0 +1,121 @@
+{
+  "id": "FMC122",
+  "status": "historical-library-smoke-passed-contact-regression-blocked",
+  "sourceSHA256": {
+    "FMC119": "fc9025ab3ca832a49b7ecc9aa3d6758460c4869fa13da16373b76aad4188c1f6",
+    "FMC121": "a80e612aa1de051f4edc0808570fe08d82ed688128b514b85948781b04491228",
+    "FMC72": "734956090fabbed55aa77539bca2a186c0853ffb1c0b3bcbfb7b512025598df8"
+  },
+  "asset": {
+    "bytes": 37514384,
+    "sha256": "839001a68c1b0ab04552af3018091e983e852b9cc32f66adb5581c267d4a4bbf",
+    "historicalClips": 101,
+    "diagnosticClips": 4,
+    "bodyTargets": 42,
+    "skinJoints": 35,
+    "bodyPrimitives": 7
+  },
+  "payloadVerification": {
+    "clips": 105,
+    "samplerInputsOutputsMatched": 1570,
+    "paddedHistoricalWeightSamplers": 16,
+    "unchangedNodeHierarchy": true,
+    "unchangedInverseBindMatrices": true
+  },
+  "blender": {
+    "version": "4.5.17 LTS",
+    "clipSamples": 327,
+    "meshes": 12,
+    "maxDegenerate": 0,
+    "maxNonfinite": 0,
+    "isolatedMorphSamples": 84,
+    "morphMaxDegenerate": 0,
+    "morphMaxNonfinite": 0,
+    "previousFourClipComparedPoses": 7,
+    "maxBidirectionalNearestVertexDistance": 3.6863436927953305e-7
+  },
+  "capProbe": {
+    "samples": [
+      {
+        "clip": "FMC119_Idle_D",
+        "frame": 1,
+        "capOtherBefore": 0,
+        "capSelfBefore": 0,
+        "capOtherAfter": 0,
+        "capSelfAfter": 0
+      },
+      {
+        "clip": "FMC108_candidate",
+        "frame": 26,
+        "capOtherBefore": 0,
+        "capSelfBefore": 0,
+        "capOtherAfter": 0,
+        "capSelfAfter": 0
+      },
+      {
+        "clip": "FMC108_candidate",
+        "frame": 76,
+        "capOtherBefore": 0,
+        "capSelfBefore": 0,
+        "capOtherAfter": 0,
+        "capSelfAfter": 0
+      },
+      {
+        "clip": "R26H Idle to wave",
+        "frame": 32.25,
+        "capOtherBefore": 0,
+        "capSelfBefore": 0,
+        "capOtherAfter": 0,
+        "capSelfAfter": 0
+      },
+      {
+        "clip": "R26H grasp gesture",
+        "frame": 15.375,
+        "capOtherBefore": 0,
+        "capSelfBefore": 0,
+        "capOtherAfter": 0,
+        "capSelfAfter": 0
+      },
+      {
+        "clip": "FMC70_regional_contact",
+        "frame": 126,
+        "capOtherBefore": 0,
+        "capSelfBefore": 0,
+        "capOtherAfter": 0,
+        "capSelfAfter": 0
+      },
+      {
+        "clip": "FMC70_regional_contact",
+        "frame": 219.75,
+        "capOtherBefore": 13,
+        "capSelfBefore": 89,
+        "capOtherAfter": 25,
+        "capSelfAfter": 43
+      },
+      {
+        "clip": "FMC70_regional_contact",
+        "frame": 313.5,
+        "capOtherBefore": 0,
+        "capSelfBefore": 2,
+        "capOtherAfter": 0,
+        "capSelfAfter": 1
+      }
+    ],
+    "scope": "465 new cap triangles, non-adjacent after rounded rest-position grouping; not full paw/full mesh or continuous collision certification",
+    "method": "Boundary-fixed uniform graph harmonic interpolation for interior deltas of five existing contact targets; 157 interior rows, unchanged rim; alternative rejected",
+    "alternativeSHA256": "d7f8aef7ce172ea925e02f355463758b7cc1633bfde2e2e858cb65c31b8ed34a"
+  },
+  "artifact": {
+    "name": "FMC122-four-claw-history-regression.zip",
+    "bytes": 390770,
+    "sha256": "e9d578d097e91c03da838a91324f8ac94cd42c902886b2798abf273c9789549a",
+    "members": 34,
+    "containsGLB": false
+  },
+  "limitations": [
+    "Historical library smoke tests are not current frozen action integration or dynamic visual/continuous collision certification.",
+    "New cap deforms in side/prone; rejected harmonic probe trades self-overlap for more external overlap.",
+    "No material seam changes or PBR admission this round; no physical object grasp or contact equivalence certification."
+  ],
+  "productionAdmitted": false
+}

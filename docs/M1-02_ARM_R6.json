@@ -1,0 +1,46 @@
+{
+  "status": "rejected_static_visual_regression_and_browser_ci_failure",
+  "sourceSHA": "15d2200677579c8fcd5131bde2c8eb46167c85c2efa55382dac0cf915814e26d",
+  "assetSHA": "b176ffb2e0b5ee637beb6b94ad32d317d476531e57577e061f6e532669a55d30",
+  "bytes": 43023320,
+  "joints": 61,
+  "originalJoints": 31,
+  "ringJoints": 30,
+  "clips": 121,
+  "originalClips": 101,
+  "newClips": 20,
+  "activeTriangles": 58450,
+  "oldTracksPreserved": true,
+  "mesh": {
+    "samples": 643,
+    "oldUnchangedMeshSamples": 303,
+    "oldUnchangedMeshDelta": 0,
+    "armMinEdgeRatio": 0.15509012058394345,
+    "armMaxEdgeRatio": 1.910314372828798,
+    "armZeroArea": 0,
+    "newFullMeshSamples": 340,
+    "newFullMeshZeroArea": 0,
+    "minDoubleArea": 7.772003127411023e-8,
+    "faceSamples": 220,
+    "faceZeroArea": 0,
+    "faceSoleDelta": 0,
+    "holdNearestPalmVertexGap": 0.0093576887881274,
+    "waveRaisePalmNormalDotMin": 0.9999999958308647
+  },
+  "runtime": {
+    "bakedFrames": 2660,
+    "comparedComponents": 1040858,
+    "maxComponentDelta": 4.5475645379933205e-7,
+    "bodyUpperOverlaySamples": 816,
+    "bodyTrackDelta": 0,
+    "strictTypecheck": true
+  },
+  "limits": [
+    "CPU sampled positions and approximated palm normal; not actual PBR, visibility, exact contact or collision proof.",
+    "Local minimum edge ratio .155 remains compressed; shoulder patch and wrist/palm material continuity still need visual review.",
+    "Whole paw curl, not independently articulated fingers; hand actions are authored gestures, no object contact solver.",
+    "R6 exact asset lab admission only; no final SDK performance or device verification, no freeze/merge, no three lines.",
+    "Full local npm dependency environment unavailable; remote CI pending."
+  ],
+  "runtimeAdmissionRevoked": true
+}

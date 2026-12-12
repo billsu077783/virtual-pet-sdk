@@ -1,0 +1,102 @@
+{
+  "sourceHash": "c11ee6f483b267aa356d87212844b93b3fb78dc93a8afc471557c2a87cc96a88",
+  "asset": {
+    "sha256": "615f9cada57781e4184c261eb4867677cca313343fb2e3737f11e9d2a8cc15a6",
+    "bytes": 9485472,
+    "joints": 19,
+    "clips": 25,
+    "triangles": 39998,
+    "vertices": 30835,
+    "originalBinaryPrefixUnchanged": true
+  },
+  "maxInfluences": 4,
+  "parentWeightMaxError": 8.940696716308594e-8,
+  "repeatRunHashMatches": true,
+  "serializedRegression": {
+    "clips": 16,
+    "samplesPerClip": 9,
+    "maxVertexDelta": 8.110170060120248e-8
+  },
+  "serializedNewClips": {
+    "samplesPerClip": 33,
+    "metrics": [
+      {
+        "name": "posX_shoulder wave",
+        "maxEdgesOver20": 314,
+        "maxRatio": 3.321380287380163,
+        "minRatio": 0.755935568247771,
+        "zeroAreaMax": 0
+      },
+      {
+        "name": "negX_shoulder wave",
+        "maxEdgesOver20": 320,
+        "maxRatio": 3.363997120906093,
+        "minRatio": 0.7454066873769827,
+        "zeroAreaMax": 0
+      },
+      {
+        "name": "posX_hip lift",
+        "maxEdgesOver20": 214,
+        "maxRatio": 1.4098159988802113,
+        "minRatio": 0.47066412010053316,
+        "zeroAreaMax": 0
+      },
+      {
+        "name": "negX_hip lift",
+        "maxEdgesOver20": 225,
+        "maxRatio": 1.4159621847768111,
+        "minRatio": 0.5045944748995033,
+        "zeroAreaMax": 0
+      },
+      {
+        "name": "Tail wag -1",
+        "maxEdgesOver20": 255,
+        "maxRatio": 1.4841178977148417,
+        "minRatio": 0.6120141056516953,
+        "zeroAreaMax": 0
+      },
+      {
+        "name": "Tail wag 1",
+        "maxEdgesOver20": 296,
+        "maxRatio": 1.4676221134517664,
+        "minRatio": 0.6144543045256532,
+        "zeroAreaMax": 0
+      },
+      {
+        "name": "Tail curl",
+        "maxEdgesOver20": 770,
+        "maxRatio": 1.8012814035305786,
+        "minRatio": 0.5623635015419881,
+        "zeroAreaMax": 0
+      },
+      {
+        "name": "Planted crouch IK (baked)",
+        "maxEdgesOver20": 414,
+        "maxRatio": 1.3590721531298822,
+        "minRatio": 0.44997226240300064,
+        "zeroAreaMax": 0
+      },
+      {
+        "name": "Compound head tail arm + planted IK (baked)",
+        "maxEdgesOver20": 795,
+        "maxRatio": 2.8295048992678695,
+        "minRatio": 0.15685428412940758,
+        "zeroAreaMax": 0
+      }
+    ],
+    "ik": {
+      "soleVertexCounts": [
+        256,
+        280
+      ],
+      "maxInterpolatedSoleDrift": 0.00019624168414510772,
+      "maxInterpolatedAnkleDrift": 0.0001057077141226387
+    }
+  },
+  "status": "numerical_probe_visual_pending",
+  "limitations": [
+    "Coordinate-based provisional weight regions; shoulder severe stretch and compound compression remain; no self-intersection or normals visual checks.",
+    "Baked two-link IK only, no runtime IK, stepping, balance or arbitrary-pose contact.",
+    "Independent eyes, ears/mane, necessary retopology/baking and editable Blender source unfinished."
+  ]
+}

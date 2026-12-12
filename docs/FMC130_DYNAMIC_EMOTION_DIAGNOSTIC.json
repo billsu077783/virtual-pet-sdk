@@ -1,0 +1,50 @@
+{
+  "id": "FMC130",
+  "status": "bounded-dynamic-emotion-diagnostic-not-production-admitted",
+  "sourceSHA256": "fc6d8847a9ba63ec553038af373957839a8451478d20be288fa414b10ebee28a",
+  "assetModified": false,
+  "newClips": 0,
+  "environment": {
+    "blender": "4.5.17 LTS",
+    "buildHash": "2f5ec98689b8",
+    "processExit": [
+      0,
+      0
+    ],
+    "previousPrecheck": 48781247598,
+    "previousBlenderCI": 48781247601
+  },
+  "regression": {
+    "nodeCases": 8622,
+    "actualPoseSamples": 138,
+    "dynamicPhases": 72,
+    "transitionSamples": 54,
+    "mixedBodySamples": 12,
+    "outerPeak": 0,
+    "degeneratePeak": 0,
+    "nonfinitePeak": 0,
+    "unownedBoneMatrixErrorPeak": 1.7881393432617188e-7,
+    "unownedWeightErrorPeak": 0,
+    "protectedHeadEarMatrixErrorPeak": 5.960464477539063e-8,
+    "actualCyclesRenders": 20
+  },
+  "method": "18-state bounded additive gaze/head/neck/ear solver, normalized phase and intensity; head/neck split .8/.2; protected contact disables head/neck/ear offsets. Distinct states ease through neutral (not direct blend), same state retained. Actual Blender pose local basis restoration per sample, glTF axes converted to bone local. Body clips R2 walk, R26H Idle to wave, FMC70_regional_contact sampled; not production runtime or a full body collision test.",
+  "visual": "Six matched-camera before/after pairs; 8 rendered dizzy phase frames in GIF. Head and eye differences apparent especially clingy/shy/thinking/confused; angry remains mild. Tongue motion zero; breathing and dynamic blink timing not implemented.",
+  "artifact": {
+    "name": "FMC130-dynamic-regression.zip",
+    "bytes": 2424706,
+    "sha256": "2763846be14e7105b90f0df7f4968564b7e0edad04b9b8c8cf7e486fce1e62ba",
+    "members": 38,
+    "crcPassed": true,
+    "containsGLB": false
+  },
+  "codeCommit": "8158881f440bd432cbb7ed4844c9b1446e0d2e9f",
+  "limitations": [
+    "Finite sampled BVH outer oral only; no eye collision, continuous collision, tooth attachment, full-body contact or PBR certification",
+    "No full local npm precheck or 105 animation rerun",
+    "No production runtime binding or user visual acceptance",
+    "No tongue/respiration/blink timing; direct compatible expression crossfade not implemented"
+  ],
+  "next": "FMC131 complete dynamic expression timing (blink, breathing, tongue), strengthen angry and fierce if visible benefit; direct blend for compatible profiles, protect contact pose and verify actual motion samples before runtime integration.",
+  "productionAdmitted": false
+}

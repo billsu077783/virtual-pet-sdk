@@ -1,0 +1,173 @@
+{
+  "stage": "03D",
+  "sourceSHA256": "734956090fabbed55aa77539bca2a186c0853ffb1c0b3bcbfb7b512025598df8",
+  "blender": "4.5.17 LTS 2f5ec98689b8",
+  "variants": [
+    {
+      "id": "FMC97",
+      "assetSha": "7a842c2b27ca2786f861a2cfe0b0b3e39bc3065f48eaa20bd0282c102d705680",
+      "meshFrames": 51,
+      "halfFrames": 101,
+      "regionalNewPeak": 0,
+      "maxSupportSlip": 0.0000021744419670236413,
+      "minSupportHeight": -0.0000011618249118328094,
+      "freshReplay": false,
+      "limitedCandidate": true,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "productionAdmitted": false
+    },
+    {
+      "id": "FMC98",
+      "assetSha": "1026b2477cd50fbc731bb8b79a6d282d2ff74032bd9645397f4249174fe425f1",
+      "meshFrames": 151,
+      "halfFrames": 301,
+      "regionalNewPeak": 0,
+      "maxSupportSlip": 0.0000021526330181571835,
+      "minSupportHeight": -0.0000011618249118328094,
+      "freshReplay": false,
+      "limitedCandidate": true,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "productionAdmitted": false
+    },
+    {
+      "id": "FMC99",
+      "assetSha": "2bf825afb94aa1bac9f8f2185535c55527fbd89d3271473f1e36ed609f8b72e3",
+      "meshFrames": 101,
+      "halfFrames": 201,
+      "regionalNewPeak": 73,
+      "maxSupportSlip": 2.384185791015625e-7,
+      "minSupportHeight": -4.0885061025619507e-7,
+      "freshReplay": false,
+      "limitedCandidate": false,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "productionAdmitted": false
+    },
+    {
+      "id": "FMC100",
+      "assetSha": "f5c72f803201bbcfbf9b110bede10a2dec0bec6eb263c484e8e66aa5a191012b",
+      "meshFrames": 93,
+      "halfFrames": 185,
+      "regionalNewPeak": 0,
+      "maxSupportSlip": 0.0000906795861381692,
+      "minSupportHeight": -0.00011310074478387833,
+      "freshReplay": false,
+      "limitedCandidate": true,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "productionAdmitted": false
+    },
+    {
+      "id": "FMC101",
+      "assetSha": "790b5ad327cce8737e46449995ae2f24ab28314109043a2bdcfc1dcea6899b4f",
+      "meshFrames": 149,
+      "halfFrames": 297,
+      "regionalNewPeak": 0,
+      "maxSupportSlip": 0.00015026081748299857,
+      "minSupportHeight": -0.0001852232962846756,
+      "freshReplay": true,
+      "limitedCandidate": true,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "productionAdmitted": false
+    },
+    {
+      "id": "FMC102",
+      "assetSha": "56c7a5872838c268500d97f74315ee25810a9082f40cb231620ac2581936f8d0",
+      "meshFrames": 81,
+      "halfFrames": 161,
+      "regionalNewPeak": 0,
+      "maxSupportSlip": 0.000004788543797546097,
+      "minSupportHeight": -0.0000024545006453990936,
+      "freshReplay": true,
+      "limitedCandidate": true,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "productionAdmitted": false
+    },
+    {
+      "id": "FMC103",
+      "assetSha": "1f369c5eec563515b49bb8e77fe2fb3545aee56116549205b6aa409aba708e87",
+      "meshFrames": 119,
+      "halfFrames": 237,
+      "regionalNewPeak": 0,
+      "maxSupportSlip": 0.00020283917387469447,
+      "minSupportHeight": -0.0002379138022661209,
+      "freshReplay": true,
+      "limitedCandidate": true,
+      "newDegenerate": 0,
+      "nonfinite": 0,
+      "productionAdmitted": false
+    }
+  ],
+  "regionalScope": "Eight dominant-weight main mesh regions, 17 pairs, half-frame samples, not continuous/full-body collision certification.",
+  "priorEvidence": "FMC97/98/99/100 checkpoint reports rechecked; previous GLBs not rebuilt in final replay.",
+  "limitedCandidateTotals": {
+    "meshFrames": 644,
+    "halfFrames": 1282,
+    "flightSamples": 126
+  },
+  "freshReplayTotals": {
+    "meshFrames": 349,
+    "halfFrames": 695,
+    "flightSamples": 106
+  },
+  "newNodeTests": 10,
+  "results": {
+    "FMC101": {
+      "contactIdenticalToFMC89": true,
+      "cpuExtremePeak": 352,
+      "landingMorphPeak": 0.7
+    },
+    "FMC102": {
+      "sequence": [
+        "idle",
+        "wave",
+        "raise",
+        "hug",
+        "grab preparation",
+        "idle"
+      ],
+      "duration": 3.2,
+      "directNonNeutralTransitions": true,
+      "gripMorphPeak": 0.25,
+      "cpuExtremePeak": 164,
+      "neutralHashRestored": true,
+      "blendFMC99Fraction": 0.2
+    },
+    "FMC103": {
+      "duration": 4.72,
+      "distance": 1.12,
+      "shortFlightWindows": 4,
+      "leapWindows": 1,
+      "leapDuration": 0.56,
+      "takeoffForwardVelocity": 0.38,
+      "landingForwardVelocity": 0.34,
+      "flightSamples": 47,
+      "flightClearancePeak": 0.17299999296665192,
+      "cpuExtremePeak": 432
+    },
+    "FMC104": {
+      "endpointProbes": 60,
+      "raiseMinimumExtreme": 468,
+      "hugMinimumExtreme": 593,
+      "admitted": false
+    }
+  },
+  "stageFullyAccepted": false,
+  "productionAdmitted": false,
+  "blockers": [
+    "High-amplitude raise/hug skin distortion; actual palm/prop contact and grip interaction not verified.",
+    "Sustained run visual recognizability; FMC103 peak extreme edges and sampled foot error increase.",
+    "Arbitrary runtime blending, actual event routing, full-body continuous collision, corrective normals/tangents and PBR."
+  ],
+  "artifact": {
+    "name": "FMC104-03D-unified-regression.zip",
+    "size": 6289793,
+    "sha256": "e00ad51a4409e87ba325d9d7f0590692bbe633cebee9cec190c9e9df6518170d",
+    "members": 143,
+    "fullGLBIncluded": false
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "asset": "jade-dragon-01",
+  "source": {
+    "sha256": "a1fd949a38e2c3557619c53074eb8be338ecff0c750112345b38d535be7c4344",
+    "masterSHA256": "2f3ee044c81967cfa911f8fe0164c290fe6f207db288efb65dc5821781ad794a",
+    "bytes": 7954072,
+    "triangles": 40000,
+    "vertices": 30837,
+    "weldedVertices": 19998,
+    "reportedSimplificationError": 0.0034523799549788237,
+    "zeroAreaTriangles": 0,
+    "duplicateTriangles": 1,
+    "uvOutsideUnit": 0,
+    "zeroNormals": 0,
+    "weldedTopology": {
+      "edges": 59999,
+      "boundaryEdges": 0,
+      "nonmanifoldEdges": 1,
+      "inconsistentWindingEdges": 0,
+      "connectedComponents": 1
+    },
+    "visualAcceptance": "User accepted 40K/2K static appearance; 20K rejected"
+  },
+  "clean": {
+    "sha256": "8c346f86084de9fbd60ec9a480dbd82d303f6d015447457b28af781a6c1ceae2",
+    "bytes": 7954300,
+    "triangles": 39998,
+    "vertices": 30835,
+    "weldedVertices": 19997,
+    "removedSourceFaceIndices": [
+      13942,
+      14082
+    ],
+    "removedSurfaceAreaFraction": 0.0000011178984868245107,
+    "zeroAreaTriangles": 0,
+    "duplicateTriangles": 0,
+    "weldedTopology": {
+      "edges": 59997,
+      "boundaryEdges": 0,
+      "nonmanifoldEdges": 0,
+      "inconsistentWindingEdges": 0,
+      "connectedComponents": 1,
+      "nonmanifoldVertexLinks": 0
+    },
+    "textureBytesPreserved": true,
+    "materialPreserved": true,
+    "retainedVertexAttributesUnchanged": true,
+    "status": "static_cleanup_candidate_visual_review_pending"
+  },
+  "textures": [
+    {
+      "sha256": "ff8492ed6e1c194fd2ab7e2136b02ed4c2c0e25303f3e03b2d3bb64764b6033d",
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "sha256": "7d20c8d9845736422d8e490a3a1d3c810faf197a7c280b763cefc859ef9c9683",
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "sha256": "57e1b26abc36d6c3b36bfecc86a6493f3eb897b7d559c03a9f5408743a5286ee",
+      "width": 2048,
+      "height": 2048
+    }
+  ],
+  "verification": "Local Python NumPy/SciPy and Pillow audit of actual GLBs; rerun of cleanup script produced byte-identical output. Exact coordinate welding is diagnostic only; no weld performed in output.",
+  "limitations": "No self-intersection or deformation tests; no retopology, skin, morph, animation, or anchor. No binaries published."
+}

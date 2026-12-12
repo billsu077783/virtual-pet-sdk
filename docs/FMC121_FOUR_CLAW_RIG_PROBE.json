@@ -1,0 +1,125 @@
+{
+  "id": "FMC121",
+  "status": "isolated-rig-transfer-diagnostic-not-admitted",
+  "sourceStaticSHA256": "d33dc2ec0f2528f6be4773f47cc2b8baf58097478fc60efd71020aa89680ce0f",
+  "sourceRigSHA256": "fc9025ab3ca832a49b7ecc9aa3d6758460c4869fa13da16373b76aad4188c1f6",
+  "blender": "4.5.17 LTS 2f5ec98689b8",
+  "previousCI": {
+    "precheck": 48761562460,
+    "blender": 48761562455,
+    "conclusion": "success"
+  },
+  "shape": {
+    "changedVertices": 9870,
+    "triangles": 151004,
+    "capTriangles": 465,
+    "affectedTriangles": 20006,
+    "maxDisplacement": 0.00842212743397601,
+    "widths": [
+      {
+        "side": "posX",
+        "before": 0.17254996299743652,
+        "after": 0.16181844472885132,
+        "reductionPercent": 6.219368629331223
+      },
+      {
+        "side": "negX",
+        "before": 0.17525708675384521,
+        "after": 0.16417419910430908,
+        "reductionPercent": 6.323788586707735
+      }
+    ],
+    "staticPatchOtherOverlap": 0,
+    "staticPatchSelfOverlap": 0,
+    "degenerate": 0,
+    "nonfinite": 0,
+    "material": "adjacent skin median base-color and roughness sampled separately per side; no full UV or normal-map transfer"
+  },
+  "staticExport": {
+    "bytes": 26196400,
+    "sha256": "765dba08a5b56c3d97a080c45217d33a65627cbca0d6ffe000ff8c2ac14df5cd",
+    "meshes": 12,
+    "skin": false,
+    "animation": false,
+    "reimportDegenerate": 0,
+    "reimportNonfinite": 0
+  },
+  "transfer": {
+    "method": "nearest retained D evaluated source vertex; cap interior initialized from nearest retained rim; inverse linear blend skinning and mapped relative Morph deltas",
+    "sourceVertices": 154746,
+    "targetVertices": 151886,
+    "capInteriorVertices": 157,
+    "rimVertices": 155,
+    "sourceForwardMax": 1.279608887955723e-7,
+    "sourceMapExactWithin1e_6": 151574,
+    "retainedMapMax": 0.0022857903968542814,
+    "DReconstructionMax": 1.3657139822709083e-7,
+    "DReconstructionRMS": 1.4005396998204028e-8,
+    "unchangedRestRows": 142020,
+    "boneWeightGroups": 35,
+    "bodyMorphs": 42,
+    "restNormalsRecomputed": true,
+    "rootParentRestored": true
+  },
+  "rigExport": {
+    "bytes": 34572668,
+    "sha256": "a80e612aa1de051f4edc0808570fe08d82ed688128b514b85948781b04491228",
+    "meshes": 12,
+    "skins": 1,
+    "bodyPrimitiveTargetCounts": [
+      42,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42
+    ],
+    "clips": [
+      "FMC119_Exit_Idle_D",
+      "FMC119_Enter_Idle_D",
+      "FMC119_Idle_D",
+      "FMC108_candidate"
+    ],
+    "reimportSamples": 26,
+    "reimportMaxDegenerate": 0,
+    "reimportMaxNonfinite": 0,
+    "roundtripPoses": 7,
+    "bidirectionalNearestVertexMax": 0.000032441534131066874
+  },
+  "patchProbe": {
+    "sampledPoses": 4,
+    "D": [
+      0,
+      0
+    ],
+    "neutral": [
+      0,
+      0
+    ],
+    "raise": [
+      0,
+      0
+    ],
+    "hug": [
+      3,
+      0
+    ],
+    "sourceMappedTriangleOverlapReproduced": 3,
+    "sourceFaceCorrespondenceNotFullyVerified": true
+  },
+  "artifact": {
+    "name": "FMC121-four-claw-regression.zip",
+    "bytes": 1532783,
+    "sha256": "02894f709f4684ef428322ac78676cebb27e61db8ee8846b84fb249a65c42662",
+    "members": 50,
+    "containsGLB": false
+  },
+  "limitations": [
+    "Static cap color/roughness approximation, remaining visible seam; UV/normal/tangent/PBR not certified; export sampler warnings.",
+    "Nearest vertex transfer is not semantic retopology or full Morph equivalence.",
+    "Only four diagnostic clips, not 101-animation full library.",
+    "Full waving, gripping, lying contact, foot support, continuous collision and arbitrary mixing gates pending."
+  ],
+  "productionAdmitted": false
+}

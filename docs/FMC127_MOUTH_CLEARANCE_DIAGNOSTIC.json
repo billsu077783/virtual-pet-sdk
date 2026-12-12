@@ -1,0 +1,84 @@
+{
+  "id": "FMC127",
+  "status": "sampled-mouth-clearance-diagnostic-not-production-admitted",
+  "sourceSHA256": "109a583b1c8e04446ef05411ca741455a6064e962b7cd0d993cb7944b151fbf0",
+  "userAcceptance": {
+    "scope": "FMC126 rendered visual appearance stage accepted; does not waive oral collision gate",
+    "commit": "fe5a4a9856332264d71146fae038646f5d9fa0b7"
+  },
+  "environment": {
+    "blender": "4.5.17 LTS",
+    "buildHash": "2f5ec98689b8",
+    "versionExit": 0,
+    "scanExit": 0,
+    "verifyExit": 0,
+    "previousPrecheck": 48776584240,
+    "previousBlenderCI": 48776584190,
+    "fullLocalNpmPrecheck": false
+  },
+  "candidate": {
+    "bytes": 38040976,
+    "sha256": "0f9ca256f05dbdd22205c004abb2180847f4dc6ce1eb52b1bf02dbec7a62da79",
+    "secondBuildSameHash": true,
+    "oldBinaryPrefixUnchanged": true,
+    "oldAnimationsUnchanged": true,
+    "nodesUnchanged": true,
+    "skinsUnchanged": true,
+    "otherMeshesUnchanged": true,
+    "bodyTargets": 46,
+    "clips": 105,
+    "newToothMorph": 1,
+    "affectedToothVertices": 146
+  },
+  "method": {
+    "mesh": "lower_tooth_L",
+    "target": "FMC127_lowerToothClearance",
+    "deltaGltfLocal": [
+      0.006,
+      0.006,
+      0
+    ],
+    "gate": "clamp((jawDegrees-10.5)/7.5,0,1), rejects outside 0..18 degree diagnostic range",
+    "neutralWeight": 0
+  },
+  "regression": {
+    "pairedPoses": 56,
+    "surprisedHalfDegreeSamples": 37,
+    "profiles": [
+      "neutral",
+      "surprised",
+      "round",
+      "wide",
+      "frown"
+    ],
+    "outerPairsBefore": 540,
+    "outerPairsAfter": 0,
+    "outerPairPeakBefore": 46,
+    "outerPairPeakAfter": 0,
+    "maxDegenerate": 0,
+    "maxNonfinite": 0,
+    "outsideToothMax": 0,
+    "deltaErrorMax": 4.756450653047722e-9,
+    "actualCyclesRenders": 6,
+    "nodeActualWeightError": 2.781550090258378e-8,
+    "nodeMonotonicGateCases": 1801
+  },
+  "visual": "Sampled 18-degree mouth retains familiar character silhouette; left lower tooth visibly appears inside oral cavity after corrective. Existing round/wide/frown profiles remain W-derived; not independent O/line/inverted-V shape acceptance.",
+  "artifact": {
+    "name": "FMC127-mouth-clearance-regression.zip",
+    "bytes": 1116969,
+    "sha256": "2629e9b62ab1906a6b9a7a4dabf472bee587e55b5da0dc7e43c863bf1336d815",
+    "members": 19,
+    "crcPassed": true,
+    "containsGLB": false
+  },
+  "codeCommit": "22b603c02fa5dc7ca240d9e78a074af5772fd6f6",
+  "limitations": [
+    "Finite sampled BVH only; gum/cavity overlaps retained, no continuous collision certificate or attachment guarantee",
+    "Only left lower tooth position changes; round/frown profiles still retain W shape",
+    "No full 105 clips rerun, dynamic combination, PBR or full local npm precheck",
+    "No production runtime binding or new visual acceptance of FMC127"
+  ],
+  "next": "Develop truly distinct O, line, inverted-V mouth geometry, preserve stage accepted FMC126 appearance and frozen body assets; verify oral attachment, expression blend and full motion gates before production admission.",
+  "productionAdmitted": false
+}

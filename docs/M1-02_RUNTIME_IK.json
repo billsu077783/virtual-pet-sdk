@@ -1,0 +1,38 @@
+{
+  "sourceHash": "c7766915c3bc41d0719ff7f58dec375965d6e7b780e3565ce002ac9a949f4081",
+  "vertices": 30835,
+  "triangles": 39998,
+  "edges": 69855,
+  "soleCounts": [
+    256,
+    280
+  ],
+  "tests": {
+    "localPureSolver": 6,
+    "phasesPerMode": 1001,
+    "actualAssetSamplesPerMode": 65
+  },
+  "modes": [
+    {
+      "mode": "shift",
+      "maxAnkleError": 1.1102230246251565e-16,
+      "maxPlantedSoleDrift": 1.2839233458329437e-8,
+      "maxEdgesOver20": 311,
+      "maxRatio": 1.3736092594252736,
+      "minRatio": 0.4734422144516052,
+      "zeroArea": 0,
+      "clampCount": 0
+    },
+    {
+      "mode": "step",
+      "maxAnkleError": 0,
+      "maxPlantedSoleDrift": 1.2839233458329437e-8,
+      "maxEdgesOver20": 805,
+      "maxRatio": 1.7302228287478838,
+      "minRatio": 0.2491054753446375,
+      "zeroArea": 0,
+      "clampCount": 0
+    }
+  ],
+  "limits": "CPU reference using actual V4.1 weights, inverse binds and numerical solver. No true rendering test of adapter, no dynamic COM, actual travel or turn stepping, full sole, collision or final visual acceptance."
+}

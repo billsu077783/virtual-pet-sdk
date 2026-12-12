@@ -1,0 +1,100 @@
+{
+  "status": "diagnostic-only; near clasp, not certified contact or runtime-admitted",
+  "assetSha256": "6feebf06000a13724a2827511884b00ced5bbb17a03b072fbbc30b8bfa623d5d",
+  "scope": "CPU position morph/LBS PSD off; six selected torso/forearm/palm triangle BVH overlap pairs, unsigned nearest vertex distances; not full-mesh continuous collision.",
+  "samples": {
+    "coarse": 24,
+    "fine": 16,
+    "lift": 16,
+    "paths": 27,
+    "total": 83,
+    "newDegenerate": 0
+  },
+  "candidate": {
+    "targetPosX": [
+      0.07,
+      -0.16,
+      0.66
+    ],
+    "targetNegX": [
+      -0.07,
+      -0.16,
+      0.66
+    ],
+    "swivel": 0,
+    "body": {},
+    "quaternionOrder": "xyzw",
+    "localRotations": {
+      "R26H_posX_shoulder": [
+        -0.2938143167441508,
+        -0.5794038288335401,
+        -0.10377185480940453,
+        0.7531239954739309
+      ],
+      "R26H_posX_elbow": [
+        -0.45650382559103697,
+        -0.4330418889943774,
+        -0.2186253424250941,
+        0.7458431063209204
+      ],
+      "R26H_posX_wrist": [
+        -0.011405562986410765,
+        0.40423420679711225,
+        0.3452510537816937,
+        0.8469157744727056
+      ],
+      "R26H_negX_shoulder": [
+        -0.2938143167441508,
+        0.5794038288335401,
+        0.10377185480940453,
+        0.7531239954739309
+      ],
+      "R26H_negX_elbow": [
+        -0.45650382559103697,
+        0.4330418889943774,
+        0.2186253424250941,
+        0.7458431063209204
+      ],
+      "R26H_negX_wrist": [
+        -0.0171848342913507,
+        -0.4005556897793945,
+        -0.33949579807467006,
+        0.8508833198185137
+      ]
+    },
+    "palmNearestVertexDistance": 0.0070332479014235,
+    "palmDirectionErrorDeg": [
+      2.0350377980401144,
+      1.9230298006557922
+    ],
+    "endpointExtreme": 6465,
+    "overlapAllSixPairs": 0
+  },
+  "paths": {
+    "jointSlerp": {
+      "samples": 9,
+      "overlapSamples": 0,
+      "extremeSum": 23138
+    },
+    "directTargetAndTurn": {
+      "samples": 9,
+      "overlapSamples": 3,
+      "peakSumOfPairCounts": 548,
+      "extremeSum": 19698
+    },
+    "viaForward": {
+      "samples": 9,
+      "overlapSamples": 0,
+      "extremeSum": 15073,
+      "waypointPosX": [
+        0.34,
+        -0.28,
+        0.7
+      ],
+      "waypointSwivel": 30,
+      "timing": "two equal phases smoothstep, swivel ramps 0 to 30 to 0, inward palm swing ramps during second phase",
+      "preferred": true
+    }
+  },
+  "safeRange": null
+}

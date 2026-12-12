@@ -1,0 +1,45 @@
+{
+  "status": "diagnostic-only",
+  "assetSha256": "6feebf06000a13724a2827511884b00ced5bbb17a03b072fbbc30b8bfa623d5d",
+  "method": "Preserved natural-style body tracks, synchronized normalized phase with measured gesture frames; CPU position morph/LBS; eight selected Blender BVH region pairs; PSD off",
+  "samples": 30,
+  "phases": [
+    0,
+    0.25,
+    0.5,
+    0.75,
+    1
+  ],
+  "sides": [
+    "posX",
+    "negX"
+  ],
+  "newDegenerate": 0,
+  "overlapSamples": 0,
+  "rigidFootReferencedVertices": 755,
+  "maxMatchedFootDelta": 0,
+  "byMode": {
+    "R2 run": {
+      "clip": 65,
+      "samples": 10,
+      "peakExtreme": 772
+    },
+    "R2 walk": {
+      "clip": 62,
+      "samples": 10,
+      "peakExtreme": 710
+    },
+    "R3 jump": {
+      "clip": 76,
+      "samples": 10,
+      "peakExtreme": 681
+    }
+  },
+  "limits": [
+    "Not live solver or independent clock playback",
+    "Selected region pairs, not full mesh or continuous collision",
+    "No foot sliding or rendered visual validation",
+    "No production admission or safe range certification"
+  ],
+  "evidenceSha256": "f73effc9da223ae457324143835c68e4ce7057e5892b0bc6020a1521e1d20337"
+}

@@ -1,1 +1,1 @@
-{"name":"@virtual-pet/core","version":"0.0.1","private":true,"type":"module","exports":"./src/index.ts","dependencies":{"three":"0.180.0"}}
+{"name":"@virtual-pet/core","version":"0.0.1","private":true,"type":"module","exports":{".":"./src/index.ts","./fmc-experimental":{"types":"./src/fmc/index.d.mts","default":"./src/fmc/index.mjs"},"./fmc-three-experimental":{"types":"./src/fmc/fmc134-three-player.d.mts","default":"./src/fmc/fmc134-three-player.mjs"},"./fmc-web-experimental":"./src/fmc/fmc164-web-canvas.mjs"},"dependencies":{"three":"0.180.0"}}

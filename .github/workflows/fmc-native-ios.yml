@@ -1,0 +1,59 @@
+name: FMC native iOS Metal compile
+on:
+  pull_request:
+    paths:
+      - 'examples/native-ios/**'
+      - 'tools/native/**'
+      - 'packages/pet-core/src/fmc/**'
+      - 'examples/native-kernel/**'
+      - '.github/workflows/fmc-native-ios.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - name: Obtain pinned Filament SDK
+        run: |
+          curl --fail --location --retry 3 https://github.com/google/filament/releases/download/v1.68.2/filament-v1.68.2-ios.tgz -o "$RUNNER_TEMP/filament-ios.tgz"
+          echo "c3faab9311f708845cad143d23705979b026b9e32acd62c2c259becc1d67844d  $RUNNER_TEMP/filament-ios.tgz" | shasum -a 256 -c -
+          mkdir -p "$RUNNER_TEMP/filament-ios"
+          tar -xzf "$RUNNER_TEMP/filament-ios.tgz" -C "$RUNNER_TEMP/filament-ios"
+          header="$(find "$RUNNER_TEMP/filament-ios" -name Engine.h -path '*/include/filament/Engine.h' -print -quit)"
+          test -n "$header"
+          root="$(dirname "$(dirname "$(dirname "$header")")")"
+          echo "Filament root: $root"
+          find "$root/lib" -maxdepth 2 -name libfilament.a -print
+          if [ ! -f "$root/lib/arm64/libfilament.a" ] && [ ! -f "$root/lib/universal/libfilament.a" ]; then
+            echo "No device library in known archive layout"; exit 1
+          fi
+          echo "FILAMENT_ROOT=$root" >> "$GITHUB_ENV"
+      - run: npm ci --no-audit --no-fund
+      - name: Pin shared QuickJS-ng source
+        run: |
+          git clone --depth 1 --branch v0.18.0 https://github.com/quickjs-ng/quickjs.git "$RUNNER_TEMP/quickjs"
+          test "$(git -C "$RUNNER_TEMP/quickjs" rev-parse HEAD)" = d7215b0ad3fc2c562e8317fd9bca058fd4863804
+          echo "QJS_SOURCE=$RUNNER_TEMP/quickjs" >> "$GITHUB_ENV"
+      - name: Build shared kernel for iPhone device
+        run: |
+          cmake -S examples/native-kernel -B "$RUNNER_TEMP/ios-kernel" -DQJS_SOURCE="$QJS_SOURCE" -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/ios-kernel" --target fmc-kernel-session --parallel 2
+          echo "KERNEL_ROOT=$RUNNER_TEMP/ios-kernel" >> "$GITHUB_ENV"
+      - run: node tools/native/build-kernel-probe.mjs examples/native-ios/Assets/fmc-mobile.js --mobile
+      - run: node tools/native/make-fixture.mjs examples/native-ios/Assets/native-probe.glb
+      - run: node tools/native/make-pose-fixture.mjs examples/native-ios/Assets/native-pose.json
+      - name: Generate Xcode project
+        run: |
+          command -v xcodegen || brew install xcodegen
+          cd examples/native-ios
+          xcodegen generate
+      - name: Compile unsigned device app
+        run: |
+          xcodebuild -version
+          xcodebuild -project examples/native-ios/VirtualPetNativeProbe.xcodeproj -scheme NativeProbe -configuration Debug -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/native-ios-build" CODE_SIGNING_ALLOWED=NO FILAMENT_ROOT="$FILAMENT_ROOT" KERNEL_ROOT="$KERNEL_ROOT" build

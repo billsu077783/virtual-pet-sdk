@@ -1,0 +1,57 @@
+name: FMC React Native Android native view
+on:
+  pull_request:
+    paths:
+      - 'packages/react-native-native/**'
+      - 'examples/react-native-native-host/**'
+      - 'packages/flutter-native/android/**'
+      - 'examples/native-android/**'
+      - 'examples/native-kernel/**'
+      - 'packages/pet-core/src/fmc/**'
+      - 'tools/native/**'
+      - 'tools/flutter/generate-native-commands.mjs'
+      - 'tools/react-native/prepare-native-demo.mjs'
+      - '.github/workflows/fmc-rn-native.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+          log-accepted-android-sdk-licenses: false
+      - run: sdkmanager "platforms;android-36" "build-tools;35.0.0" "ndk;27.2.12479018" "ndk;27.1.12297006" "cmake;3.22.1"
+      - name: Pin QuickJS source
+        run: |
+          git clone --depth 1 --branch v0.18.0 https://github.com/quickjs-ng/quickjs.git "$RUNNER_TEMP/quickjs"
+          test "$(git -C "$RUNNER_TEMP/quickjs" rev-parse HEAD)" = d7215b0ad3fc2c562e8317fd9bca058fd4863804
+          echo "QJS_SOURCE=$RUNNER_TEMP/quickjs" >> "$GITHUB_ENV"
+      - run: node tools/react-native/prepare-native-demo.mjs .local/rn-native-demo
+      - name: Prebuild new architecture Android host
+        working-directory: .local/rn-native-demo
+        run: |
+          npm install --no-audit --no-fund
+          CI=1 npx expo prebuild --platform android --no-install
+          grep '^newArchEnabled=true' android/gradle.properties
+      - name: Build native APK
+        working-directory: .local/rn-native-demo/android
+        run: ./gradlew :app:assembleDebug -PreactNativeArchitectures=arm64-v8a,x86_64 --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rn-native-android-synthetic
+          path: .local/rn-native-demo/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

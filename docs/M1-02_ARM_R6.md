@@ -1,0 +1,17 @@
+# REJECTED — R6 visual regression
+
+用户 2026-12-08 反馈静态手部严重缺陷。R6 不得作为正式运行或验收资产。浏览器预检 [47988494011](https://github.com/billsu077783/virtual-pet-sdk/actions/runs/47988494011) 失败。原实验及代码保存在提交 `a16a113c85703fd437c4498eec0b36a2ae1376b6`，现撤回实时准入。以下为历史实验报告，非当前状态。
+
+# M1-02 · Motion R6 integrated upper-body candidate
+R2 gait retained; V6.2 face retained; A/B/C paused. User requests full upper-body work, including raise/wave palm forward, hold close, grasp/rake/chop/strike. R6 uses exact R4 seam source and improves R5 continuous-arm diagnostic. 15 rings per side (previous 21), 32 vertices per ring, larger quadratic elbow transition and curvature-based radius cap, longer wrist overlap. R6 replaces separate arm volumes with a continuous closed swept surface. Retains existing palms and three claws per hand, whole-paw curl and torso patch; not individual digits or a contact solver. All 20 upper gesture clips regenerated from R5 target/palm solver; hold shoulder protraction included. Existing 101 clips retain their original tracks plus helper tracks, 20 revised clips have R6 prefix. Exact R6 source hash 15d2200677579c8fcd5131bde2c8eb46167c85c2efa55382dac0cf915814e26d; R6 hash b176ffb2e0b5ee637beb6b94ad32d317d476531e57577e061f6e532669a55d30; 43,023,320 bytes, 61 joints (31+30), 121 clips, 58,450 referenced triangles.
+Runtime: same chest-local sweep as Python. Strict bone hierarchy/section bind checks and exact SHA gate. Old R2 solver for original lower body modes, R3 for jumps, R5 diagnostic solver for revised upper gestures; hand overlay only writes shoulder/elbow/wrist/paw/section and shoulder position, never lower-body/tail/face. Real-time lab supports 20 upper modes, overlay clock following main playback using own seconds, existing independent facial playback and collapsible controls retained. Preset overlay excludes manual sliders to prevent conflicting ownership. Previous assets and gates retained.
+Verification: 643 serialized arm samples, 303 unchanged mesh regressions zero, min/max edge ratio .15509/1.91031 (R5 .02845/2.31187); 340 complete mesh new gesture samples and 220 face combinations zero-area count 0; no sole delta. Approximate wrist palm normal dot front >= .9999999958 at sampled central wave/raise poses, not actual visibility. Hold minimum nearest palm vertex gap .00936, not exact contact or proof of no penetration. Actual R6 structural node runtime compared at 2660 baked frames / 1,040,858 track scalar components, max 4.55e-7; 816 body+hand structural overlay samples preserve lower body/tail exactly. Strict standalone TS passed. Full npm/browser CI pending.
+Reproduce:
+```sh
+node --experimental-strip-types tools/assets/motion-r2/r5_poses.mjs <r2.glb> <poses.json>
+OPENBLAS_NUM_THREADS=1 python tools/assets/motion-r2/bake_sweep_r6.py <r4-seam.glb> <poses.json> <r6.glb>
+OPENBLAS_NUM_THREADS=1 python tools/assets/motion-r2/verify_sweep_r6.py <r4-seam.glb> <r6.glb> <report.json>
+OPENBLAS_NUM_THREADS=1 python tools/assets/motion-r2/check_full_r6.py <r6.glb> <full.json>
+node --experimental-strip-types tools/assets/motion-r2/verify_r6_runtime.mjs <r6.glb>
+```
+Remaining limits: CPU tests cannot establish actual PBR naturalness, continuous self-collision or contact. Visible shoulder patch/arm material continuity and residual extreme compression require actual visual assessment. R6 is an integrated review candidate, not a frozen final asset or production SDK. No final acceptance/merge until visual review; private assets not uploaded.

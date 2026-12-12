@@ -1,0 +1,108 @@
+{
+  "sourceHash": "ecc1d866845a2aa37adc2c67ce2a55e4de7267a2c7a67cdd2b63330b4cd5283c",
+  "asset": {
+    "sha256": "638f8c4477f7895ef1fb7f19548c3c71fc00b4e7193ed54db5fe4c7caa79d250",
+    "bytes": 17974112,
+    "joints": 27,
+    "clips": 45,
+    "triangles": 43878,
+    "repeatHashIdentical": true
+  },
+  "affectedVertices": 555,
+  "parentFamilyMaxError": 2.9802322387695312e-8,
+  "eyeRegions": [
+    {
+      "side": 1,
+      "fitVertices": 89,
+      "pivot": [
+        0.1837945237051575,
+        0.17817957297656284,
+        0.5467696546343327
+      ],
+      "radius": 0.15413591622206838,
+      "fitP95": 0.0063131809770867395,
+      "weightedVertices": 278,
+      "rigidVertices": 20
+    },
+    {
+      "side": -1,
+      "fitVertices": 79,
+      "pivot": [
+        -0.17767617255724436,
+        0.17723442271544107,
+        0.5318232590103994
+      ],
+      "radius": 0.16778487698674724,
+      "fitP95": 0.004739857472190723,
+      "weightedVertices": 277,
+      "rigidVertices": 20
+    }
+  ],
+  "oldBodyClips": {
+    "count": 40,
+    "samplesPerClip": 9,
+    "maxVertexDelta": 4.4015527674578277e-8,
+    "lidDataIdentical": true
+  },
+  "newBodyClips": [
+    {
+      "name": "Gaze +X (eye-region probe)",
+      "samples": 33,
+      "maxEdgesOver20": 184,
+      "maxRatio": 2.982392044162978,
+      "minRatio": 0.4651687801292361,
+      "zeroArea": 0
+    },
+    {
+      "name": "Gaze -X (eye-region probe)",
+      "samples": 33,
+      "maxEdgesOver20": 175,
+      "maxRatio": 2.29349624873069,
+      "minRatio": 0.3846598590703532,
+      "zeroArea": 0
+    },
+    {
+      "name": "Gaze up (eye-region probe)",
+      "samples": 33,
+      "maxEdgesOver20": 89,
+      "maxRatio": 1.9046488354356226,
+      "minRatio": 0.3715242779584132,
+      "zeroArea": 0
+    },
+    {
+      "name": "Gaze down (eye-region probe)",
+      "samples": 33,
+      "maxEdgesOver20": 90,
+      "maxRatio": 2.268072712265831,
+      "minRatio": 0.5422467177548057,
+      "zeroArea": 0
+    },
+    {
+      "name": "Gaze +X and blink (probe)",
+      "samples": 33,
+      "maxEdgesOver20": 184,
+      "maxRatio": 2.982392044162978,
+      "minRatio": 0.4651687801292361,
+      "zeroArea": 0
+    }
+  ],
+  "projection": {
+    "method": "CPU original base-color texture orthographic projection of exterior only",
+    "views": [
+      0,
+      35,
+      -35
+    ],
+    "gazeDegrees": [
+      -10,
+      0,
+      10
+    ]
+  },
+  "status": "gaze_probe_visual_pending_not_eyeball_reconstruction",
+  "limitations": [
+    "Integrated eye region, not separated eye sphere/socket or final eyelid; local stretch up to 2.982.",
+    "Combined lid occlusion, PBR, real renderer, self-intersection not checked.",
+    "No runtime gaze target, V5.4 not runtime IK allowlisted, no Blender source."
+  ]
+}

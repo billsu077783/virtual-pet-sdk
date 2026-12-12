@@ -1,0 +1,100 @@
+{
+  "status": "diagnostic-only",
+  "assetSha256": "6feebf06000a13724a2827511884b00ced5bbb17a03b072fbbc30b8bfa623d5d",
+  "scope": "Actual R2/R3 source solver with manually stripped TypeScript annotations in JS isolate; candidate stop requests on deterministic 100-phase grid per mode/style; flat support flags, pitch, lift and IK reach gate; not measured mesh ground contact",
+  "total": 3600,
+  "early": 1239,
+  "sumWait": 989.2260000000001,
+  "sumOld": 2537.013000000002,
+  "stats": {
+    "shift": {
+      "early": 0,
+      "total": 300,
+      "averageEarlyWait": null,
+      "averageOldWait": null
+    },
+    "step": {
+      "early": 135,
+      "total": 300,
+      "averageEarlyWait": 1.0799999999999998,
+      "averageOldWait": 1.5399999999999996
+    },
+    "walk": {
+      "early": 246,
+      "total": 300,
+      "averageEarlyWait": 0.644512195121951,
+      "averageOldWait": 2.072256097560976
+    },
+    "run": {
+      "early": 0,
+      "total": 300,
+      "averageEarlyWait": null,
+      "averageOldWait": null
+    },
+    "walk-run": {
+      "early": 174,
+      "total": 300,
+      "averageEarlyWait": 0.6369999999999997,
+      "averageOldWait": 4.2185
+    },
+    "turn-pos": {
+      "early": 174,
+      "total": 300,
+      "averageEarlyWait": 0.6839999999999998,
+      "averageOldWait": 1.242000000000001
+    },
+    "turn-neg": {
+      "early": 174,
+      "total": 300,
+      "averageEarlyWait": 0.6839999999999998,
+      "averageOldWait": 1.242000000000001
+    },
+    "jump": {
+      "early": 0,
+      "total": 300,
+      "averageEarlyWait": null,
+      "averageOldWait": null
+    },
+    "jump-forward": {
+      "early": 0,
+      "total": 300,
+      "averageEarlyWait": null,
+      "averageOldWait": null
+    },
+    "hop": {
+      "early": 138,
+      "total": 300,
+      "averageEarlyWait": 1.272,
+      "averageOldWait": 1.8359999999999999
+    },
+    "walk-jump": {
+      "early": 198,
+      "total": 300,
+      "averageEarlyWait": 0.8104545454545452,
+      "averageOldWait": 2.0188636363636365
+    },
+    "run-jump": {
+      "early": 0,
+      "total": 300,
+      "averageEarlyWait": null,
+      "averageOldWait": null
+    }
+  },
+  "tests": [
+    "all R2/R3 segment endpoints gate in every mode/style pairing",
+    "walk to turn to run retains world position and heading at seams",
+    "stop request while airborne waits for endpoint, then preserves location",
+    "paused queue holds and unsafe seam rejects",
+    "time step subdivision preserves trajectory across queued seam",
+    "walk early stop reaches flat double support with zero terminal phase speed",
+    "brake and resume timing is invariant to frame subdivision",
+    "running flight falls back to endpoint; repeated stop does not restart braking",
+    "all proposed early brake endpoints are flat and earlier than original end"
+  ],
+  "limits": [
+    "No arbitrary mid-stride retarget",
+    "Run flight and lack of earlier flat support use original endpoint fallback",
+    "Early hold maintains stance; resume original track before queued mode changes",
+    "No full mesh, rendered playback, foot friction, physical braking or collision proof"
+  ]
+}

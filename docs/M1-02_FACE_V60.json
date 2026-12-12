@@ -1,0 +1,125 @@
+{
+  "v54Hash": "638f8c4477f7895ef1fb7f19548c3c71fc00b4e7193ed54db5fe4c7caa79d250",
+  "v56Hash": "806fd9327317dd270b94389beeabef20af40d3e5030a37462214b61a1db4cce7",
+  "v57Hash": "1d59dd9d26f72805f0939e760bd8bef25ae720a1ce3ca77d3da29842fb66767f",
+  "integratedV58Hash": "5a3441aee1f172d3ac37ff624b9e4065e411555af33e1c14ce85b2bc7fa2ab43",
+  "assetHash": "fc58ca8a888f5044335fb6765e7f64ca5d2ac9633b38683eb6857d3861cbf4d5",
+  "bytes": 20226916,
+  "joints": 27,
+  "clips": 51,
+  "triangles": 49482,
+  "original45AnimationsIdentical": true,
+  "repeatHashIdentical": true,
+  "integratedOralProjection": {
+    "views": [
+      0,
+      -35,
+      35
+    ],
+    "openAmounts": [
+      0,
+      0.25,
+      0.5,
+      0.75,
+      1
+    ],
+    "samples": 15,
+    "closedExtraPartVisiblePixels": 0,
+    "fullOpenAllPartsVisible": true
+  },
+  "expressionGeometry": [
+    {
+      "name": "happy",
+      "samples": 17,
+      "zeroArea": 0,
+      "minDoubleArea": 3.587154576141812e-7,
+      "maxEdgesOver20": 31,
+      "maxRatio": 1.6968134249721452,
+      "minRatio": 0.7004730617041676
+    },
+    {
+      "name": "surprised",
+      "samples": 17,
+      "zeroArea": 0,
+      "minDoubleArea": 3.587154576141812e-7,
+      "maxEdgesOver20": 47,
+      "maxRatio": 1.9865935723935153,
+      "minRatio": 0.63681238552946
+    },
+    {
+      "name": "sleepy",
+      "samples": 17,
+      "zeroArea": 0,
+      "minDoubleArea": 3.587154576141812e-7,
+      "maxEdgesOver20": 43,
+      "maxRatio": 1.8653142322184701,
+      "minRatio": 0.7466287383882724
+    },
+    {
+      "name": "curious",
+      "samples": 17,
+      "zeroArea": 0,
+      "minDoubleArea": 3.587154576141812e-7,
+      "maxEdgesOver20": 6,
+      "maxRatio": 1.2681751796219705,
+      "minRatio": 0.7349521547637685
+    },
+    {
+      "name": "excited",
+      "samples": 17,
+      "zeroArea": 0,
+      "minDoubleArea": 3.587154576141812e-7,
+      "maxEdgesOver20": 44,
+      "maxRatio": 1.9253767540445086,
+      "minRatio": 0.6567916602583269
+    },
+    {
+      "name": "call",
+      "samples": 17,
+      "zeroArea": 0,
+      "minDoubleArea": 3.587154576141812e-7,
+      "maxEdgesOver20": 44,
+      "maxRatio": 1.9471113474759156,
+      "minRatio": 0.6788426860003195
+    }
+  ],
+  "combinedProjection": {
+    "views": [
+      0,
+      -35,
+      35
+    ],
+    "poses": [
+      "neutral",
+      "open",
+      "full closed",
+      "wink plus",
+      "wink minus",
+      "closed gaze",
+      "closed gaze reverse",
+      "jaw and blink"
+    ],
+    "samples": 24,
+    "closedEyesCases": 12,
+    "closedEyeVisiblePixels": 0,
+    "individualWinkCases": 6,
+    "closedMouthExtraPartVisiblePixels": 0,
+    "visibleSocketPixels": 0
+  },
+  "runtime": {
+    "channels": 9,
+    "tracksPerClip": 12,
+    "serializedTrackKeyComparisons": 9000,
+    "maxComponentError": 2.9802322387695312e-8,
+    "assetHashGate": true,
+    "dependencyFreeTestsPassed": 6,
+    "strictStandaloneTypecheckPassed": true,
+    "realThreeSyntheticTest": "submitted; remote CI pending"
+  },
+  "limitations": [
+    "Local CPU base-color/depth projection, not real PBR or user visual acceptance.",
+    "Refinement changes skin colors, eyelid edge palette and oral materials, not a final sculpt or anatomical collision guarantee.",
+    "V6.0 is not eligible for real-time whole-body IK; face overlay can compose with baked body clips.",
+    "Historical unused buffer bytes remain; 49482 faces exceeds 40K target. No Blender source or final mobile validation."
+  ]
+}

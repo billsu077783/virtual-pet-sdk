@@ -1,0 +1,12 @@
+# FMC161-E3a — portable full-scan contact reference
+
+E2 0db914b five CI passed: Android 48927314169, iOS 48927314140, kernel 48927314123, Precheck 48927314124, Blender 48927314105. No actual mobile device acceptance.
+
+Exact private FMC144 recovered and SHA confirmed again. Portable CPU geometry reference decodes dense, sparse, implicit-zero glTF POSITION morphs, skin joint/weights and inverse-bind matrices; calculates hierarchical local TRS/world and morph-before-skin; scans all 22 primitives / 159874 render vertices (including rigid facial meshes), selects 48824 torso-weighted vertices using existing rules, selects same reference band and matched candidate vertices. Reuses the existing support and elastic decisions; no full collision solver or new animation system. Narrow frozen-asset diagnostic; packed little-endian geometry only, not general glTF loader.
+
+Actual local Node v22 and independent NumPy/SciPy comparison: authored FMC70 at 4.5/8/11.5s (supine/side/prone) with pressure scale .975. Reference band counts 858/15346/6637; max abs height error 2.9813e-8/6.3737e-9/3.3874e-8; all under 1e-6. Independent computation of existing support criteria: coverage .99403/.98853/.99970, extra penetration .0023723/.0010391/.0004163 (GLB units); all within thresholds .9/.005. Full scan local measured 131.89/149.24/144.04 ms per pair, NOT mobile performance; too expensive to enable by default. First local run encountered implicit zero accessors and fixed by treating absent bufferView+sparse as zero per glTF. Additional 6 synthetic assertions actually run in tool; Node regression added.
+
+Private real session now supports explicit JS contactDiagnostic option with shared runtime contactGeometry and opcode 16; native C factory does not opt in, so no default full-scan frame cost. This optional stateful integration has not yet been executed with real asset. Existing full real runtime audit, native device mapping, optimized changed-vertex evaluation, pause/cache and contact runtime parity remain pending. No model or animation changes, no WebView. Reproduce privately:
+node tools/native/audit-fmc144-contact.mjs /private/FMC144-representative-runtime.glb .local/contact-audit.json
+python tools/native/audit-fmc144-contact-reference.py /private/FMC144-representative-runtime.glb .local/contact-audit.json
+Derived private geometry/pose evidence must not be committed/published. PR Draft. New CI pending.

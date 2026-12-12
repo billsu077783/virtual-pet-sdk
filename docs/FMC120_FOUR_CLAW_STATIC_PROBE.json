@@ -1,0 +1,73 @@
+{
+  "id": "FMC120",
+  "status": "static-topology-probe-only",
+  "sourceSHA256": "fc9025ab3ca832a49b7ecc9aa3d6758460c4869fa13da16373b76aad4188c1f6",
+  "sourceProfile": "user-selected D",
+  "blender": "4.5.17 LTS 2f5ec98689b8",
+  "previousCI": {
+    "precheck": 48759518409,
+    "blender": 48759518594,
+    "conclusion": "success"
+  },
+  "surgery": {
+    "space": "evaluated D pose, Blender world Z-up",
+    "weldThreshold": 0.000003,
+    "weldWeightThreshold": 0.55,
+    "cutWeightThreshold": 0.8,
+    "cutWorldYGreaterThan": -0.546,
+    "cutWorldZLessThan": -0.458,
+    "sides": [
+      {
+        "side": "posX",
+        "removedVertices": 772,
+        "removedFaces": 1622,
+        "boundaryEdges": 80,
+        "closedRings": 1
+      },
+      {
+        "side": "negX",
+        "removedVertices": 793,
+        "removedFaces": 1659,
+        "boundaryEdges": 75,
+        "closedRings": 1
+      }
+    ],
+    "capTriangles": 465,
+    "triangles": 151004,
+    "nonfinite": 0,
+    "degenerateFaces": 0,
+    "nonAdjacentCapOtherOverlap": 0,
+    "nonAdjacentCapSelfOverlap": 0
+  },
+  "export": {
+    "name": "FMC120-four-claw-static.glb",
+    "bytes": 26195128,
+    "sha256": "d33dc2ec0f2528f6be4773f47cc2b8baf58097478fc60efd71020aa89680ce0f",
+    "meshes": 12,
+    "skins": 0,
+    "animations": 0,
+    "reimportNonfinite": 0,
+    "reimportDegenerate": 0
+  },
+  "visual": {
+    "visibleClawTips": "four per inspected side",
+    "renderCount": 6,
+    "limitations": [
+      "Cut patch still has an abrupt edge and temporary flat-color material",
+      "Palm narrowing and anatomical digit shaping not completed"
+    ]
+  },
+  "artifact": {
+    "name": "FMC120-four-claw-regression.zip",
+    "bytes": 1260834,
+    "sha256": "181157d4270c30692e6e6bd740c3ebacf26f4c0224165713626255f9dbbe3cad",
+    "members": 23,
+    "containsFullGLB": false
+  },
+  "deferred": [
+    "Round and narrow palm with surface/UV and PBR continuity",
+    "Transfer skin, 42 Morph channels, and correctives to rest-space topology",
+    "Revalidate idle, wave, raise, hug, grasp and lying contact; full runtime admission"
+  ],
+  "productionAdmitted": false
+}

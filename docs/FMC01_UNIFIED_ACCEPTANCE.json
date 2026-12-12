@@ -1,0 +1,206 @@
+{
+  "status": "unified-diagnostic-regression-complete-final-acceptance-not-passed",
+  "assetSha256": "6feebf06000a13724a2827511884b00ced5bbb17a03b072fbbc30b8bfa623d5d",
+  "assetBytes": 117606508,
+  "buildCommit": "cde2c278bd96495edea26747f9a427ab6a2a42b9",
+  "buildCI": 48318870858,
+  "buildArtifactSha256": "163c82c54853f4319e1407737e0983f404d7937e3fcc7a60c1d5d0733c677752",
+  "runtimeNumericalSamples": 13365,
+  "scenes": [
+    {
+      "id": "reach-front",
+      "meshSamples": 17,
+      "collisionSamples": 9,
+      "peakExtremeEdges": 5318,
+      "newDegenerate": 0,
+      "selectedOverlapSamples": 0,
+      "maxRigidFootOverlayDelta": 0
+    },
+    {
+      "id": "reach-side",
+      "meshSamples": 17,
+      "collisionSamples": 9,
+      "peakExtremeEdges": 2003,
+      "newDegenerate": 0,
+      "selectedOverlapSamples": 0,
+      "maxRigidFootOverlayDelta": 0
+    },
+    {
+      "id": "reach-high",
+      "meshSamples": 17,
+      "collisionSamples": 9,
+      "peakExtremeEdges": 4887,
+      "newDegenerate": 0,
+      "selectedOverlapSamples": 0,
+      "maxRigidFootOverlayDelta": 0
+    },
+    {
+      "id": "grasp",
+      "meshSamples": 17,
+      "collisionSamples": 9,
+      "peakExtremeEdges": 2766,
+      "newDegenerate": 0,
+      "selectedOverlapSamples": 0,
+      "maxRigidFootOverlayDelta": 0
+    },
+    {
+      "id": "rake",
+      "meshSamples": 17,
+      "collisionSamples": 9,
+      "peakExtremeEdges": 2760,
+      "newDegenerate": 0,
+      "selectedOverlapSamples": 0,
+      "maxRigidFootOverlayDelta": 0
+    },
+    {
+      "id": "strike",
+      "meshSamples": 17,
+      "collisionSamples": 9,
+      "peakExtremeEdges": 2744,
+      "newDegenerate": 0,
+      "selectedOverlapSamples": 0,
+      "maxRigidFootOverlayDelta": 0
+    },
+    {
+      "id": "near-clasp",
+      "meshSamples": 17,
+      "collisionSamples": 9,
+      "peakExtremeEdges": 5045,
+      "newDegenerate": 0,
+      "selectedOverlapSamples": 0,
+      "maxRigidFootOverlayDelta": 0
+    },
+    {
+      "id": "belly-laugh",
+      "meshSamples": 17,
+      "collisionSamples": 9,
+      "peakExtremeEdges": 615,
+      "newDegenerate": 0,
+      "selectedOverlapSamples": 0,
+      "maxRigidFootOverlayDelta": 0
+    },
+    {
+      "id": "run-happy-blink",
+      "meshSamples": 17,
+      "collisionSamples": 9,
+      "peakExtremeEdges": 1789,
+      "newDegenerate": 0,
+      "selectedOverlapSamples": 0,
+      "maxRigidFootOverlayDelta": 0
+    },
+    {
+      "id": "walk-look-talk",
+      "meshSamples": 17,
+      "collisionSamples": 9,
+      "peakExtremeEdges": 71,
+      "newDegenerate": 0,
+      "selectedOverlapSamples": 0,
+      "maxRigidFootOverlayDelta": 0
+    },
+    {
+      "id": "idle-wave-smile",
+      "meshSamples": 17,
+      "collisionSamples": 9,
+      "peakExtremeEdges": 685,
+      "newDegenerate": 0,
+      "selectedOverlapSamples": 0,
+      "maxRigidFootOverlayDelta": 0
+    },
+    {
+      "id": "jump-surprise",
+      "meshSamples": 17,
+      "collisionSamples": 9,
+      "peakExtremeEdges": 4818,
+      "newDegenerate": 0,
+      "selectedOverlapSamples": 0,
+      "maxRigidFootOverlayDelta": 0
+    },
+    {
+      "id": "sleepy-yawn",
+      "meshSamples": 17,
+      "collisionSamples": 9,
+      "peakExtremeEdges": 2822,
+      "newDegenerate": 0,
+      "selectedOverlapSamples": 0,
+      "maxRigidFootOverlayDelta": 0
+    },
+    {
+      "id": "reach-look",
+      "meshSamples": 17,
+      "collisionSamples": 9,
+      "peakExtremeEdges": 2773,
+      "newDegenerate": 0,
+      "selectedOverlapSamples": 0,
+      "maxRigidFootOverlayDelta": 0
+    },
+    {
+      "id": "sit-breathe",
+      "meshSamples": 17,
+      "collisionSamples": 9,
+      "peakExtremeEdges": 11,
+      "newDegenerate": 0,
+      "selectedOverlapSamples": 0,
+      "maxRigidFootOverlayDelta": 0
+    }
+  ],
+  "actualMeshSamples": 255,
+  "actualCollisionSamples": 135,
+  "regionPairs": 10,
+  "newDegenerate": 0,
+  "overlapSamples": 0,
+  "maxRigidFootOverlayDelta": 0,
+  "maxSupportFloorAbsDelta": 3.775375001513481e-8,
+  "boneHeadReplayMaxResidual": 2.640231723562187e-7,
+  "shapeReplaySamples": 1050,
+  "shapeReplayMaxResidual": 2.3841858043383013e-8,
+  "renderFrames": 75,
+  "blenderExitCodes": {
+    "startup": 0,
+    "armEndpointBVH": 0,
+    "armPathBVH": 0,
+    "unifiedBVH": 0,
+    "seatBVH": 0,
+    "unifiedRender": 0,
+    "seatRender": 0
+  },
+  "armEndpointSamples": 18,
+  "armPathSamples": 99,
+  "armRejected": {
+    "clasp_08": {
+      "head/posX": 100,
+      "head/negX": 91
+    }
+  },
+  "seatedProbe": {
+    "endpointSamples": 20,
+    "pathSamples": 17,
+    "torsoNearGroundGap": 0.000857382621142988,
+    "maxAbsOverallFloorDelta": 2.220446049250313e-16,
+    "ikClamps": 0,
+    "peakExtreme": 11
+  },
+  "proneProbe": {
+    "samples": 12,
+    "minTorsoGapIfLowestGrounded": 0.011146202154537876,
+    "admitted": false
+  },
+  "gates": {
+    "numerical": "pass",
+    "selectedRealMesh": "pass",
+    "sampledBlenderReplay": "pass",
+    "privateWebPlayback": "blocked: local Chromium ERR_BLOCKED_BY_ADMINISTRATOR; public CI smoke passed; private optional smoke not run",
+    "fullP0Capability": "incomplete: not all joint/face/behavior limits and body transitions verified",
+    "actualContinuousCollisionAndSupportSlip": "not certified",
+    "visual": "reviewed, not final approval; large forearm/head proportions and subtle seated/one-arm presentation",
+    "production": "not admitted",
+    "safeRange": null
+  },
+  "limits": [
+    "Default natural/full intensity/selected side real mesh; other style, intensity, side combinations numerical only.",
+    "10 selected region pairs, discrete samples; no full mesh or continuous collision proof, oral/eyelid/tail and foot sliding not fully verified.",
+    "Shortened clasp is noncontact; grasp/rake/strike are kinematic; near-floor seated candidate not true rigid-body seated contact; prone support/transition not admitted.",
+    "No human final approval or production asset change."
+  ],
+  "evidenceFile": "virtual-pet-fmc01-unified-acceptance-evidence.zip",
+  "evidenceSha256": "35d814cdd9192176e56c1c56ca67b516690414825bfdc31b27c3c01b96471259"
+}

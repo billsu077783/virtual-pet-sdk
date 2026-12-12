@@ -1,0 +1,13 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {ASSET_SHA,TARGETS,bindLowerCorrective as bind,sampleLowerCorrective as correction,sampleStrideRun as sample} from '../tools/assets/fmc114-stride-run.mjs';
+import {samplePelvisToeRun as base} from '../tools/assets/fmc111-pelvis-toe-run.mjs';
+import {sampleBoundingRun as locomotion} from '../tools/assets/fmc110-bounding-run.mjs';
+const restAnkles={posX:[.26,-.866,.344],negX:[-.26,-.866,.344]};
+const solePoints=Object.fromEntries(Object.entries(restAnkles).map(([s,a])=>[s,[[a[0],-.95,.30],[a[0],-.95,.55],[a[0],-.94,.57]]]));
+const toePivots=Object.fromEntries(Object.entries(solePoints).map(([s,p])=>[s,p[1]]));
+const args=time=>({time,restAnkles,solePoints,toePivots});
+const names=Array.from({length:34},(_,i)=>`existing${i}`).concat(TARGETS);
+test('exact asset binding',()=>{assert.equal(bind({assetSha:ASSET_SHA,targetNames:names}).indices.length,13);assert.throws(()=>bind({assetSha:'bad',targetNames:names}));assert.throws(()=>bind({assetSha:ASSET_SHA,targetNames:[...names].reverse()}));});
+test('locomotion only scales, foot geometry and contact schedule preserved',()=>{for(let f=0;f<=100;f+=.5){const a=args(f/25),r=sample(a),b=base(a),l=locomotion(a);assert.deepEqual(r.support,b.support);assert.equal(r.flight,b.flight);assert.equal(r.admitted,false);for(const s of Object.keys(restAnkles)){assert.deepEqual(r.feet[s].world.slice(0,2),b.feet[s].world.slice(0,2));assert.ok(Math.abs(r.feet[s].world[2]-b.feet[s].world[2]-.5*(l.feet[s].world[2]-restAnkles[s][2]))<1e-12);assert.equal(r.feet[s].pitch,b.feet[s].pitch);}assert.ok(r.pelvisPitch>=0&&r.pelvisPitch<=8);}assert.ok(Math.abs(sample(args(4)).root[2]-1.14)<1e-12);});
+test('bounded convex corrective weights and anchor exactness',()=>{for(let f=0;f<=100;f+=.5){const w=correction({time:f/25}).weights;assert.ok(w.every(x=>x>=0&&x<=1));assert.ok(w.reduce((a,b)=>a+b,0)<=1+1e-12);assert.ok(w.filter(x=>x>0).length<=2);if(f<=24||f>=80)assert.ok(w.every(x=>x===0));}for(const [i,f] of [28,34,37,43,46,49,55,58,61,67,70,73,76].entries())assert.equal(correction({time:f/25}).weights[i],1);});
+test('invalid time fails closed',()=>{for(const time of [-1,NaN,Infinity,4.01])assert.throws(()=>sample(args(time)));});

@@ -90,18 +90,51 @@ try{
   });
   await new Promise((res,rej)=>{server.once('error',rej);server.listen(0,'127.0.0.1',res);});
   const url='http://127.0.0.1:'+server.address().port+'/';
-  profile=await mkdtemp(join(tmpdir(),'pet-chrome-'));
   const candidates=[process.env.CHROME_BIN,'/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].filter(Boolean);
   let executable;for(const candidate of candidates){try{await access(candidate);executable=candidate;break;}catch{}}
   assert.ok(executable,'Chrome/Chromium missing; set CHROME_BIN');
-  chrome=spawn(executable,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--no-first-run','--no-default-browser-check','--remote-debugging-port=0','--user-data-dir='+profile,'--window-size=1024,900','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','about:blank'],{stdio:['ignore','ignore','pipe']});
-  chrome.stderr.on('data',x=>{stderr=(stderr+x).slice(-12000);});
-  chrome.on('error',e=>report.errors.push(String(e)));
-  const port=await waitFor(async()=>{try{return Number((await readFile(join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0]);}catch{return null;}},'Chrome DevTools');
-  const targets=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
-  const target=targets.find(t=>t.type==='page');assert.ok(target?.webSocketDebuggerUrl);
+  let target, startupError;
+  report.browserStartup=[];
+  // Retry only browser launch/readiness, never a failed WebGL or application assertion.
+  for(let attempt=1;attempt<=2;attempt++){
+    profile=await mkdtemp(join(tmpdir(),'pet-chrome-'));
+    const child=spawn(executable,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--no-first-run','--no-default-browser-check','--remote-debugging-port=0','--user-data-dir='+profile,'--window-size=1024,900','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','about:blank'],{stdio:['ignore','ignore','pipe']});
+    chrome=child;
+    let launchError, exited=false, launchStderr='';
+    child.stderr.on('data',x=>{launchStderr=(launchStderr+x).slice(-12000);stderr=(stderr+x).slice(-24000);});
+    child.once('error',e=>{launchError=e;});
+    const exit=new Promise(res=>child.once('close',(code,signal)=>{exited=true;res({code,signal});}));
+    try{
+      target=await waitFor(async()=>{
+        if(launchError)throw launchError;
+        if(exited||child.exitCode!==null||child.signalCode!==null)throw Error('Chromium exited before DevTools readiness');
+        try{
+          const port=Number((await readFile(join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0]);
+          if(!Number.isInteger(port)||port<1||port>65535)return null;
+          const response=await fetch('http://127.0.0.1:'+port+'/json/list',{signal:AbortSignal.timeout(2000)});
+          if(!response.ok)return null;
+          const targets=await response.json();
+          return targets.find(t=>t.type==='page'&&t.webSocketDebuggerUrl)||null;
+        }catch{return null;}
+      },'Chrome DevTools page target (attempt '+attempt+')',45000);
+      report.browserStartup.push({attempt,status:'ready'});
+      console.log('Chromium DevTools ready on launch attempt '+attempt);
+      break;
+    }catch(error){
+      startupError=error;
+      report.browserStartup.push({attempt,status:'failed',error:String(error),stderr:launchStderr});
+      console.warn('Chromium launch attempt '+attempt+' failed: '+String(error)+'\n'+launchStderr);
+      if(!exited){child.kill();await Promise.race([exit,delay(2000)]);if(!exited){child.kill('SIGKILL');await Promise.race([exit,delay(2000)]);}}
+      if(!exited)throw Error('Failed to terminate Chromium after startup failure');
+      chrome=undefined;
+      await rm(profile,{recursive:true,force:true,maxRetries:3,retryDelay:200});
+      profile=undefined;
+      if(attempt<2)await delay(500);
+    }
+  }
+  if(!target)throw Error('Chromium startup failed after two attempts: '+String(startupError));
   ws=new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((res,rej)=>{ws.addEventListener('open',res,{once:true});ws.addEventListener('error',rej,{once:true});});
+  await new Promise((res,rej)=>{const timer=setTimeout(()=>rej(Error('CDP WebSocket handshake timeout')),15000);ws.addEventListener('open',()=>{clearTimeout(timer);res();},{once:true});ws.addEventListener('error',e=>{clearTimeout(timer);rej(e);},{once:true});});
   ws.addEventListener('message',event=>{
     const m=JSON.parse(event.data);
     if(m.id){const p=pending.get(m.id);if(!p)return;pending.delete(m.id);clearTimeout(p.timer);if(m.error)p.rej(Error(JSON.stringify(m.error)));else p.res(m.result);}
@@ -110,6 +143,32 @@ try{
   await cdp('Runtime.enable');await cdp('Page.enable');
   await cdp('Page.addScriptToEvaluateOnNewDocument',{source:probe});
   await cdp('Page.navigate',{url});
+  await waitFor(async()=>await evaluate("document.body.dataset.ready==='true'&&document.body.dataset.profile==='synthetic'"),'product site ready');
+  await advancing('product root actual Canvas draw');
+  check('product root and side navigation',await evaluate("document.querySelectorAll('#nav [data-page]').length===11&&document.querySelectorAll('iframe').length===0&&document.querySelector('h1').textContent.includes('3D')"),null);
+  await screenshot('product-overview');
+  await click('[data-page=motion]');await waitFor(async()=>await evaluate("location.hash==='#motion'&&document.querySelectorAll('#controls [data-command]').length===13"),'motion page');
+  check('product real-only controls gated',await evaluate("document.querySelector('[data-command=\"motion.wave\"]').disabled&&!document.querySelector('[data-command=\"motion.walk\"]').disabled"),null);
+  await click('[data-command="motion.walk"]');check('product semantic call accepted',await evaluate("document.querySelector('#result').textContent.includes('已接受')"),null);
+  await click('[data-lang=flutter]');check('product Flutter example follows command',await evaluate("document.querySelector('#code').textContent.includes('PetMotion.walk')"),null);
+  await click('[data-page=expression]');await waitFor(async()=>await evaluate("document.querySelectorAll('#controls [data-command]').length===18"),'emotion page');
+  await click('[data-command="emotion.clingy"]');check('product emotion accepted',await evaluate("document.querySelector('#result').textContent.includes('已接受')"),null);
+  await click('[data-page=api]');await waitFor(async()=>await evaluate("document.querySelectorAll('.doc-table tbody tr').length===41"),'API catalog');
+  check('product API rows and navigation preserve canvas',(await state()).canvases===1,null);
+  await click('[data-page=lifecycle]');await waitFor(async()=>await evaluate("!!document.querySelector('[data-ui=hide]')"),'lifecycle page');
+  await click('[data-ui=hide]');await stopped('product hide stops draw');await click('[data-ui=show]');await advancing('product show restores draw');
+  await click('[data-page=multi]');await waitFor(async()=>await evaluate("!!document.querySelector('[data-ui=add-second]')"),'multi page');
+  await click('[data-ui=add-second]');await waitFor(async()=>await evaluate("document.querySelectorAll('#stage canvas').length===2&&document.querySelector('#result').textContent.includes('已创建')"),'second instance');
+  check('product two independent canvases',await evaluate("document.querySelectorAll('#stage canvas').length===2"),null);
+  await click('[data-target=second][data-command="runtime.pause"]');check('product second command accepted',await evaluate("document.querySelector('#result').textContent.includes('已接受')"),null);
+  await click('[data-ui=remove-second]');await waitFor(async()=> (await state()).canvases===1,'second instance disposed');
+  await click('[data-page=lifecycle]');await waitFor(async()=>await evaluate("!!document.querySelector('[data-ui=dispose]')"),'dispose page');
+  await click('[data-ui=dispose]');await stopped('product dispose stops draw');check('product removes canvas',(await state()).canvases===0,null);
+  await click('#synthetic');await waitFor(async()=>await evaluate("document.body.dataset.ready==='true'"),'product remount');
+  await evaluate("(()=>{const d=new DataTransfer();d.items.add(new File([new Uint8Array(24)],'invalid.glb'));const i=document.querySelector('#asset-file');i.files=d.files;i.dispatchEvent(new Event('change'));})()");
+  await waitFor(async()=>await evaluate("document.querySelector('#result').textContent.includes('加载失败')"),'product invalid asset');
+  check('product does not fall back silently',(await state()).canvases===0,null);
+  await cdp('Page.navigate',{url:url+'lab.html'});
   await waitFor(async()=>{try{return (await status())?.includes('ready');}catch{return false;}},'Lab ready');
   report.browser=await evaluate('navigator.userAgent');
   const first=await sample();
@@ -169,6 +228,18 @@ try{
   await evaluate("HTMLCanvasElement.prototype.getContext=window.__oldGetContext");
   await click('#reset');await waitFor(async()=> (await status())?.includes('ready'),'recover from unsupported context');
   await advancing('recover after failed initialization');await screenshot('recovered');
+  await cdp('Page.navigate',{url:url+'fmc164.html'});
+  await waitFor(async()=> (await status())==='ready synthetic','direct canvas ready');
+  check('direct SDK canvas without iframe',await evaluate("document.querySelectorAll('#stage canvas').length===1&&document.querySelectorAll('iframe').length===0"),null);
+  await advancing('direct SDK actual WebGL draw');
+  const direct=await sample();check('direct SDK transparent canvas',direct.opaque>0&&direct.transparent>8&&direct.corner===0,direct);
+  await click('#walk');check('direct semantic command accepted',(await status()).includes('accepted motion.walk'),await status());
+  await click('#hide');await stopped('direct SDK hidden stops frame loop');
+  await click('#show');await advancing('direct SDK show resumes');
+  await click('#dispose');await stopped('direct SDK dispose stops loop');check('direct SDK removes canvas',(await state()).canvases===0,null);
+  await click('#synthetic');await waitFor(async()=> (await status())==='ready synthetic','direct remount');await advancing('direct SDK remount');
+  await evaluate("(()=>{const d=new DataTransfer();d.items.add(new File([new Uint8Array(24)],'invalid.glb'));const i=document.querySelector('#file');i.files=d.files;i.dispatchEvent(new Event('change'));})()");
+  await waitFor(async()=> (await status())?.startsWith('load failed:'),'direct SDK rejects wrong real asset');check('no synthetic fallback on real error',(await state()).canvases===0,null);
   await cdp('Page.navigate',{url:url+'asset-review.html'});
   await waitFor(async()=>{try{return await evaluate("document.querySelector('#asset-status')?.textContent==='等待真实 GLB'&&!!document.querySelector('#asset-stage canvas')");}catch{return false;}},'asset intake viewer ready');
   check('asset viewer no fake model',await evaluate("document.querySelector('#asset-metrics').textContent===''"),null);
@@ -188,6 +259,117 @@ try{
   await evaluate("(()=>{const b=document.querySelector('#background');b.value='black';b.dispatchEvent(new Event('change'));})()");
   check('dual background applied to both panels',await evaluate("Array.from(document.querySelectorAll('.stage')).every(e=>e.dataset.bg==='black')"),null);
   await screenshot('dual-intake-empty');
+  await cdp('Page.navigate',{url:url+'asset-compare.html?headprobe=1'});
+  await waitFor(async()=>{try{return await evaluate("!document.querySelector('#head-motion').hidden&&document.querySelector('#head-play').disabled&&document.querySelectorAll('.stage canvas').length===2");}catch{return false;}},'head motion empty viewer');
+  check('head controls disabled without real asset',await evaluate("document.querySelector('#ik-mode').disabled"),null);
+  check('facial controls disabled without exact asset',await evaluate("document.querySelector('#face-enable').disabled&&document.querySelector('#face-preset').disabled&&document.querySelectorAll('#face-inputs input:disabled').length===12&&document.querySelector('#face-play').disabled&&document.querySelector('#face-time').disabled&&document.querySelector('#r2-style').disabled&&document.querySelectorAll('#r2-hand-inputs input:disabled').length===8&&document.querySelector('#r2-hand-reset').disabled"),null);
+  check('both control panels default collapsed',await evaluate("!document.querySelector('#r2-panel').open&&!document.querySelector('#face-panel').open&&document.querySelector('#face-follow').value==='follow'&&document.querySelector('#face-follow').disabled"),null);
+  const collapsedHeight=await evaluate("document.querySelector('#head-motion').getBoundingClientRect().height");
+  await click('#r2-panel summary');await click('#face-panel summary');
+  check('control panels expand independently',await evaluate("document.querySelector('#r2-panel').open&&document.querySelector('#face-panel').open"),null);
+  check('expand reveals panel content',(await evaluate("document.querySelector('#head-motion').getBoundingClientRect().height"))>collapsedHeight,null);
+  await click('#r2-panel summary');check('collapse one leaves other open',await evaluate("!document.querySelector('#r2-panel').open&&document.querySelector('#face-panel').open"),null);await click('#face-panel summary');
+  const motionFixture=(()=>{
+    const arrays=[new Float32Array([-1,-1,0,1,-1,0,0,1,0]),new Float32Array([0,.5,1]),new Float32Array([0,0,0,0,.3,0,0,0,0])];
+    let offset=0;const views=arrays.map(a=>{const v={buffer:0,byteOffset:offset,byteLength:a.byteLength};offset+=a.byteLength;return v});
+    const j={asset:{version:'2.0'},buffers:[{byteLength:offset}],bufferViews:views,accessors:[{bufferView:0,componentType:5126,count:3,type:'VEC3',min:[-1,-1,0],max:[1,1,0]},{bufferView:1,componentType:5126,count:3,type:'SCALAR',min:[0],max:[1]},{bufferView:2,componentType:5126,count:3,type:'VEC3'}],meshes:[{primitives:[{attributes:{POSITION:0}}]}],nodes:[{mesh:0,name:'fixture'}],scenes:[{nodes:[0]}],scene:0,animations:[{name:'Test clip',samplers:[{input:1,output:2,interpolation:'LINEAR'}],channels:[{sampler:0,target:{node:0,path:'translation'}}]}]};
+    const raw=Buffer.from(JSON.stringify(j)),len=(raw.length+3)&~3;const b=Buffer.alloc(28+len+offset);b.write('glTF');b.writeUInt32LE(2,4);b.writeUInt32LE(b.length,8);b.writeUInt32LE(len,12);b.write('JSON',16);b.fill(32,20,20+len);raw.copy(b,20);b.writeUInt32LE(offset,20+len);b.writeUInt32LE(0x004e4942,24+len);let at=28+len;for(const a of arrays){Buffer.from(a.buffer).copy(b,at);at+=a.byteLength;}return b.toString('base64');
+  })();
+  await evaluate("(()=>{const b=Uint8Array.from(atob("+JSON.stringify(motionFixture)+"),c=>c.charCodeAt(0));const d=new DataTransfer();d.items.add(new File([b],'synthetic-animation.glb'));const i=document.querySelector('[data-slot=f2] input');i.files=d.files;i.dispatchEvent(new Event('change'));})()");
+  await waitFor(async()=>await evaluate("!document.querySelector('#head-play').disabled&&document.querySelector('#head-clip').options.length===1"),'local animation fixture loaded');
+  check('unverified animation fixture cannot activate IK',await evaluate("document.querySelector('#ik-mode').disabled"),null);
+  check('unverified animation fixture cannot activate facial override',await evaluate("document.querySelector('#face-enable').disabled&&!document.querySelector('#face-enable').checked&&document.querySelector('#face-neutral').disabled&&document.querySelector('#r2-style').disabled&&document.querySelectorAll('#ik-mode option[data-r2]:disabled').length===16"),null);
+  await click('#head-play');
+  await waitFor(async()=>await evaluate("Number(document.querySelector('#head-time').value)>0.02"),'animation play progresses');
+  await click('#face-panel summary');await click('#face-panel summary');
+  check('collapse does not stop main playback',await evaluate("document.querySelector('#head-play').textContent==='暂停'"),null);
+  await click('#head-play');
+  const paused=await evaluate("document.querySelector('#head-time').value");await delay(200);
+  check('animation pauses',paused===await evaluate("document.querySelector('#head-time').value"),null);
+  await evaluate("(()=>{const t=document.querySelector('#head-time');t.value='.5';t.dispatchEvent(new Event('input'));})()");
+  check('animation seek',await evaluate("Number(document.querySelector('#head-time').value)===.5"),null);
+  await click('#head-rest');check('animation reset',await evaluate("Number(document.querySelector('#head-time').value)===0"),null);
+  await click('#head-play');await click('[data-slot=f2] [data-clear]');
+  check('animation clear releases controls',await evaluate("document.querySelector('#head-play').disabled&&document.querySelector('#head-clip').options.length===0&&document.querySelector('#face-enable').disabled"),null);
+  await screenshot('head-motion-empty');
+  await cdp('Page.navigate',{url:url+'mesh-probe.html'});
+  await waitFor(async()=>{try{return await evaluate("document.querySelector('#probe-status')?.dataset.ready==='true'&&document.querySelector('#probe-status')?.textContent==='等待母版文件'&&document.querySelector('#generate')?.disabled");}catch{return false;}},'mesh probe ready');
+  await evaluate("(()=>{const d=new DataTransfer();d.items.add(new File([new Uint8Array(24)],'invalid.glb'));const i=document.querySelector('#master');i.files=d.files;i.dispatchEvent(new Event('change'));})()");
+  await waitFor(async()=>await evaluate("document.querySelector('#master').files.length===1&&!document.querySelector('#generate').disabled&&document.querySelector('#probe-status').textContent.includes('已选择文件')"),'mesh probe file selection handled');
+  await click('#generate');
+  await waitFor(async()=>await evaluate("document.querySelector('#probe-status').textContent.includes('文件大小与冻结母版不一致')"),'wrong master rejected');
+  check('probe refuses wrong original',await evaluate("document.querySelector('#download').disabled"),null);
+  await screenshot('mesh-probe-reject');
+  await cdp('Page.navigate',{url:url+'fmc01.html'});
+  await waitFor(async()=>{try{return await evaluate("document.querySelectorAll('#panel input[data-channel]').length===92");}catch{return false;}},'FMC diagnostic page ready');
+  check('FMC controls locked before verified asset',await evaluate("Array.from(document.querySelectorAll('#panel input')).every(i=>i.disabled)&&document.querySelector('#scan-play').disabled&&document.querySelector('#gesture-play').disabled&&document.querySelector('#body-play').disabled&&document.querySelector('#unified-play').disabled"),null);
+  await evaluate("(()=>{const d=new DataTransfer();d.items.add(new File([new Uint8Array(24)],'invalid.glb'));const i=document.querySelector('#asset');i.files=d.files;i.dispatchEvent(new Event('change'));})()");
+  await waitFor(async()=> (await status())?.includes('拒绝加载'),'FMC rejects invalid file');
+  check('FMC invalid file keeps controls locked',await evaluate("Array.from(document.querySelectorAll('#panel input')).every(i=>i.disabled)&&document.querySelector('#scan-play').disabled&&document.querySelector('#gesture-play').disabled&&document.querySelector('#body-play').disabled&&document.querySelector('#unified-play').disabled"),null);
+  report.fmcPrivateProfiles=[];
+  for(const [profileName,path,count] of [['base',process.env.FMC_BASE_GLB,78],['integrated',process.env.FMC_INTEGRATED_GLB,92],['bilateral',process.env.FMC_BILATERAL_GLB,92]]){
+    if(!path){report.fmcPrivateProfiles.push({profile:profileName,status:'skipped: private asset path not supplied'});continue;}
+    await access(resolve(path));
+    await cdp('DOM.enable');
+    const dom=await cdp('DOM.getDocument');
+    const input=await cdp('DOM.querySelector',{nodeId:dom.root.nodeId,selector:'#asset'});
+    await cdp('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[resolve(path)]});
+    await waitFor(async()=> (await status())?.includes('已绑定'),'FMC private '+profileName+' load',120000);
+    check('FMC private '+profileName+' channel count',await evaluate("document.querySelectorAll('#panel input:not(:disabled)').length")==count,await status());
+    const before=await state();
+    await evaluate("(()=>{const i=document.querySelector('[data-channel=\"face.jaw\"]');i.value='.5';i.dispatchEvent(new Event('input'));const s=document.querySelector('#scan-channel');s.value='head.yaw';s.dispatchEvent(new Event('change'));const p=document.querySelector('#scan-phase');p.value='.75';p.dispatchEvent(new Event('input'));})()");
+    check('FMC '+profileName+' scan preserves face',await evaluate("Number(document.querySelector('[data-channel=\"face.jaw\"]').value)===.5&&Number(document.querySelector('[data-channel=\"head.yaw\"]').value)===90"),null);
+    check('FMC '+profileName+' real draw calls',(await state()).draws>before.draws,await state());
+    await click('#scan-reset');
+    check('FMC '+profileName+' reset isolates other channels',await evaluate("Number(document.querySelector('[data-channel=\"head.yaw\"]').value)===0&&Number(document.querySelector('[data-channel=\"face.jaw\"]').value)===.5"),null);
+    if(profileName!=='base'){
+      await evaluate("(()=>{const i=document.querySelector('[data-channel=\"extra.lip\"]');i.value='.5';i.dispatchEvent(new Event('input'));})()");
+      check('FMC integrated supplemental control enabled',await evaluate("!document.querySelector('[data-channel=\"extra.lip\"]').disabled&&Number(document.querySelector('[data-channel=\"extra.lip\"]').value)===.5"),null);
+    }
+    check('FMC gesture exact candidate gate',await evaluate("document.querySelector('#gesture-play').disabled")===(profileName!=='bilateral'),null);
+    check('FMC unified exact candidate gate',await evaluate("document.querySelector('#unified-play').disabled")===(profileName!=='bilateral'),null);
+    if(profileName==='bilateral'){
+      await evaluate("(()=>{const i=document.querySelector('[data-channel=\"R26H_posX_shoulder.x\"]');i.value='12';i.dispatchEvent(new Event('input'));const g=document.querySelector('#gesture-phase');g.value='.5';g.dispatchEvent(new Event('input'));})()");
+      check('FMC gesture preserves manual face and owns only active arm',await evaluate("Number(document.querySelector('[data-channel=\"face.jaw\"]').value)===.5&&document.querySelector('[data-channel=\"R26H_posX_shoulder.x\"]').disabled&&!document.querySelector('[data-channel=\"R26H_negX_shoulder.x\"]').disabled&&document.querySelector('#psd-enable').disabled"),null);
+      await evaluate("(()=>{const s=document.querySelector('#gesture-side');s.value='negX';s.dispatchEvent(new Event('change'));})()");
+      check('FMC transition locks outgoing and incoming arms',await evaluate("document.querySelector('[data-channel=\\\"R26H_posX_shoulder.x\\\"]').disabled&&document.querySelector('[data-channel=\\\"R26H_negX_shoulder.x\\\"]').disabled"),null);
+      await evaluate("(()=>{const p=document.querySelector('#body-phase');p.value='.5';p.dispatchEvent(new Event('input'));})()");
+      check('FMC body owns leg but not face or inactive arm',await evaluate("document.querySelector('[data-channel=\\\"posX_hip.x\\\"]').disabled&&!document.querySelector('[data-channel=\\\"face.jaw\\\"]').disabled"),null);
+      await click('#body-reset');
+      check('FMC body releases leg after stop',await evaluate("!document.querySelector('[data-channel=\\\"posX_hip.x\\\"]').disabled"),null);
+      await click('#gesture-stop');
+      await evaluate("(()=>{const k=document.querySelector('#unified-kind');k.value='sit-breathe';k.dispatchEvent(new Event('change'));const p=document.querySelector('#unified-phase');p.value='.5';p.dispatchEvent(new Event('input'));})()");
+      check('FMC unified scene owns independent time axes',await evaluate("document.querySelector('#body-play').disabled&&document.querySelector('#gesture-play').disabled&&document.querySelector('#unified-phase').value==='0.5'"),null);
+      await click('#unified-stop');
+      check('FMC unified stop restores independent time axes',await evaluate("!document.querySelector('#body-play').disabled&&!document.querySelector('#gesture-play').disabled"),null);
+      await waitFor(async()=>await evaluate("!document.querySelector('[data-channel=\\\"R26H_posX_shoulder.x\\\"]').disabled"),'FMC gesture fade releases arm',5000);
+      check('FMC gesture stop restores manual arm',await evaluate("!document.querySelector('[data-channel=\"R26H_posX_shoulder.x\"]').disabled&&Number(document.querySelector('[data-channel=\"R26H_posX_shoulder.x\"]').value)===12&&Number(document.querySelector('[data-channel=\"face.jaw\"]').value)===.5"),null);
+    }
+    await screenshot('fmc-'+profileName);
+    report.fmcPrivateProfiles.push({profile:profileName,status:'pass'});
+  }
+  await cdp('Page.navigate',{url:url+'fmc152.html'});
+  await waitFor(async()=>{try{return await evaluate("document.querySelector('#protocol')?.dataset.ready==='true'&&!!document.querySelector('#stage canvas')");}catch{return false;}},'FMC154 protocol handshake and canvas');
+  check('FMC154 commands gated before verified model',await evaluate("document.querySelector('#state').dataset.ready==='false'&&[...document.querySelectorAll('#commands button')].every(b=>b.disabled)&&document.querySelector('#reset').disabled"),null);
+  await click('#pause');check('FMC154 pause roundtrip',await evaluate("document.querySelector('#state').dataset.paused==='true'&&Number(document.querySelector('#protocol').dataset.sequence)>0"),null);
+  await click('#resume');check('FMC154 resume roundtrip',await evaluate("document.querySelector('#state').dataset.paused==='false'"),null);
+  await click('#auto');check('FMC154 autonomy roundtrip',await evaluate("document.querySelector('#state').dataset.autonomous==='false'&&!document.querySelector('#auto').checked"),null);
+  await evaluate("(()=>{const d=new DataTransfer();d.items.add(new File([new Uint8Array(24)],'invalid.glb'));const i=document.querySelector('#file');i.files=d.files;i.dispatchEvent(new Event('change'));})()");
+  await waitFor(async()=>await evaluate("document.querySelector('#status').textContent.includes('加载失败')&&document.querySelector('#state').dataset.loading==='false'"),'FMC154 invalid local asset rejected');
+  check('FMC154 rejection preserves empty revision',await evaluate("document.querySelector('#state').dataset.ready==='false'&&document.querySelector('#state').dataset.revision==='0'"),null);
+  report.fmc154Private= 'skipped: FMC144_GLB not supplied';
+  if(process.env.FMC144_GLB){
+    await access(resolve(process.env.FMC144_GLB));await cdp('DOM.enable');
+    const dom=await cdp('DOM.getDocument');const input=await cdp('DOM.querySelector',{nodeId:dom.root.nodeId,selector:'#file'});
+    await cdp('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[resolve(process.env.FMC144_GLB)]});
+    await waitFor(async()=>await evaluate("document.querySelector('#state').dataset.ready==='true'&&document.querySelector('#state').dataset.revision==='1'"),'FMC154 exact private model',120000);
+    await advancing('FMC154 real model renders');
+    await click('[data-event=tap]');await waitFor(async()=>await evaluate("document.querySelector('#state').textContent.includes('greet')"),'FMC154 greeting through protocol');
+    await click('#reset');check('FMC154 reset through protocol',await evaluate("document.querySelector('#state').textContent.includes('idle')"),null);
+    report.fmc154Private='pass';await screenshot('fmc154-private');
+  }
+  await click('#dispose');check('FMC154 dispose event and close',await evaluate("document.querySelector('#state').dataset.disposed==='true'&&document.querySelector('#protocol').dataset.ready==='false'&&!document.querySelector('#stage canvas')"),null);
+  await stopped('FMC154 disposed frame callbacks');
   assert.deepEqual(report.errors,[],'uncaught browser errors');
   report.success=true;
 }catch(e){

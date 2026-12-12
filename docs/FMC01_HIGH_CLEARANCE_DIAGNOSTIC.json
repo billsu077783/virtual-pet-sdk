@@ -1,0 +1,122 @@
+{
+  "status": "diagnostic-only; not runtime-admitted",
+  "assetSha256": "6feebf06000a13724a2827511884b00ced5bbb17a03b072fbbc30b8bfa623d5d",
+  "scope": "Blender BVHTree overlap on CPU-evaluated position-only geometry, selected majority-weight triangles. Not full mesh collision, continuous clearance, or safety certification.",
+  "regionTriangles": {
+    "head": 21035,
+    "posXForearmHand": 27493,
+    "negXForearmHand": 27120
+  },
+  "samples": {
+    "fixedBilateral": 29,
+    "alternateEndpoints": 18,
+    "unilateralPaths": 36,
+    "previousFunctionalPaths": 48,
+    "total": 131,
+    "newDegenerate": 0
+  },
+  "bilateral": {
+    "baselineOverlap": [
+      652,
+      606
+    ],
+    "admit": false
+  },
+  "unilateral": {
+    "targetPosX": [
+      0.4,
+      0.065,
+      0.52
+    ],
+    "targetNegX": [
+      -0.4,
+      0.065,
+      0.52
+    ],
+    "headRollDeg": {
+      "posX": 30,
+      "negX": -30
+    },
+    "posXLocalRotations": {
+      "R26H_posX_shoulder": [
+        -0.2383084091152233,
+        -0.13991809199002367,
+        0.45133864667420454,
+        0.8484842106351422
+      ],
+      "R26H_posX_elbow": [
+        -0.3918326524464642,
+        -0.1692785656195939,
+        0.16981626216428863,
+        0.888242296225017
+      ],
+      "R26H_posX_wrist": [
+        0.020657151751203102,
+        0.39756941436829796,
+        -0.10900691053318934,
+        0.9108399070618205
+      ]
+    },
+    "negXLocalRotations": {
+      "R26H_negX_shoulder": [
+        -0.2383084091152233,
+        0.13991809199002367,
+        -0.45133864667420454,
+        0.8484842106351422
+      ],
+      "R26H_negX_elbow": [
+        -0.3918326524464642,
+        0.1692785656195939,
+        -0.16981626216428863,
+        0.888242296225017
+      ],
+      "R26H_negX_wrist": [
+        0.020657151751203102,
+        -0.39756941436829796,
+        0.10900691053318934,
+        0.9108399070618205
+      ]
+    },
+    "quaternionOrder": "xyzw",
+    "inactiveArm": "contract Idle",
+    "phases": [
+      0,
+      0.125,
+      0.25,
+      0.375,
+      0.5,
+      0.625,
+      0.75,
+      0.875,
+      1
+    ],
+    "timing": [
+      "simultaneous smoothstep head roll and shortest quaternion interpolation",
+      "head first half; arm second half; smoothstep each"
+    ],
+    "overlapAll36": 0,
+    "endpointExtremeEdges": [
+      3466,
+      3242
+    ],
+    "admit": false
+  },
+  "functional": {
+    "forward": {
+      "approach": 7,
+      "turn": 9,
+      "overlap": 0
+    },
+    "side": {
+      "approach": 7,
+      "turn": 9,
+      "overlap": 0
+    },
+    "belly": {
+      "approach": 7,
+      "turn": 9,
+      "overlap": 0
+    }
+  },
+  "safeRange": null
+}

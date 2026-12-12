@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "sourceHash": "8c346f86084de9fbd60ec9a480dbd82d303f6d015447457b28af781a6c1ceae2",
+  "v2Hash": "080a4facc7569804fac239a299a40a0cfd7f6e479aa328f299fd3e3ea0b72449",
+  "v2VisualAcceptance": "User confirmed ±15° yaw and ±10° roll no visible problems; not extreme-range acceptance.",
+  "asset": {
+    "sha256": "c11ee6f483b267aa356d87212844b93b3fb78dc93a8afc471557c2a87cc96a88",
+    "bytes": 8718016,
+    "joints": 5,
+    "clips": 16,
+    "triangles": 39998,
+    "vertices": 30835,
+    "restIdentityVerified": true,
+    "originalBinaryUnchanged": true
+  },
+  "edgesCompared": 69855,
+  "weightMethod": "weighted graph harmonic scalar with hard head/lower/tail boundaries, two adjacent influences",
+  "fixedFootRegionVertices": 1273,
+  "fixedTailRegionVertices": 2502,
+  "poseSummary": [
+    {
+      "axis": "yaw",
+      "deg": -90,
+      "v2EdgesOver20": 3141,
+      "v3EdgesOver20": 461,
+      "maxV2Rounded": 6.08,
+      "maxV3Rounded": 4.265
+    },
+    {
+      "axis": "yaw",
+      "deg": -60,
+      "v2EdgesOver20": 2477,
+      "v3EdgesOver20": 275,
+      "maxV2Rounded": 4.293,
+      "maxV3Rounded": 3.2
+    },
+    {
+      "axis": "yaw",
+      "deg": -30,
+      "v2EdgesOver20": 892,
+      "v3EdgesOver20": 125,
+      "maxV2Rounded": 2.524,
+      "maxV3Rounded": 2.06
+    },
+    {
+      "axis": "yaw",
+      "deg": -15,
+      "v2EdgesOver20": 16,
+      "v3EdgesOver20": 29,
+      "maxV2Rounded": 1.674,
+      "maxV3Rounded": 1.497
+    },
+    {
+      "axis": "yaw",
+      "deg": 15,
+      "v2EdgesOver20": 13,
+      "v3EdgesOver20": 22,
+      "maxV2Rounded": 1.674,
+      "maxV3Rounded": 1.471
+    },
+    {
+      "axis": "yaw",
+      "deg": 30,
+      "v2EdgesOver20": 875,
+      "v3EdgesOver20": 122,
+      "maxV2Rounded": 2.602,
+      "maxV3Rounded": 1.938
+    },
+    {
+      "axis": "yaw",
+      "deg": 60,
+      "v2EdgesOver20": 2496,
+      "v3EdgesOver20": 275,
+      "maxV2Rounded": 4.586,
+      "maxV3Rounded": 2.83
+    },
+    {
+      "axis": "yaw",
+      "deg": 90,
+      "v2EdgesOver20": 3111,
+      "v3EdgesOver20": 470,
+      "maxV2Rounded": 6.321,
+      "maxV3Rounded": 3.631
+    },
+    {
+      "axis": "roll",
+      "deg": -45,
+      "v2EdgesOver20": 1349,
+      "v3EdgesOver20": 70,
+      "maxV2Rounded": 1.989,
+      "maxV3Rounded": 1.985
+    },
+    {
+      "axis": "roll",
+      "deg": -10,
+      "v2EdgesOver20": 6,
+      "v3EdgesOver20": 0,
+      "maxV2Rounded": 1.22,
+      "maxV3Rounded": 1.116
+    },
+    {
+      "axis": "roll",
+      "deg": 10,
+      "v2EdgesOver20": 9,
+      "v3EdgesOver20": 0,
+      "maxV2Rounded": 1.214,
+      "maxV3Rounded": 1.13
+    },
+    {
+      "axis": "roll",
+      "deg": 45,
+      "v2EdgesOver20": 1290,
+      "v3EdgesOver20": 72,
+      "maxV2Rounded": 1.956,
+      "maxV3Rounded": 1.983
+    },
+    {
+      "axis": "pitch",
+      "deg": -45,
+      "v2EdgesOver20": 1169,
+      "v3EdgesOver20": 80,
+      "maxV2Rounded": 2.5,
+      "maxV3Rounded": 1.744
+    },
+    {
+      "axis": "pitch",
+      "deg": 30,
+      "v2EdgesOver20": 647,
+      "v3EdgesOver20": 26,
+      "maxV2Rounded": 3.232,
+      "maxV3Rounded": 1.721
+    }
+  ],
+  "rootAssist": {
+    "totalYaw": 90,
+    "pelvisYaw": 60,
+    "headRelativeYaw": 30,
+    "worstEdgesOver20": 125,
+    "footDisplacementRounded": 0.696,
+    "tailDisplacementRounded": 1.148,
+    "steppingIK": false
+  },
+  "runtime": "Python NumPy 2.3.5 SciPy 1.17.0; two runs byte-identical on same environment",
+  "status": "visual_accepted_coupled_torso_baseline_not_full_rig",
+  "limitations": [
+    "User reviewed all 16 clips visually; no exhaustive self-intersection, skin normal or combined-axis verification",
+    "Small yaw numerical threshold regression retained as a metric, visually accepted; V2 retained as historical reference",
+    "Root assist has no stepping IK; visual deformation acceptance is not foot-contact acceptance",
+    "No independent limb/tail joints, foot IK, corrective morph, retopo, bake, or .blend"
+  ],
+  "visualAcceptance": {
+    "date": "2026-12-07",
+    "clipsReviewed": 16,
+    "userFeedback": "刚验证了16段动画，形变大大减少，几乎可以忽略",
+    "result": "pass_for_observed_deformation",
+    "scope": "V3 existing single-axis and root-assist diagnostic clips; not acceptance of stepping IK, combined axes, self-intersection, full rig, or release asset",
+    "engineeringPrecheck": "https://github.com/billsu077783/virtual-pet-sdk/actions/runs/47792783201",
+    "next": "Preserve original five-joint weight and motion regression reference; extend independent limb and tail chains and foot contact constraints in separate candidate."
+  }
+}

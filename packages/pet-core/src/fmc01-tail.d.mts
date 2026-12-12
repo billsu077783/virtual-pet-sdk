@@ -1,0 +1,18 @@
+import type {resolvePose} from './fmc01-contract.mjs';
+type Asset={sha256:string;bytes:number};
+type Quaternion=[number,number,number,number];
+type TailJoint='tail_base'|'tail_mid'|'tail_bend'|'tail_tip';
+type TailChannel=`${TailJoint}.${'x'|'y'|'z'}`;
+type TailRotations=Record<TailJoint,Quaternion>;
+type TailAngles=Partial<Record<TailChannel,number>>;
+type TailSample={controls:Record<TailChannel,number>;rotations:TailRotations};
+type TailMotion='wag'|'lift'|'side-curl'|'vertical-curl'|'s-curve'|'tip-flick';
+export const TAIL_ASSET:Readonly<Asset>;
+export const TAIL_JOINTS:readonly TailJoint[];
+export const TAIL_CHANNELS:readonly TailChannel[];
+export const TAIL_MOTIONS:readonly TailMotion[];
+export function sampleTailPose(options:{asset:Asset;angles?:TailAngles}):TailSample;
+export function sampleTailSweep(options:{asset:Asset;channel:TailChannel;phase:number;amplitude?:number}):TailSample;
+export function sampleTailMotion(options:{asset:Asset;id:TailMotion;phase:number;intensity?:number;side?:'posX'|'negX'}):TailSample;
+export function composeTailPose<P extends ReturnType<typeof resolvePose>>(base:P,rotations:TailRotations,options:{asset:Asset;weight?:number;mode?:'replace'|'offset'}):P;
+export function createTailPlayer(options:{asset:Asset;transitionSeconds?:number}):{set(angles:TailAngles):void;stop():void;clear():void;advance(dt:number):void;frame():TailRotations;apply<P extends ReturnType<typeof resolvePose>>(base:P):P;pause():void;resume():void;state():{active:boolean;paused:boolean;stopping:boolean}};

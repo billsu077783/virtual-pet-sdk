@@ -6,3 +6,13 @@ coverage/
 .env
 .env.*
 !.env.example
+
+.local/
+*.glb
+
+.gradle/
+examples/native-android/app/build/
+examples/native-android/local.properties
+
+examples/native-ios/*.xcodeproj/
+examples/native-ios/DerivedData/

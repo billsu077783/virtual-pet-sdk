@@ -1,0 +1,467 @@
+{
+  "private_storage": "ChatGPT file library, never public GitHub",
+  "archive": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-checkpoint-20261209.zip",
+    "bytes": 181118667,
+    "sha256": "72b3749d56440ac1708f24b697d5af16beb6bb456d2705b16dd53cba2bbaa506"
+  },
+  "inputs": [
+    {
+      "name": "blender-4.5.17-linux-x64.tar.xz",
+      "bytes": 377826816,
+      "sha256": "b7d09d1aa7c346fed1e56390e815dbf1589d47324734fbad9e2007fe75ca0b8d",
+      "role": "installer; existing Library upload"
+    },
+    {
+      "name": "jade-dragon-01-restored-jump.glb",
+      "bytes": 25559252,
+      "sha256": "b220e9909238512a6cf5c32f61ccf48400c1694c74719b88091a48cd4864b408",
+      "role": "unchanged runtime baseline / 81 clips"
+    },
+    {
+      "name": "HKVklrxI6Q5m3WQ_esqR6_model.glb",
+      "bytes": 43672312,
+      "sha256": "86fc3158a92628937167e7f514132ac3ffa000f5c8c48c92ea7481560ed23cb0",
+      "role": "new master"
+    },
+    {
+      "name": "jade-dragon-import-check.blend",
+      "bytes": 49406628,
+      "sha256": "168e3666d8a09677600c44ef9ba0cbbed0c113a3fac34590c764c337ebda9714",
+      "role": "older import smoke project"
+    }
+  ],
+  "checkpoint_assets": [
+    {
+      "name": "jade-dragon-r26h-local-tight.glb",
+      "sha256": "a9ada2e06458d4d02f7539bec819322828d86687cfc7741e3a85f3b1e326d645",
+      "bytes": 42593736,
+      "role": "user-approved B geometry, not runtime"
+    },
+    {
+      "name": "jade-dragon-r26h-b-material-v2.glb",
+      "sha256": "f2c65af046ad4855afca6676927d92c88d5026cf914dda22995c3d3312717f01",
+      "bytes": 51944856,
+      "role": "B geometry with V2 material; seam not accepted"
+    },
+    {
+      "name": "jade-dragon-r26h-b-integrated-diagnostic.glb",
+      "sha256": "4092e85aba31526544a88ded43e38538729b40fe287272d9cfe3e79d98f9fad0",
+      "bytes": 56183940,
+      "role": "five-stage attempt, rejected"
+    },
+    {
+      "name": "jade-dragon-r26h-blender-projection-diagnostic.glb",
+      "sha256": "9a00d214a56f28f3294a6a09e995051b81216c83eebf0d8147bed8b8e8081081",
+      "bytes": 56748204,
+      "role": "Blender projection experiment, rejected"
+    },
+    {
+      "name": "r26h-blender-diagnostic.blend",
+      "sha256": "a067142531e4f4f42e3b154bb33aa59c296723a25533d4524b6500fc4a0dc760",
+      "bytes": 90886412,
+      "role": "editable packed static diagnostic; NLA muted, not production"
+    }
+  ],
+  "latest_diagnostic_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-torso-checkpoint.zip",
+    "bytes": 212003566,
+    "sha256": "1e412e7b1d7ca7ec8d977e90cfe0c7579f6f9a9bd42387a3f2a5a03297c845fe",
+    "status": "static gate NOT PASSED; keep B direction and original runtime",
+    "assets": [
+      {
+        "name": "jade-dragon-r26h-torso-envelope-diagnostic.glb",
+        "bytes": 62310116,
+        "sha256": "36eac9d8a720d07abea5a9352930e15a0a4e708fa6211210e9283f89fba052c6",
+        "role": "next geometry diagnostic reference, not approved"
+      },
+      {
+        "name": "jade-dragon-r26h-torso-baked-diagnostic.glb",
+        "bytes": 65309396,
+        "sha256": "4d0efe456e568edce69b3918578316b6078b941437fcb708bca4c740cf7a7af3",
+        "role": "relief and bake trial; rejected"
+      },
+      {
+        "name": "r26h-torso-envelope-diagnostic.blend",
+        "bytes": 88358063,
+        "sha256": "5d5ab218201c5ce2b4bb53988ad730e176ae03185482a8578f7f2ce030f09c78",
+        "role": "editable static geometry diagnostic"
+      },
+      {
+        "name": "r26h-torso-baked-diagnostic.blend",
+        "bytes": 90837629,
+        "sha256": "69f0241a144168cbc5ecdb10e02f023a0e7ea224feb6f22a14b261150322fb42",
+        "role": "editable rejected bake trial"
+      }
+    ]
+  },
+  "scale_diagnostic_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-scale-checkpoint.zip",
+    "bytes": 167621992,
+    "sha256": "541727b4ed574bdeb02e2f83689eedd7fa59e23ef9b1d7a022c8855e74856cbf",
+    "status": "not accepted; no runtime change; use envelope geometry baseline",
+    "assets": [
+      {
+        "name": "jade-dragon-r26h-scale-chart-diagnostic.glb",
+        "bytes": 64804052,
+        "sha256": "275b561266f175dc617c968c6fbe8f66ab7253268c0a1b3050ec1fd01a5080b6"
+      },
+      {
+        "name": "jade-dragon-r26h-scale-guard-diagnostic.glb",
+        "bytes": 64783304,
+        "sha256": "8009bce1cede3feeb11e8fa193b829e8c310b059f981010b291e68eb241643ed"
+      },
+      {
+        "name": "r26h-scale-guard-diagnostic.blend",
+        "bytes": 93192450,
+        "sha256": "24c3f5b78b532053d81a7e2688d114e71229e311d05eeb43fdce691e5eecc988"
+      }
+    ]
+  },
+  "relief_diagnostic_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-relief-checkpoint.zip",
+    "bytes": 91301461,
+    "sha256": "243d62dd1c0cadb5451b5378b26704dab9b95a69d1eab0b800ca9252ac90d8d0",
+    "status": "not accepted; static visual gate not passed; no runtime change",
+    "assets": [
+      {
+        "name": "r26h-relief-rebaked-diagnostic.glb",
+        "bytes": 71484312,
+        "sha256": "62eaf6e4fbad9bd863c3328a1451a04ce2e421f49be93fe5e3056f3a0e220bbb"
+      },
+      {
+        "name": "r26h-relief-rebaked-diagnostic.blend",
+        "bytes": 93253614,
+        "sha256": "c316b87e061856e4bb815d3cd8ae432d704f1db8cf4c6a1537e605869304055e"
+      }
+    ]
+  },
+  "source_transfer_diagnostic_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-source-checkpoint.zip",
+    "bytes": 177034597,
+    "sha256": "bbb88aa8d9dc90a77c0b8b0cd873362f8c70eead7f4dc5f87a51404bc4e83081",
+    "status": "not accepted; preserve runtime and B geometry",
+    "source": {
+      "name": "HPeTlipr-IwiNZeoRj65t_model.glb",
+      "sha256": "2f3ee044c81967cfa911f8fe0164c290fe6f207db288efb65dc5821781ad794a",
+      "role": "old frozen high-poly master, real thigh detail source"
+    },
+    "assets": [
+      {
+        "name": "source-transfer-detail.glb",
+        "bytes": 74143928,
+        "sha256": "e08989bc204a4612f31fa00a3e9bf0290dc292a4ac394ba6018a03302da64726"
+      },
+      {
+        "name": "r26h-source-detail-diagnostic.blend",
+        "bytes": 93219392,
+        "sha256": "15f6ce252ff62254d84cac139e3296aa70ebdf24b981882ba196683732b2a746"
+      }
+    ]
+  },
+  "scale_transition_diagnostic_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-scale-transition-checkpoint.zip",
+    "bytes": 94952982,
+    "sha256": "1d5a08415307f5e72c7979b5fffc081c93e2afc2907232fc19c0b851193d2cca",
+    "status": "static art gate not passed; diagnostic only",
+    "assets": [
+      {
+        "name": "transition-rebaked-diagnostic.glb",
+        "bytes": 75671316,
+        "sha256": "8f5abecb9cbb244e545257e23b07e25ec21bfebf9738d99b1782e46ede20f917"
+      },
+      {
+        "name": "transition-rebaked-diagnostic.blend",
+        "bytes": 93510982,
+        "sha256": "2327b60f23bdba1ad6a4cabbddbd70f3f4d2b0f9c1c61f914dceaf76ad261397"
+      }
+    ]
+  },
+  "donor_patch_diagnostic_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-donor-patch-checkpoint.zip",
+    "bytes": 93680812,
+    "sha256": "fa00de75ca99b56c3c95a4aa244f6b33b80bbf3d6d702d4778b8b9e7fb5693a5",
+    "status": "not accepted; diagnostic only; retain prior dual-source baseline",
+    "assets": [
+      {
+        "name": "donor-patch.glb",
+        "bytes": 85146652,
+        "sha256": "d97203aa59b23292039696118fd0b4de50a562fcf3680bbe0ba34583d7bc2174"
+      },
+      {
+        "name": "donor-patch-diagnostic.blend",
+        "bytes": 93413869,
+        "sha256": "509cd94875d3e6f741d04e5a77fc8462fe2e44dcb0fea3c8b34faa5d1de7d8c9"
+      }
+    ]
+  },
+  "sculpt_outline_diagnostic_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-sculpt-outline-checkpoint.zip",
+    "bytes": 98826498,
+    "sha256": "ab2c89385e7bb10f9dbf68aed546a6eb63d2c121e8b96023c3aa99fc8b74fe20",
+    "status": "both rejected; do not promote; retains dual-source baseline",
+    "assets": [
+      {
+        "name": "sculpt-outline.glb",
+        "bytes": 85133552,
+        "sha256": "fc9c457f9b3b9f0c99d15c10abb94e11c7b22ca6236bb40a6648fc43e6d4aee4"
+      },
+      {
+        "name": "sculpt-cell.glb",
+        "bytes": 85263704,
+        "sha256": "d744403054181266ce300ea51b8a5ea262127efb2fcd85ef42d3da822dd08cce"
+      }
+    ]
+  },
+  "static_development_baseline": {
+    "name": "transition-rebaked-diagnostic.glb",
+    "sha256": "8f5abecb9cbb244e545257e23b07e25ec21bfebf9738d99b1782e46ede20f917",
+    "archive": "/Virtual Pet SDK/virtual-pet-r26h-scale-transition-checkpoint.zip",
+    "status": "frozen for rig development under revised desk-pet criterion; not production admission"
+  },
+  "arm_rig_diagnostic_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-rig-checkpoint.zip",
+    "bytes": 89444552,
+    "sha256": "be88b43d0200dbc91946fc32e4de2b22801d979036a4ada02bde2a9a7f648975",
+    "status": "dedicated-arm clearance-adjusted candidate; no runtime admission",
+    "assets": [
+      {
+        "name": "r26h-arm-rig-diagnostic.glb",
+        "bytes": 83456632,
+        "sha256": "ec61ac31fbd56f141ace75b7eb2b74bae1680f0cdbc0f3591faa4689d2ed594e"
+      },
+      {
+        "name": "r26h-arm-rig-diagnostic.blend",
+        "bytes": 94242110,
+        "sha256": "885f70a72ca248b2eb0e6343aee9c1a57ed8013660bf43ba339d49b51a872cc9"
+      }
+    ]
+  },
+  "motion_corrective_diagnostic_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-motion-corrective-checkpoint.zip",
+    "bytes": 137707310,
+    "sha256": "74794e9233dca47485611142a7e13fc8c3f8ba4a21c0784c619fff7fa31a3da1",
+    "status": "diagnostic only; retain V3 rig and restored runtime",
+    "assets": [
+      {
+        "name": "guarded-corrective.glb",
+        "bytes": 100531080,
+        "sha256": "315fe7211db8ba188df13dac82ab6b38ef0b156b7b9ae40f8f87f79dc919af28"
+      },
+      {
+        "name": "guarded-corrective.blend",
+        "bytes": 102125941,
+        "sha256": "a5649a2db2d6016a595c46f1a856dc9ec5a091767ef238e1565752ee8850b6af"
+      },
+      {
+        "name": "swivel-candidate.glb",
+        "bytes": 83464244,
+        "sha256": "eef477a716fe0539c2520206c629b1f72260d68daa57ba7dd9e9c66c26be01bb"
+      }
+    ]
+  },
+  "legacy_retarget_diagnostic_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-legacy-retarget-checkpoint.zip",
+    "bytes": 181482392,
+    "sha256": "b85d18efdeda250dbb29c0627323b1256dd9d5aa96080b3fbaaf2c421a0c3352",
+    "status": "two separate diagnostics, neither admitted; retain V3 rig and original runtime",
+    "assets": [
+      {
+        "name": "guarded-corrective.glb",
+        "bytes": 100539252,
+        "sha256": "5ddbf70730998dfb669a13edf844b67d2579dccb11572dfbe41d86af5c516843"
+      },
+      {
+        "name": "guarded-corrective.blend",
+        "bytes": 102125941,
+        "sha256": "6cecb298a849679c563b4bf66bfd8f1e63f258bca5eedc01c685922f56a43340"
+      },
+      {
+        "name": "legacy-retarget-diagnostic.glb",
+        "bytes": 84038888,
+        "sha256": "9e2e06f9d742ba9cf72c406697626a83db1db5ef738913eee89b239ff53145a3"
+      },
+      {
+        "name": "legacy-review-exact/legacy-retarget.blend",
+        "bytes": 102780470,
+        "sha256": "d426e191632de532d6287425a3e788a466e80095508fcdac01d0ee03bf98e4ff"
+      }
+    ]
+  },
+  "r26h_08abc_diagnostic_checkpoints": {
+    "status": "08A/B implemented, 08C sampled regression executed, acceptance NOT PASSED; no runtime replacement",
+    "archives": [
+      {
+        "path": "/Virtual Pet SDK/virtual-pet-r26h-08abc-first-pass.zip",
+        "bytes": 96077092,
+        "sha256": "1e3d67abe5ad765a232af4c1327984e432565010d308b93c535817fcd90ab8d4",
+        "candidate_sha256": "c0066a460f0899fb4fd6484fb1e4216d8e95d81101e887e7ba74f4f9464a6c3d"
+      },
+      {
+        "path": "/Virtual Pet SDK/virtual-pet-r26h-08abc-body-only.zip",
+        "bytes": 99677487,
+        "sha256": "3885b502b05541eacc76a8c050b2a54131a323ee812a012813843ddff56471b8",
+        "assets": [
+          {
+            "name": "body-only/08A-weight-diagnostic.glb",
+            "bytes": 99672040,
+            "sha256": "41db35f0ee8ec899c5c20e18bf5278d16ea92b7d18bb996675e94e66e7ba3705"
+          },
+          {
+            "name": "body-only/08AB-ik-diagnostic.glb",
+            "bytes": 99724292,
+            "sha256": "2eace49f57e9b369e662d5a5eb7e8195ad06c4ec9564870561bf0663fc56ab7d"
+          }
+        ]
+      },
+      {
+        "path": "/Virtual Pet SDK/virtual-pet-r26h-08abc-final-audit.zip",
+        "bytes": 10599,
+        "sha256": "a49025e3c9aa071703e1aa421969dcb0e993495543c7b365487b0c94a1ea38b3",
+        "contains": "117 actual final BVH counts, pose map, summary, reproduction scripts and observed numerical summaries"
+      }
+    ]
+  },
+  "r26h_08abc_contact_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-08abc-contact-checkpoint.zip",
+    "bytes": 199242093,
+    "sha256": "3070cc185075c3abf9498e9d746268706fc0707d55a265da7dfccc853fcfc30b",
+    "status": "diagnostic; NOT PASSED; no runtime admission",
+    "assets": [
+      {
+        "name": "08A-weight-diagnostic.glb",
+        "bytes": 107435524,
+        "sha256": "22342c4d90965002587cdb64a114f4898a675547a28f48a75e27ab3022f6f914"
+      },
+      {
+        "name": "08AB-ik-diagnostic.glb",
+        "bytes": 107487780,
+        "sha256": "66cec9bf0b63b3f5a64483dd53a3675e35413c1d1c51e18e4e45f56bd546c8d6"
+      },
+      {
+        "name": "clearance-diagnostic.glb",
+        "bytes": 107580412,
+        "sha256": "12ed8798d7941c5a3e4c027829df105ffe4c7d9376ba00ddb792ff9b4aa87c01"
+      },
+      {
+        "name": "review/clearance-diagnostic.blend",
+        "bytes": 105049526,
+        "sha256": "f3e0f4906fca77d9347365a4da52540b1596b4aa626ecbb72a576244f2211746"
+      }
+    ]
+  },
+  "r26h_08abc_visual_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-08abc-visual-checkpoint.zip",
+    "bytes": 114436922,
+    "sha256": "265549683645ebb2732df885f53e0b6f178df9e2292e8cecc1dd591db6206cb3",
+    "status": "diagnostic; face component sampled parity passed; integrated dynamic gate not passed",
+    "assets": [
+      {
+        "name": "08A-weight-diagnostic.glb",
+        "bytes": 115291656,
+        "sha256": "d2167b080dae06c200f37eb412271a793825d29812596f91a4d3391f91d5fbff"
+      },
+      {
+        "name": "08AB-ik-diagnostic.glb",
+        "bytes": 115343912,
+        "sha256": "f4412d364e22e115e5819cd1aafa9325c6dfba1cde0087ed9355d89616dcb0bf"
+      }
+    ]
+  },
+  "r26h_08abc_pose_local_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-08abc-pose-local-checkpoint.zip",
+    "bytes": 55499482,
+    "sha256": "302230aaae4d4a71d835b3ce8b4c405480b2e16180525c154a44ead1e4f5cd95",
+    "status": "diagnostic only; not accepted",
+    "assets": [
+      {
+        "name": "guarded-local-pose.glb",
+        "bytes": 144375612,
+        "sha256": "7a2257604687aac6dc4112b1708d9d8fd6d285a9acdd4b22fa6bf877ddb8080b"
+      }
+    ]
+  },
+  "r26h_intent_motion_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-intent-motion-checkpoint.zip",
+    "bytes": 54269035,
+    "sha256": "8aba6bb8264ae6ad5879a8bc3f4bb70c80644d8a66ef6376da2911ade9af289b",
+    "status": "preferred diagnostic for locomotion/jump; 08ABC not yet accepted",
+    "assets": [
+      {
+        "name": "08AB-ik-diagnostic.glb",
+        "bytes": 115734784,
+        "sha256": "904fa84d852c631a3f8d1a516d62b4d3cdaf20a476ba935c3ab07adec4b44af2"
+      }
+    ]
+  },
+  "r26h_gesture_intent_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-gesture-intent-checkpoint.zip",
+    "bytes": 54063023,
+    "sha256": "1e901156861a05256abb6118a5ffdf0ca6537affe4522f09252faa4be4969ad8",
+    "status": "diagnostic only; 08ABC remains open; keep prior locomotion/jump development baseline",
+    "assets": [
+      {
+        "name": "08AB-ik-diagnostic.glb",
+        "bytes": 115954688,
+        "sha256": "897dd6a7928b9f5e30e9d9ca1e28547f7c63645cd40e4251230d3c4d8a80452d"
+      }
+    ]
+  },
+  "r26h_gesture_select_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-gesture-select-checkpoint.zip",
+    "bytes": 56689646,
+    "sha256": "fb631cd22f66c954f592df6f2300dafddf734d276a2e1bb788e2e362990283d9",
+    "status": "diagnostic only; 08ABC remains open",
+    "assets": [
+      {
+        "name": "08AB-ik-diagnostic.glb",
+        "bytes": 115984204,
+        "sha256": "593a714868226f9513419e91d9dc9f054d91925fdecf4aceb787401a46c99d2e"
+      }
+    ]
+  },
+  "r26h_transition_intent_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-transition-intent-checkpoint.zip",
+    "bytes": 109516924,
+    "sha256": "5c7c0ef353e21cd2a1a7a6c8c220ada65ab5608c9bde0c05d1601894bf0174e4",
+    "status": "both diagnostic, not accepted; preserve previous development and production baselines",
+    "assets": [
+      {
+        "name": "A/08AB-ik-diagnostic.glb",
+        "bytes": 116237244,
+        "sha256": "36608f43ac4b3c3b1abc9f1cc524d907aad75cc5dbc35369da39eca7f4ab8065"
+      },
+      {
+        "name": "B/08AB-ik-diagnostic.glb",
+        "bytes": 116237244,
+        "sha256": "aac71cc4184e36f6c289d5191515f18b8dafe5430689f1564cd3f86e75b90224"
+      }
+    ]
+  },
+  "r26h_pose_library_checkpoint": {
+    "path": "/Virtual Pet SDK/virtual-pet-r26h-pose-library-checkpoint.zip",
+    "bytes": 55183731,
+    "sha256": "ebd742de28f5e27bec67fc631d912e9631b1ffeb0243450c973b06510677bdc2",
+    "status": "development pose library only; not production admission",
+    "assets": [
+      {
+        "name": "composition/pose-probes.glb",
+        "bytes": 116121552,
+        "sha256": "e973ad9145d9127efed1af2a0da8232cd407b4621bf7325740eaf33e73a40703"
+      },
+      {
+        "name": "pose-bank-verified.json",
+        "role": "six-joint quaternion pose definitions, phase sequences, measured travel and sampled risk classifications"
+      }
+    ],
+    "base_sha256": "593a714868226f9513419e91d9dc9f054d91925fdecf4aceb787401a46c99d2e"
+  },
+  "fmc144_representative_diagnostic": {
+    "name": "FMC144-representative-runtime.glb",
+    "bytes": 36344340,
+    "sha256": "9594e7441cbb18b3009eb3f887cec020e205f3d991436d811ecb09ade4ccaf16",
+    "sourceSHA256": "c27d6d46f5690b171ec4af04b639df9f62711b29869620420541ce9b4bda3c91",
+    "clips": 40,
+    "role": "private representative runtime diagnostic; original 105 clip assets retained; not production admitted"
+  }
+}

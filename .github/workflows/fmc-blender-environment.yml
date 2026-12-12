@@ -1,0 +1,47 @@
+name: FMC Blender environment
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/fmc-blender-environment.yml'
+      - 'tools/assets/fmc-restore-blender.sh'
+      - 'tools/assets/fmc-blender-preflight.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  blender:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore exact-version archive cache
+        id: archive-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/virtual-pet/blender
+          key: fmc-blender-linux-x64-4.5.17-377826816-v1
+      - name: Restore and verify Blender
+        shell: bash
+        run: |
+          bash -n tools/assets/fmc-restore-blender.sh
+          if [[ "${{ steps.archive-cache.outputs.cache-hit }}" == "true" ]]; then
+            if ! blender=$(FMC_BLENDER_OFFLINE=1 bash tools/assets/fmc-restore-blender.sh); then
+              echo 'Cached archive or smoke invalid; trying official download'
+              blender=$(bash tools/assets/fmc-restore-blender.sh)
+            fi
+          else
+            blender=$(bash tools/assets/fmc-restore-blender.sh)
+          fi
+          python3 tools/assets/fmc-blender-preflight.py --binary "$blender" --version 4.5.17 | tee blender-readiness.json
+      - name: Save verified archive cache
+        if: steps.archive-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/virtual-pet/blender
+          key: fmc-blender-linux-x64-4.5.17-377826816-v1
+      - name: Preserve readiness report
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmc-blender-readiness
+          path: blender-readiness.json
+          if-no-files-found: error

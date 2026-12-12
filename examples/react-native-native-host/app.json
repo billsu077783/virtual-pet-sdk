@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Virtual Pet Native RN",
+    "slug": "virtual-pet-native-rn",
+    "version": "0.0.1",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.virtualpet.nativeviewdemo"
+    },
+    "ios": {
+      "bundleIdentifier": "com.virtualpet.nativeviewdemo"
+    }
+  }
+}

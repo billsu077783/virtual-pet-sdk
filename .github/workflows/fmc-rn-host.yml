@@ -1,0 +1,23 @@
+name: Legacy WebView diagnostic - FMC React Native host export
+# Historical WebView diagnostic only; disabled for normal PR development.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  expo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm ci --no-audit --no-fund && npm run build
+      - run: node tools/react-native/prepare-demo.mjs .local/rn-demo --no-model
+      - working-directory: .local/rn-demo
+        run: npm install --no-audit --no-fund
+      - working-directory: .local/rn-demo
+        run: npm run export:web
+      - working-directory: .local/rn-demo
+        run: npm run export:android

@@ -1,0 +1,29 @@
+{
+  "status": "diagnostic-only; no production admission",
+  "sourceBlendSha256": "e7c3033cda92606247689083576dc48fa6c89d8208c52bd0f4a236653adce338",
+  "target": "FMC01_REACH_TARGET_DIAGNOSTIC.json",
+  "interpolation": "shortest quaternion slerp",
+  "localPostRotation": {
+    "joints": [
+      "R26H_posX_shoulder",
+      "R26H_negX_shoulder"
+    ],
+    "axis": [
+      1,
+      0,
+      0
+    ],
+    "amplitudeDegrees": 20,
+    "envelope": "sin(pi*t)",
+    "phase": [
+      0,
+      1
+    ]
+  },
+  "psd": "opt-in diagnostic driver",
+  "samples": 17,
+  "peakBVH": 97,
+  "sumBVH": 1293,
+  "extremeEdgeSum": 12786,
+  "admit": false
+}

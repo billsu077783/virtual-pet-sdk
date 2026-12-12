@@ -1,4 +1,4 @@
-# 跨平台嵌入契约（设计，适配器尚未实现）
+# 跨平台嵌入契约（原生路线）
 
 核心语言不限；下表是当前 Web 原型的候选接入方式，不是最终绑定方案。Native 可采用 C ABI/FFI、原生视图或纹理桥接；Web 可采用 JS 包装 WASM 或其他可行运行时。无需所有平台使用同一二进制；统一控制语义与资源版本。技术选型及实际可嵌入性验证见 TECHNOLOGY_SELECTION.md。
 
@@ -6,11 +6,11 @@
 |---|---|---|
 | 浏览器 | DOM 容器 / JS SDK | WebGL2、resize、透明、命中 |
 | Flutter Web | HtmlElementView + JS interop | platform view 合成、层级、销毁 |
-| Flutter iOS/Android | webview_flutter + 本地打包资源 | WKWebView/Android WebView、离线加载、透明、生命周期 |
+| Flutter iOS/Android | Native Texture / Platform View | 原生GPU、离线、透明、生命周期 |
 | RN Web | React DOM wrapper | mount/unmount、输入、SSR 时仅客户端加载 |
-| RN iOS/Android | react-native-webview + 本地资源 | 同上，验证双向通信 |
+| RN iOS/Android | Native View / Fabric component | 同上，原生状态与事件 |
 
-若选择 WebView，资源必须随 App 打包；不要假定 file:// 子资源或 ES module 在所有宿主可加载。按平台使用受控本地 origin/asset handler 或打包成适用脚本，离线真机测试。限制导航、禁止非必要外部 URL、远程脚本与任意 JS 执行。不要暴露高权限 native bridge。Vite Lab 的产物不是已完成的移动端嵌入包。
+移动端禁止 WebView。原生资源随 App 打包，原生后端管理渲染线程及 GPU 资源；直接类型化接口优先。Vite Lab 不作为移动端正式运行包。FMC156/157 下列历史记录仅供诊断，不再是交付路径。
 
 ## 计划公共语义与消息协议 v1
 
@@ -42,3 +42,27 @@ JSON 对象，`version:1`、`id` 请求关联、`type` 为 command/result/event�
 - https://github.com/react-native-webview/react-native-webview
 
 M0 验收需记录实际 OS、设备、WebView/浏览器版本和宿主框架版本。
+
+## FMC152 已实现的实验宿主本地契约
+`createFmcHost({createPlayer:createFmcThreePlayer})` / `load(bytes,{assetProfile:'fmc144'})` / `dispatch(event)` / `tick(monotonicMs)` / `getState()` / `subscribe(fn)` / `setVisible` / `setAutonomous` / `pause` / `resume` / `reset` / `dispose`。低频状态事件可序列化，getScene 和 frame 仅本地渲染，不逐帧跨桥。宿主提供可信资产工厂、命中及渲染、生命周期调度；文件读取由宿主负责。加载失败保留当前、成功替换旧实例、过期实例释放。Web 示例 fmc152.html 仅待验证候选；Flutter/RN 包装及实际 version/id 白名单消息传输尚未实现，不冻结技术选型。详见 FMC152_HOST_SESSION.md。
+
+## FMC153 experimental transport implementation
+`createFmcTransport` provides ordered local JSON v1 hello/getState/dispatch/lifecycle commands over FMC152. IDs are strictly increasing req-N; unsolicited events use id:null and sequence. Resource loading and frame rendering remain local; no URL/script/scene bridge. See [protocol and limits](FMC153_TRANSPORT.md). Actual native channel and device verification pending.
+
+## FMC154 local Web loopback
+Existing fmc152.html demonstrates actual JSON command roundtrip using FMC153, with renderer and resources local. This is an in-process ordered channel, not a native WebView transport. Chromium regression includes optional exact private `FMC144_GLB`. See FMC154_WEB_CHANNEL.md.
+
+## FMC155 asynchronous native-channel primitives
+`createFmcNativeEndpoint` and `createFmcNativeClient` wrap FMC153 with session-correlated envelopes, ordered async requests, bounded queue and fail-closed timeout/response checks. Host platform must bind trusted local origin/instance and own navigation, native callbacks, loading and disposal. No native adapter is shipped yet. See FMC155_NATIVE_CHANNEL.md.
+
+## FMC156 Flutter host candidate
+Generated isolated local runner: Android/iOS WebView loopback, Flutter Web same-origin iframe, shared FMC155 endpoint and Dart client. Fixed offline asset path and exact model hash. Compile-only mode does not contain private assets. See FMC156_FLUTTER_HOST.md. Device acceptance pending.
+
+## FMC157 React Native candidate
+Expo RN mobile/Web candidate using exact FMC155 JS client and FMC156 renderer. Native self-contained local HTML and named WebView channel; Web same-origin iframe. Separate compile-only export CI; physical native file-origin and private model acceptance pending. See FMC157_RN_HOST.md.
+
+## FMC158 native qualification
+Native Android Filament standalone compile probe added, no Flutter/RN native adapter yet. Legacy WebView workflow triggers disabled; see FMC158_NATIVE_PIVOT.md. Native view/texture bridge follows after actual backend qualification.
+
+## FMC159 native iOS candidate
+UIKit MTKView / Filament Metal standalone qualification, same native renderer version and diagnostic GLB as Android. No Flutter/RN native adapter, no WebView, no acceptance until build and device results. See FMC159_IOS_NATIVE.md.

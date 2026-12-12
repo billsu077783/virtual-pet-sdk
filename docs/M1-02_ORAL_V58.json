@@ -1,0 +1,292 @@
+{
+  "sourceVersion": "v5.4",
+  "sourceHash": "638f8c4477f7895ef1fb7f19548c3c71fc00b4e7193ed54db5fe4c7caa79d250",
+  "assetHash": "3363c43dab6b5c569135faba980db01d40be3bf737e73c3a6e7b01c79599ca3e",
+  "bytes": 18004124,
+  "joints": 27,
+  "clips": 45,
+  "addedTriangles": 1440,
+  "parts": [
+    {
+      "name": "upper_tooth_L",
+      "parent": "head_probe",
+      "node": 31,
+      "center": [
+        -0.055,
+        0.034,
+        0.766
+      ],
+      "radii": [
+        0.012,
+        0.018,
+        0.01
+      ],
+      "triangles": 288,
+      "minDoubleArea": 0.000004514069587457925
+    },
+    {
+      "name": "upper_tooth_R",
+      "parent": "head_probe",
+      "node": 32,
+      "center": [
+        0.055,
+        0.034,
+        0.766
+      ],
+      "radii": [
+        0.012,
+        0.018,
+        0.01
+      ],
+      "triangles": 288,
+      "minDoubleArea": 0.000004514069587457925
+    },
+    {
+      "name": "lower_tooth_L",
+      "parent": "jaw_probe",
+      "node": 33,
+      "center": [
+        -0.073,
+        0.055,
+        0.768
+      ],
+      "radii": [
+        0.01,
+        0.01,
+        0.009
+      ],
+      "triangles": 288,
+      "minDoubleArea": 0.0000033318506211799104
+    },
+    {
+      "name": "lower_tooth_R",
+      "parent": "jaw_probe",
+      "node": 34,
+      "center": [
+        0.073,
+        0.055,
+        0.768
+      ],
+      "radii": [
+        0.01,
+        0.01,
+        0.009
+      ],
+      "triangles": 288,
+      "minDoubleArea": 0.0000033318506211799104
+    },
+    {
+      "name": "tongue",
+      "parent": "jaw_probe",
+      "node": 35,
+      "center": [
+        0,
+        0.056,
+        0.76
+      ],
+      "radii": [
+        0.043,
+        0.009,
+        0.025
+      ],
+      "triangles": 288,
+      "minDoubleArea": 0.00003289376400061883
+    }
+  ],
+  "originalAnimationAndMeshDefinitionsIdentical": true,
+  "repeatHashIdentical": true,
+  "projection": {
+    "method": "360x360 CPU depth projection, directly evaluated jaw morph and jaw-only LBS at rest of hierarchy; diagnostic colors; no PBR or animation player",
+    "samples": [
+      {
+        "view": 0,
+        "open": 0,
+        "teeth": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "tongue": 0,
+        "cavity": 3
+      },
+      {
+        "view": 0,
+        "open": 0.25,
+        "teeth": [
+          275,
+          273,
+          44,
+          49
+        ],
+        "tongue": 532,
+        "cavity": 1386
+      },
+      {
+        "view": 0,
+        "open": 0.5,
+        "teeth": [
+          360,
+          367,
+          287,
+          288
+        ],
+        "tongue": 1376,
+        "cavity": 2398
+      },
+      {
+        "view": 0,
+        "open": 0.75,
+        "teeth": [
+          385,
+          391,
+          333,
+          306
+        ],
+        "tongue": 1408,
+        "cavity": 4797
+      },
+      {
+        "view": 0,
+        "open": 1,
+        "teeth": [
+          385,
+          391,
+          278,
+          229
+        ],
+        "tongue": 1454,
+        "cavity": 7405
+      },
+      {
+        "view": -35,
+        "open": 0,
+        "teeth": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "tongue": 0,
+        "cavity": 2
+      },
+      {
+        "view": -35,
+        "open": 0.25,
+        "teeth": [
+          277,
+          198,
+          7,
+          92
+        ],
+        "tongue": 335,
+        "cavity": 1156
+      },
+      {
+        "view": -35,
+        "open": 0.5,
+        "teeth": [
+          420,
+          269,
+          218,
+          278
+        ],
+        "tongue": 1041,
+        "cavity": 1892
+      },
+      {
+        "view": -35,
+        "open": 0.75,
+        "teeth": [
+          427,
+          358,
+          331,
+          209
+        ],
+        "tongue": 1217,
+        "cavity": 3652
+      },
+      {
+        "view": -35,
+        "open": 1,
+        "teeth": [
+          427,
+          398,
+          302,
+          126
+        ],
+        "tongue": 1267,
+        "cavity": 5724
+      },
+      {
+        "view": 35,
+        "open": 0,
+        "teeth": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "tongue": 0,
+        "cavity": 3
+      },
+      {
+        "view": 35,
+        "open": 0.25,
+        "teeth": [
+          220,
+          251,
+          75,
+          4
+        ],
+        "tongue": 307,
+        "cavity": 1241
+      },
+      {
+        "view": 35,
+        "open": 0.5,
+        "teeth": [
+          289,
+          430,
+          290,
+          214
+        ],
+        "tongue": 1005,
+        "cavity": 1953
+      },
+      {
+        "view": 35,
+        "open": 0.75,
+        "teeth": [
+          358,
+          437,
+          256,
+          317
+        ],
+        "tongue": 1217,
+        "cavity": 3685
+      },
+      {
+        "view": 35,
+        "open": 1,
+        "teeth": [
+          398,
+          437,
+          185,
+          264
+        ],
+        "tongue": 1267,
+        "cavity": 5798
+      }
+    ]
+  },
+  "integration": {
+    "v57ExpectedHash": "1d59dd9d26f72805f0939e760bd8bef25ae720a1ce3ca77d3da29842fb66767f",
+    "status": "not_run_binary_unavailable"
+  },
+  "limitations": [
+    "Ellipsoid teeth/tongue are prototype geometry; no tongue articulation or gingiva sculpt.",
+    "No exhaustive collision, actual browser animation, combined eye/face rendering or PBR validation.",
+    "V5.7 GLB binary unavailable; V5.4 oral-only result must not replace V5.7."
+  ]
+}

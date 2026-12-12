@@ -1,0 +1,114 @@
+{
+  "sourceHash": "615f9cada57781e4184c261eb4867677cca313343fb2e3737f11e9d2a8cc15a6",
+  "asset": {
+    "sha256": "c7766915c3bc41d0719ff7f58dec375965d6e7b780e3565ce002ac9a949f4081",
+    "bytes": 10225936,
+    "joints": 19,
+    "clips": 25,
+    "triangles": 39998,
+    "vertices": 30835,
+    "repeatRunHashMatches": true
+  },
+  "search": {
+    "initialUniformIterations": [
+      2,
+      5,
+      10,
+      20
+    ],
+    "balancedCandidates": 16,
+    "chestIterations": 20,
+    "pelvisIterations": 40,
+    "pelvisMix": 0.25,
+    "penalty": "count + 1000*positive max-ratio relative increase + 400*positive min-ratio relative decrease, summed per clip",
+    "fixedCoreVertices": 1024,
+    "parentFamilyMassMaxError": 1.1920928955078125e-7
+  },
+  "serializedVerification": {
+    "v3SamplesPerClip": 9,
+    "v3MaxVertexDelta": 8.938320971748399e-8,
+    "newSamplesPerClip": 33,
+    "clips": [
+      {
+        "name": "posX_shoulder wave",
+        "v4Count": 314,
+        "v41Count": 179,
+        "maxRatio": 1.6493455105585229,
+        "minRatio": 0.6716437148661437,
+        "zeroAreaMax": 0
+      },
+      {
+        "name": "negX_shoulder wave",
+        "v4Count": 320,
+        "v41Count": 157,
+        "maxRatio": 1.6148610260003482,
+        "minRatio": 0.6806144598947477,
+        "zeroAreaMax": 0
+      },
+      {
+        "name": "posX_hip lift",
+        "v4Count": 214,
+        "v41Count": 173,
+        "maxRatio": 1.338597191216338,
+        "minRatio": 0.5371271820142175,
+        "zeroAreaMax": 0
+      },
+      {
+        "name": "negX_hip lift",
+        "v4Count": 225,
+        "v41Count": 169,
+        "maxRatio": 1.3578193481682803,
+        "minRatio": 0.5182475009311709,
+        "zeroAreaMax": 0
+      },
+      {
+        "name": "Tail wag -1",
+        "v4Count": 255,
+        "v41Count": 222,
+        "maxRatio": 1.5955903532947775,
+        "minRatio": 0.6052843134456628,
+        "zeroAreaMax": 0
+      },
+      {
+        "name": "Tail wag 1",
+        "v4Count": 296,
+        "v41Count": 248,
+        "maxRatio": 1.4771101704805432,
+        "minRatio": 0.5846343842888215,
+        "zeroAreaMax": 0
+      },
+      {
+        "name": "Tail curl",
+        "v4Count": 770,
+        "v41Count": 644,
+        "maxRatio": 1.7292153080669812,
+        "minRatio": 0.603568540503085,
+        "zeroAreaMax": 0
+      },
+      {
+        "name": "Planted crouch IK (baked)",
+        "v4Count": 414,
+        "v41Count": 306,
+        "maxRatio": 1.3326627149606456,
+        "minRatio": 0.47823524180152044,
+        "zeroAreaMax": 0
+      },
+      {
+        "name": "Compound head tail arm + planted IK (baked)",
+        "v4Count": 795,
+        "v41Count": 613,
+        "maxRatio": 2.8295048992678695,
+        "minRatio": 0.15685428412940758,
+        "zeroAreaMax": 0
+      }
+    ],
+    "maxSoleDrift": 0.00019624168414510772,
+    "maxAnkleDrift": 0.0001057077141226387
+  },
+  "status": "visual_pending",
+  "limitations": [
+    "Some tail peak ratios increased despite reduced aggregate edge counts; shoulder minimum ratios decreased.",
+    "Compound extremes remain on original neck/head family transition; no change to accepted V3 weight family or existing animation data.",
+    "No self-intersection, rendered visual acceptance, runtime IK, stepping, independent eyes/ears/mane, Blender source."
+  ]
+}

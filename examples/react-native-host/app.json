@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "Virtual Pet FMC157",
+    "slug": "virtual-pet-fmc157",
+    "version": "0.0.1",
+    "orientation": "default",
+    "newArchEnabled": true,
+    "ios": {
+      "bundleIdentifier": "com.virtualpet.fmc157"
+    },
+    "android": {
+      "package": "com.virtualpet.fmc157"
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}

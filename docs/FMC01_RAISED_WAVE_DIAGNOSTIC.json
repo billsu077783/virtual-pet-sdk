@@ -1,0 +1,79 @@
+{
+  "status": "diagnostic-only",
+  "assetSha256": "6feebf06000a13724a2827511884b00ced5bbb17a03b072fbbc30b8bfa623d5d",
+  "endpoint": {
+    "samples": 16,
+    "clearSelectedRegions": 6,
+    "chosenTargets": [
+      [
+        0.45,
+        -0.14,
+        0.58
+      ],
+      [
+        0.49,
+        -0.1,
+        0.44
+      ],
+      [
+        0.4,
+        -0.16,
+        0.64
+      ]
+    ],
+    "swivelDegrees": 30
+  },
+  "sequence": {
+    "samples": 42,
+    "phasesPerSide": 21,
+    "selectedRegionPairs": 8,
+    "overlapSamples": 0,
+    "newDegenerate": 0,
+    "peakExtreme": {
+      "posX": 809,
+      "negX": 854
+    },
+    "wristRise": 0.315,
+    "wristYRange": [
+      -0.415,
+      -0.1
+    ],
+    "wristXAbsRange": [
+      0.335,
+      0.49
+    ],
+    "wristZRange": [
+      0.44,
+      0.64
+    ],
+    "raisedPalmAngleAtHigh": {
+      "posX": 0.4321261604300568,
+      "negX": 0.3729201283285726
+    }
+  },
+  "playback": {
+    "copies": 2,
+    "joints": 35,
+    "channelsPerCopy": 3,
+    "keysPerCopy": 21,
+    "duration": 3,
+    "renderFrames": 14,
+    "resolution": 256,
+    "cyclesSamples": 3,
+    "blenderExit": 0,
+    "maxWristResidual": 9.750416302407029e-8
+  },
+  "integration": {
+    "default": "forward",
+    "raisedFixedPath": true,
+    "testsActualJS": 11
+  },
+  "limits": [
+    "Selected regions only, 42 discrete samples, no continuous or full mesh collision proof",
+    "No new manual head/body/face or gait combination mesh validation",
+    "Not overhead reach; front view hand raised beside cheek",
+    "No actual browser or complete local npm execution, no safeRange or production admission"
+  ],
+  "evidenceFile": "virtual-pet-fmc01-raised-wave-evidence.zip",
+  "evidenceSha256": "1f008fd87254bbfe9a777b8899df61bab700637a5f044591bfb255cdfdde42c8"
+}

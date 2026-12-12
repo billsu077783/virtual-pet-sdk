@@ -1,0 +1,52 @@
+{
+  "status": "offline_baked_diagnostic_not_frozen",
+  "sourceSHA": "15d2200677579c8fcd5131bde2c8eb46167c85c2efa55382dac0cf915814e26d",
+  "assetSHA": "a517fd9f160a01e0533e8b17b1b3b5231fbb06b5f02c59aaae219196797685c2",
+  "bytes": 44026980,
+  "joints": 73,
+  "originalJoints": 31,
+  "auxiliaryRingJoints": 42,
+  "clips": 108,
+  "oldClips": 101,
+  "newClips": 7,
+  "newTracks": 13771,
+  "activeTriangles": 59890,
+  "oldTrackChannelsAndDataPreserved": true,
+  "revised": [
+    "wave-pos",
+    "wave-neg",
+    "wave-both",
+    "hold",
+    "raise-pos",
+    "raise-neg",
+    "raise-both"
+  ],
+  "samples": 422,
+  "legacySamples": 303,
+  "legacyUnchangedMeshMaxDelta": 0,
+  "combinedFaceSamples": 33,
+  "faceOverlaySoleDelta": 0,
+  "holdPalmMinVertexGap": 0.0093576887881274,
+  "r4HoldMinPalmVertexGap": 0.0968783500391314,
+  "armStats": {
+    "posX": {
+      "minRatio": 0.028446030631483626,
+      "maxRatio": 2.3118739224406006,
+      "zeroArea": 0,
+      "minDoubleArea": 3.8515783878146104e-7
+    },
+    "negX": {
+      "minRatio": 0.02844603063147747,
+      "maxRatio": 2.3118739224406,
+      "zeroArea": 0,
+      "minDoubleArea": 3.8515783878142303e-7
+    }
+  },
+  "limits": [
+    "No continuous collision proof or PBR/user acceptance; nearest vertex gap not exact clearance. Some severe local compression remains.",
+    "New ring helpers are sampled at 24 Hz for old clips and ~60 Hz for 7 revised clips; no real-time binding or device performance validation.",
+    "R4 cap appearance and palms/claws still require art refinement; grasp/rake/chop/strike retain R3 diagnostics, not accepted.",
+    "One successful complete asset generation, not a two-run determinism claim.",
+    "Source GLB and R2 admitted runtime unchanged; no three-line work."
+  ]
+}

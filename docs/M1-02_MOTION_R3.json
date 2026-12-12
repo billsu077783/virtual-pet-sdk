@@ -1,0 +1,84 @@
+{
+  "status": "jump_candidate_upper_body_not_passed",
+  "sourceHash": "808bd0aa677b62c493427d1fc0acc382995366d24074e4fd29d734e87438038a",
+  "sourceAssetUnchanged": true,
+  "asset": {
+    "sha256": "0aee0162f4d5e11ddd3b5b50182abc44f86c1a2327f32e9569a4ab8f4206c133",
+    "bytes": 27390400,
+    "joints": 31,
+    "triangles": 49482,
+    "clips": 101,
+    "oldClips": 76,
+    "newClips": 25,
+    "newFrames": 3313,
+    "repeatIdentical": true,
+    "diagnosticBakedOnly": true
+  },
+  "paw": {
+    "hash": "b0540a29a63c1f2849e179048853a3d829736ae6c920b92a7a43361575466424",
+    "changedVertices": 150,
+    "positiveX": 79,
+    "negativeX": 71,
+    "weightSumMaxDelta": 0
+  },
+  "jump": {
+    "modes": [
+      "jump",
+      "jump-forward",
+      "hop",
+      "walk-jump",
+      "run-jump"
+    ],
+    "denseSolverSamples": 9015,
+    "clamps": 0,
+    "maxSolverError": 1.1102230246251565e-16,
+    "meshSamples": 495,
+    "zeroArea": 0,
+    "maxGroundPenetration": 8.841240739521083e-9,
+    "maxRigidSupportHeightError": 3.795702141484725e-8,
+    "apexSingleJump": [
+      0.13,
+      0.17,
+      0.21
+    ],
+    "forwardJumpDistance": [
+      0.2,
+      0.28,
+      0.36
+    ],
+    "movingJumpRetainsHorizontalTrajectory": true,
+    "existingBodyModeExactSamples": 3333
+  },
+  "upper": {
+    "diagnosticModes": 20,
+    "meshSamples": 1980,
+    "maxEdgeRatio": 6.371171021549161,
+    "minEdgeRatio": 0.02152693841716875,
+    "zeroArea": 0,
+    "status": "failed_visual_and_distortion_gate",
+    "rejectedApproaches": [
+      "broader reweighting",
+      "automatic patch split and harmonic caps"
+    ],
+    "remaining": "manual-quality local arm/torso retopology; restore underarm and inner palm/claw anatomy; verify palm visibility, bilateral reach, collision and clear gestures"
+  },
+  "regression": {
+    "samples": 380,
+    "originalPoseMaxDelta": 2.1437454922335064e-8,
+    "outsidePawMaxDelta": 0,
+    "bakedComponents": 296259,
+    "bakedMaxDelta": 5.6867246245317915e-8,
+    "combinedJumpFaceSamples": 165,
+    "combinedSoleDelta": 0,
+    "combinedZeroArea": 0,
+    "localMotionTestsPassed": 11,
+    "strictTypecheckPassed": true
+  },
+  "limitations": [
+    "Numeric discrete CPU mesh samples, not continuous physics or actual PBR acceptance.",
+    "Walking/running jumps are motion overlays on existing finite gait trajectory, not arbitrary runtime navigation or ballistic physics.",
+    "Upper gestures are distinct IK orientation probes; actual palm visibility/hold contact/finger anatomy not passed. Whole-paw curl only.",
+    "Real-time jumping only enabled on exact original R2 GLB. Diagnostic 31-joint GLB remains baked-only, no runtime admission.",
+    "Complete local npm precheck unavailable due dependencies. CI and preview pending."
+  ]
+}

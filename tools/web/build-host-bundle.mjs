@@ -1,0 +1,10 @@
+import {build} from 'vite';
+import {resolve,dirname} from 'node:path';
+import {mkdir,writeFile} from 'node:fs/promises';
+const [target,format]=process.argv.slice(2);
+if(!target||!['iife','es'].includes(format))throw Error('usage: target.js iife|es');
+const r=await build({configFile:false,logLevel:'warn',build:{write:false,target:'es2022',minify:'esbuild',lib:{entry:resolve('tools/web/fmc164-bundle-entry.mjs'),name:'FmcWeb',formats:[format]},rollupOptions:{output:{inlineDynamicImports:true}}}});
+const chunks=(Array.isArray(r)?r.flatMap(x=>x.output):r.output);
+if(chunks.length!==1||chunks[0].type!=='chunk')throw Error('expected one self-contained JS bundle');
+await mkdir(dirname(resolve(target)),{recursive:true});await writeFile(target,chunks[0].code);
+console.log(format,target,chunks[0].code.length);

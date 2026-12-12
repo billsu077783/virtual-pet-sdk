@@ -1,0 +1,103 @@
+{
+  "status": "diagnostic-only; near-body holding, not palm clasp or certified contact",
+  "assetSha256": "6feebf06000a13724a2827511884b00ced5bbb17a03b072fbbc30b8bfa623d5d",
+  "scope": "CPU position-only morph/LBS, Blender BVHTree overlap on selected majority-weight triangles and palm underside proxies; PSD off. Not full mesh/continuous collision or signed clearance.",
+  "regions": {
+    "torso": 29671,
+    "posXForearmHand": 27493,
+    "negXForearmHand": 27120,
+    "posXPalm": 2967,
+    "negXPalm": 2900
+  },
+  "samples": {
+    "original": 16,
+    "endpointCandidates": 12,
+    "selectedPaths": 18,
+    "total": 46,
+    "newDegenerate": 0
+  },
+  "original": {
+    "overlapSamples": 14,
+    "peak": {
+      "torsoPosX": 1027,
+      "torsoNegX": 789,
+      "armPair": 214,
+      "torsoPalmPosX": 197,
+      "torsoPalmNegX": 147,
+      "palmPair": 67
+    },
+    "endpointExtreme": 1693,
+    "endpointTorsoArmPairs": 1104,
+    "endpointTorsoPalmPairs": 168
+  },
+  "candidate": {
+    "targetPosX": [
+      0.235,
+      -0.42,
+      0.685
+    ],
+    "targetNegX": [
+      -0.235,
+      -0.42,
+      0.685
+    ],
+    "chestPitch": 10,
+    "quaternionOrder": "xyzw",
+    "localRotations": {
+      "R26H_posX_shoulder": [
+        -0.13235593165802542,
+        -0.32462779266704983,
+        -0.14997871300447804,
+        0.9244485324930617
+      ],
+      "R26H_posX_elbow": [
+        -0.3107902288001367,
+        -0.33337001967657376,
+        -0.27329277538169633,
+        0.8471038440400145
+      ],
+      "R26H_posX_wrist": [
+        -0.13660126095080488,
+        0.44540748640260297,
+        0.02576444510837781,
+        0.8844707230493402
+      ],
+      "R26H_negX_shoulder": [
+        -0.13235593165802542,
+        0.32462779266704983,
+        0.14997871300447804,
+        0.9244485324930617
+      ],
+      "R26H_negX_elbow": [
+        -0.3107902288001367,
+        0.33337001967657376,
+        0.27329277538169633,
+        0.8471038440400145
+      ],
+      "R26H_negX_wrist": [
+        -0.14350677603388115,
+        -0.4430390310209425,
+        -0.019890443725066837,
+        0.884718369015138
+      ]
+    },
+    "endpointExtreme": 613,
+    "endpointOverlapAllPairs": 0,
+    "palmInwardAngleDeg": [
+      1.5605450694400145,
+      1.5307871819671879
+    ],
+    "unsignedNearestVertex": {
+      "posXPalmTorso": 0.009239323464235508,
+      "negXPalmTorso": 0.01159554947455788,
+      "palmPair": 0.3373640060091077
+    },
+    "pathSamplesPerMode": 9,
+    "pathOverlapAll18": 0,
+    "pathExtremeSum": {
+      "jointSlerp": 1661,
+      "targetAndTurn": 1574
+    }
+  },
+  "safeRange": null
+}

@@ -1,0 +1,100 @@
+{
+  "sourceHash": "fc58ca8a888f5044335fb6765e7f64ca5d2ac9633b38683eb6857d3861cbf4d5",
+  "assetHash": "ecaa5ef07535f189851ff8befd1b6daa29b08a2e1d2bc71a83a71d69883b55d4",
+  "bytes": 20776668,
+  "triangles": 49482,
+  "joints": 27,
+  "clips": 51,
+  "repeatHashIdentical": true,
+  "originalRigAndAnimationsIdentical": true,
+  "originalBodyAndMouthMeshIdentical": true,
+  "originalThreeImagesIdentical": true,
+  "lids": [
+    {
+      "side": 1,
+      "upper": true,
+      "minArea": 0.000012052620657097994,
+      "minVertexClearance": 0.0015529536856212223
+    },
+    {
+      "side": 1,
+      "upper": false,
+      "minArea": 0.000016638302614761197,
+      "minVertexClearance": 0.0008996774706017119
+    },
+    {
+      "side": -1,
+      "upper": true,
+      "minArea": 0.000014198245641177477,
+      "minVertexClearance": 0.0012444019898020797
+    },
+    {
+      "side": -1,
+      "upper": false,
+      "minArea": 0.000019639009548058703,
+      "minVertexClearance": 0.0006604101659526962
+    }
+  ],
+  "oral": [
+    {
+      "mesh": "upper_tooth_L",
+      "minArea": 0.0000018735118800842802,
+      "maxDisplacement": 0.0027038034360537732
+    },
+    {
+      "mesh": "upper_tooth_R",
+      "minArea": 0.0000018735118800842802,
+      "maxDisplacement": 0.0027038034360537732
+    },
+    {
+      "mesh": "lower_tooth_L",
+      "minArea": 0.00000135691352159828,
+      "maxDisplacement": 0.002237783510849189
+    },
+    {
+      "mesh": "lower_tooth_R",
+      "minArea": 0.00000135691352159828,
+      "maxDisplacement": 0.002237783510849189
+    },
+    {
+      "mesh": "tongue",
+      "minArea": 0.00003167092421003682,
+      "maxDisplacement": 0.001619999930262447
+    }
+  ],
+  "regression": {
+    "clipSamples": 459,
+    "zeroArea": 0,
+    "minimumDoubleArea": 3.5871545761314244e-7,
+    "bodyAndMouthShellMaxComponentDelta": 0,
+    "lidMorphSamples": 528,
+    "minimumSerializedLidDoubleArea": 0.000012052849067223703,
+    "minimumSerializedLidVertexClearance": 0.0006604214964033295
+  },
+  "combinedProjection": {
+    "samples": 24,
+    "closedEyesCases": 12,
+    "closedEyeVisiblePixels": 0,
+    "individualWinkCases": 6,
+    "closedMouthExtraPartVisiblePixels": 0,
+    "openCases": 6,
+    "allTeethAndTongueVisible": true,
+    "maxSocketVisiblePixels": 0
+  },
+  "runtime": {
+    "verifiedAssetVersions": [
+      "v6.0",
+      "v6.1"
+    ],
+    "serializedTrackKeyComparisonsPerAsset": 9000,
+    "maxComponentError": 2.9802322387695312e-8,
+    "localTestsPassed": 6,
+    "strictTypecheckPassed": true
+  },
+  "status": "art_candidate_ready_for_human_visual_review_not_frozen",
+  "limitations": [
+    "CPU color/depth projections and discrete samples only; not PBR or continuous collision acceptance.",
+    "Visible upper lid aperture outline remains; art acceptance requires user review in actual renderer.",
+    "No Blender source, mesh compaction, 40K budget optimization or full-body real-time IK changes."
+  ]
+}

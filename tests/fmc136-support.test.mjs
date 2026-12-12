@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import {resolveFmcSupport,applyFmcSupport,authoredSupport,SUPPORT_REGIONS,CONTACT_INDICES} from "../packages/pet-core/src/fmc/fmc136-support.mjs";
+import {createFmcRuntime,FMC128_SHA256} from "../packages/pet-core/src/fmc/index.mjs";
+const base={bones:{head:[0,0,0,1]},morphs:{dragon_mesh:Array(49).fill(0)},translations:{root:[0,0,0]}};
+base.morphs.dragon_mesh[28]=1;base.morphs.dragon_mesh[25]=.3;
+let n=0;
+for(const region of SUPPORT_REGIONS)for(let i=0;i<=100;i++){
+ const pressure=i/100,motion={pose:base,supportRegion:region};
+ const x=resolveFmcSupport(motion,{contact:true,pressure});
+ const out=applyFmcSupport(base,x);
+ assert.deepEqual(out.bones,base.bones);assert.equal(out.morphs.dragon_mesh[28],1);assert.equal(out.morphs.dragon_mesh[25],.3);
+ assert.deepEqual(applyFmcSupport(out,x),out);
+ assert.equal(out.morphs.dragon_mesh[29+SUPPORT_REGIONS.indexOf(region)],pressure);
+ assert.equal(out.morphs.dragon_mesh[29],out.morphs.dragon_mesh[32]);assert.equal(out.morphs.dragon_mesh[30],out.morphs.dragon_mesh[33]);n++;
+}
+assert.throws(()=>applyFmcSupport(base,[.5,.5,0,.5,.5]));
+assert.throws(()=>applyFmcSupport(base,[.5,0,0,.2,0]));
+assert.ok(CONTACT_INDICES.every(i=>base.morphs.dragon_mesh[i]===0));
+assert.equal(applyFmcSupport(base,resolveFmcSupport({pose:base},{contact:true})),base);
+for(const c of [{contact:false,pressure:.2},{contact:true,pressure:NaN},{contact:true,pressure:2},{contact:true,unknown:true}])assert.throws(()=>resolveFmcSupport({pose:base,supportRegion:"side"},c));
+assert.throws(()=>resolveFmcSupport({pose:base},{contact:true,pressure:.2}));
+const old=structuredClone(base);old.morphs.dragon_mesh[29]=old.morphs.dragon_mesh[32]=.4;
+assert.throws(()=>resolveFmcSupport({pose:old,supportRegion:"side"},{contact:true,pressure:.3}));
+const a=authoredSupport({pose:old},.5);assert.equal(a.physics.pressure,.2);
+assert.deepEqual(applyFmcSupport(old,resolveFmcSupport(a.motion,a.physics)).morphs.dragon_mesh.slice(29,34),[.2,0,0,.2,0]);
+const low=structuredClone(base);low.morphs.dragon_mesh[28]=.2;
+assert.throws(()=>resolveFmcSupport({pose:low,supportRegion:"supine"},{contact:true,pressure:.3}));
+let constraints={contact:true,pressure:.4};
+const runtime=createFmcRuntime({binding:{assetSHA256:FMC128_SHA256,apply:p=>p},body:{sample:()=>({pose:base,supportRegion:"prone"})},physics:{sample:()=>constraints}});
+const frame=runtime.advance(.1);assert.equal(frame.pose.morphs.dragon_mesh[31],.4);assert.equal(frame.expression.control.physiology.breath,0);
+const clock=runtime.getClock();constraints={contact:false,pressure:.4};assert.throws(()=>runtime.advance(.1));assert.deepEqual(runtime.getClock(),clock);
+console.log("FMC136",n,"profile strength samples, idempotence, ownership and rejection passed");
