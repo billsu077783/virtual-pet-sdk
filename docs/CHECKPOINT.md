@@ -393,3 +393,6 @@ Exact FMC144 recovered from Library root; all 40 clips / 680 frames / 378080 loc
 
 ## FMC161-E2 real runtime candidate
 Exact private GLB hash rechecked; full 851-float pose source integration on both mobile hosts, synthetic public CI and private CPU audit; real native run and geometry still pending. See FMC161_REAL_RUNTIME.md.
+
+## FMC161-E3a portable contact reference
+All E2 CI green. Exact real asset portable full scan matches independent reference at three authored contact poses; 132–149ms local scan, native default disabled. Opt-in JS diagnostic, optimized runtime/device and full real session audit pending. See FMC161_CONTACT_GEOMETRY.md.

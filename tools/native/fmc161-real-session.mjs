@@ -9,9 +9,12 @@ import {withPostureRoutes} from '../../packages/pet-core/src/fmc/fmc141-posture.
 import {createFmcActionCatalog} from '../../packages/pet-core/src/fmc/fmc140-action-catalog.mjs';
 import {tailInertiaEligible} from '../../packages/pet-core/src/fmc/fmc145-tail-inertia.mjs';
 import {encodeNativePose} from '../../packages/pet-core/src/fmc/fmc161-native-pose.mjs';
+import {createPortableContactGeometry} from '../../packages/pet-core/src/fmc/fmc161-contact-geometry.mjs';
+import {contactElasticRegion} from '../../packages/pet-core/src/fmc/fmc147-contact-runtime.mjs';
 import {clonePoseRecord} from './fmc161-kernel-scenario.mjs';
 const ownership=Object.freeze({face:false,head:true,gaze:false,ear:true,breath:true});
-export function createVerifiedRealSession(input){
+export function createVerifiedRealSession(input,{contactDiagnostic=false}={}){
+ if(typeof contactDiagnostic!=='boolean')throw Error('invalid diagnostic flag');
  if(typeof globalThis.structuredClone!=='function')globalThis.structuredClone=clonePoseRecord;
  const bytes=new Uint8Array(input);
  if(bytes.length!==FMC_ASSET_PROFILES.fmc144.bytes)throw Error('FMC144 size mismatch');
@@ -27,8 +30,9 @@ export function createVerifiedRealSession(input){
  if(width!==851||morphs.reduce((a,m)=>a+m.primitives,0)!==14)throw Error('FMC144 frame layout mismatch');
  const layoutJSON=JSON.stringify({version:1,nodes:[...nodes],morphs});
  const motion=withPostureRoutes(createMotionTimeline(sampler),sampler),actions=createFmcActionCatalog(sampler.clips.map(c=>c.name));
- const rt=createFmcRuntime({binding:{assetSHA256:FMC_ASSET_PROFILES.fmc144.sha256,apply:applyFmcPose},body:{sample:motion.sample},physics:{sample({time}){const contact=motion.contact();return {contact,tailInertia:tailInertiaEligible(motion.state(time),contact)};}},controllerOptions:{seed:4321}});
- // Authored contact / ownership only. Geometry-dependent elastic support is not admitted.
+ const geometry=contactDiagnostic?createPortableContactGeometry(bytes):undefined;
+ const rt=createFmcRuntime({binding:{assetSHA256:FMC_ASSET_PROFILES.fmc144.sha256,apply:applyFmcPose},body:{sample:motion.sample},physics:{sample({time}){const contact=motion.contact();const state=motion.state(time);return {contact,tailInertia:tailInertiaEligible(state,contact),elasticRegion:contactDiagnostic?contactElasticRegion(state,contact):undefined};}},controllerOptions:{seed:4321},contactGeometry:geometry});
+ // Full scan is a private diagnostic only. Native factory defaults to authored contact.
  const play=id=>{const state=motion.state(rt.getClock().time);if(state.posture)return false;const a=actions.resolve(id);motion.play(a.name,{...a.options,ownership:{...ownership}},rt.getClock().time);return true;};
  play('idle');
  function command(op,value=0){
@@ -48,6 +52,7 @@ export function createVerifiedRealSession(input){
    }
    case 14:return motion.exitPosture(rt.getClock().time);
    case 15:return rt.requestYawn();
+   case 16:return contactDiagnostic&&rt.requestContactElastic();
    default:return false;
   }
  }
@@ -59,5 +64,5 @@ export function createVerifiedRealSession(input){
   if(offset!==width||out.some(x=>!Number.isFinite(x)))throw Error('invalid real frame');
   return out;
  }
- return Object.freeze({width,layoutJSON,command,step});
+ return Object.freeze({width,layoutJSON,command,step,getContactState:rt.getContactElasticState});
 }

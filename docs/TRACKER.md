@@ -780,3 +780,6 @@ D2 iOS 48926190277/Precheck 48926190267/Blender 48926190281/Kernel 48926190273�
 
 ### FMC161-E2 真实FMC144 Runtime接入（源码候选）
 424008b五项CI全部通过。实际本地确认GLB SHA/49节点/40clips/66 morph/14 primitives。新增verified asset C入口、真实GLB sampler+原Motion/Expression/Physics+姿态route、851 float frame、双端预绑定全节点/primitive count校验、单次写姿态再skin、walk/idle/prone/exit；私有资产不进入公开CI，动态contact geometry未接。新增私有CPU audit与拒绝测试，未执行新真实Runtime/移动编译/真机，待CI，160MiB VM上限非实测，PR Draft。详见FMC161_REAL_RUNTIME.md。
+
+### FMC161-E3a 便携物理接触精确参考
+E2五项CI全部通过。新增无Three的完整CPU参考，Sparse/implicit zero morph、35 joints、22 primitives/159874 vertices、48824 torso vertices；真实仰/侧/趴3组 .975 release 对照NumPy/SciPy最大误差3.39e-8、原门槛coverage/penetration均满足；Node全扫约132–149ms/组，不适合逐帧。6项合成断言实际通过，新增Node及私有复现脚本。真实session opt-in contactDiagnostic/op16，仅JS诊断，native默认关闭，尚未执行完整真实session、原生GPU、优化或设备性能。私有资产不改不传，PR Draft，无WebView。详见FMC161_CONTACT_GEOMETRY.md。
