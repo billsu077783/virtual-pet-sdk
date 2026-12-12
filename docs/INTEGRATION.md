@@ -57,3 +57,6 @@ Existing fmc152.html demonstrates actual JSON command roundtrip using FMC153, wi
 
 ## FMC156 Flutter host candidate
 Generated isolated local runner: Android/iOS WebView loopback, Flutter Web same-origin iframe, shared FMC155 endpoint and Dart client. Fixed offline asset path and exact model hash. Compile-only mode does not contain private assets. See FMC156_FLUTTER_HOST.md. Device acceptance pending.
+
+## FMC157 React Native candidate
+Expo RN mobile/Web candidate using exact FMC155 JS client and FMC156 renderer. Native self-contained local HTML and named WebView channel; Web same-origin iframe. Separate compile-only export CI; physical native file-origin and private model acceptance pending. See FMC157_RN_HOST.md.

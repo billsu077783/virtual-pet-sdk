@@ -360,3 +360,6 @@ FMC144 unchanged. Asynchronous native-channel primitives over FMC153, tested wit
 
 ## FMC156 diagnostic checkpoint
 FMC144 unchanged. Flutter mobile/Web candidate source, isolated runner generation and compile CI. Actual native/device and private asset acceptance pending. See FMC156_FLUTTER_HOST.md.
+
+## FMC157 diagnostic checkpoint
+FMC144 unchanged. RN App/Web candidate source and local generator, Expo export CI; actual native/offline/private model/device acceptance pending. See FMC157_RN_HOST.md.

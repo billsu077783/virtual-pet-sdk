@@ -1,0 +1,29 @@
+name: FMC React Native host export
+on:
+  pull_request:
+    paths:
+      - 'examples/react-native-host/**'
+      - 'tools/react-native/**'
+      - 'apps/pet-lab/src/fmc156-*'
+      - 'packages/pet-core/**'
+      - '.github/workflows/fmc-rn-host.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  expo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm ci --no-audit --no-fund && npm run build
+      - run: node tools/react-native/prepare-demo.mjs .local/rn-demo --no-model
+      - working-directory: .local/rn-demo
+        run: npm install --no-audit --no-fund
+      - working-directory: .local/rn-demo
+        run: npm run export:web
+      - working-directory: .local/rn-demo
+        run: npm run export:android

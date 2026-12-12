@@ -23,9 +23,15 @@ function show(){active=true;sync();}
 function resize(){if(closed||lost||!renderer)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(!host.getState().disposed)host.invalidate();}
 function fit(root){root.updateWorldMatrix(true,true);const box=new T.Box3().setFromObject(root,true),center=box.getCenter(new T.Vector3()),r=Math.max(box.getSize(new T.Vector3()).length(),.1);camera.position.copy(center).add(new T.Vector3(0,r*.18,r*1.8));camera.near=Math.max(.001,r*.002);camera.far=r*100;camera.lookAt(center);camera.updateProjectionMatrix();}
 async function loadLocal(){
- try{const response=await fetch(new URL('./private/fmc144.glb',location.href),{signal:abort.signal,redirect:'error'});
- if(!response.ok)throw Error('private asset not bundled');
- const bytes=await response.arrayBuffer();if(closed)return;
+ try{let bytes;
+ if(mode==='rn'){
+  const data=document.querySelector('#fmc-private-model');if(!data||!data.textContent)throw Error('private asset not bundled');
+  const raw=atob(data.textContent);data.remove();bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)).buffer;
+ }else{
+  const response=await fetch(new URL('./private/fmc144.glb',location.href),{signal:abort.signal,redirect:'error'});
+  if(!response.ok)throw Error('private asset not bundled');bytes=await response.arrayBuffer();
+ }
+ if(closed)return;
  const r=await host.load(bytes,{assetProfile:'fmc144'});if(closed)return;if(r.status!=='ready')throw Error('asset verification failed');
  scene.add(host.getScene());fit(host.getScene());host.invalidate();loaded=true;status.textContent='';sync();
  }catch(e){if(!closed)status.textContent=String(e.message??e);}

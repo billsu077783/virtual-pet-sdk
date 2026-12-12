@@ -745,3 +745,6 @@ FMC154 Precheck 48921288774/Blender CI 48921288780成功；本地Blender4.5.17 b
 
 ### FMC156 Flutter宿主候选（源码阶段）
 FMC155 Precheck 48921617404/Blender CI 48921617403成功。共享fmc156页面与FMC155 endpoint、Dart有界异步client、移动端受控本地WebView/loopback、Web同源iframe、透明渲染/可见性/销毁、私有FMC144校验打包。实际JS工具7项断言通过；新增Node及Dart测试、Flutter Web/Android独立CI。无本地Flutter/Dart、DNS受限，未完整npm/Flutter/设备验证，iOS编译待Mac，未冻结后端或生产准入。FMC144不改、FMC114仍缺、PR Draft。详见docs/FMC156_FLUTTER_HOST.md。
+
+### FMC157 React Native宿主候选（源码阶段）
+FMC156 Precheck 48922329817/Blender CI 48922329833成功，Flutter 48922330066 Dart test/analyze/Web步骤成功、Android仍在构建。RN Expo候选复用FMC155 client/FMC156页面/Renderer，Web同源iframe，Native命名桥及本地单HTML候选、CSP哈希、固定资源校验；base64增加包体/峰值，file origin/WebCrypto/离线/真机未验证，不放宽SHA。实际JS工具4项断言通过；新增Node与Expo Web/Android JS导出CI（非APK/IPA）。未完整本地npm/Expo/真机/真实资产验证，依赖锁未冻结。FMC144不改、FMC114仍缺、PR Draft。详见docs/FMC157_RN_HOST.md。
