@@ -13,7 +13,7 @@ export function clonePoseRecord(v){
  if(Object.getPrototypeOf(v)!==Object.prototype&&Object.getPrototypeOf(v)!==null)throw TypeError('unsupported diagnostic clone');
  return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,clonePoseRecord(x)]));
 }
-export function runKernelScenario(){
+export function createDiagnosticRuntime(){
  if(typeof globalThis.structuredClone!=='function')globalThis.structuredClone=clonePoseRecord;
  const nodes=[...new Set([...OWNED_BONES,...TAIL_BONES,...Object.keys(RIG_LAYOUT),'FMC67_DiagnosticRoot'])];
  const counts=Object.fromEntries(Object.entries(RIG_LAYOUT).map(([k,v])=>[k,v.length]));
@@ -26,14 +26,18 @@ export function runKernelScenario(){
  let contact=false;
  // This binding is deliberately test-only, exactly as existing synthetic FMC133 tests.
  const rt=createFmcRuntime({binding:{assetSHA256:FMC_ASSET_PROFILES.fmc144.sha256,apply:applyFmcPose},body:{sample:t=>timeline.sample(t)},physics:{sample:({time})=>({contact,tailInertia:tailInertiaEligible(timeline.state(time),contact)})},controllerOptions:{seed:4321}});
+ return {nodes,counts,rt,timeline,setContact(value){contact=value;}};
+}
+export function runKernelScenario(){
+ const {nodes,counts,rt,timeline,setContact}=createDiagnosticRuntime();
  const frames=[];
  const push=(label,dt)=>{const r=rt.advance(dt);frames.push({label,time:r.time,emotion:r.expression.emotion,ownership:r.expression.ownership,pose:encodeNativePose(r.pose,nodes,counts)});};
  timeline.play('FMC119_Idle_D',{ownership:{},contact:false},0);
  rt.setEmotion('clingy');push('emotion',.25);
  if(!rt.requestTailImpulse(.8))throw Error('tail not admitted');push('tail',.24);
  timeline.play('R2 walk',{ownership:{},contact:false,transition:.4},rt.getClock().time);push('blend',.2);push('walk',.3);
- contact=true;push('contact-protected',.1);
- rt.pause();push('paused',1);rt.resume();contact=false;push('resumed',.2);
+ setContact(true);push('contact-protected',.1);
+ rt.pause();push('paused',1);rt.resume();setContact(false);push('resumed',.2);
  rt.reset();timeline.reset();push('reset',0);
  return {version:1,frames};
 }

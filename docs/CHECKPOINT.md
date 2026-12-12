@@ -381,3 +381,6 @@ Previous both native compile gates green. Native embedded QuickJS-ng candidate C
 
 ## FMC161-C portable sampler checkpoint
 QuickJS callback signature corrected; independent GLB authored-pose sampler and synthetic comparison tests added. Real FMC144 parity and native integration pending. See FMC161_GLB_SAMPLER.md.
+
+## FMC161-D1 persistent kernel checkpoint
+Prior desktop embedded VM parity green. Persistent C session and typed frame ABI, independent instance CI added; mobile renderer link and real asset pending. See FMC161_PERSISTENT_KERNEL.md.
