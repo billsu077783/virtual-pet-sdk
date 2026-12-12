@@ -9,3 +9,7 @@ coverage/
 
 .local/
 *.glb
+
+.gradle/
+examples/native-android/app/build/
+examples/native-android/local.properties

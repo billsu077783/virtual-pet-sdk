@@ -1,0 +1,120 @@
+package com.virtualpet.nativeprobe
+
+import android.app.Activity
+import android.os.Bundle
+import android.view.Choreographer
+import android.view.TextureView
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.google.android.filament.utils.ModelViewer
+import com.google.android.filament.utils.Utils
+import java.nio.ByteBuffer
+import java.security.MessageDigest
+
+/**
+ * Native Filament qualification only. No HTML, WebView, JS bridge or network.
+ * ModelViewer owns its engine and destroys it on view detach.
+ * The authored animation preview is NOT the FMC three-system runtime.
+ */
+class MainActivity : Activity() {
+    private lateinit var texture: TextureView
+    private lateinit var label: TextView
+    private var viewer: ModelViewer? = null
+    private var running = false
+    private var resumed = false
+    private var paused = false
+    private var dead = false
+    private var lastNanos = 0L
+    private var time = 0.0
+    private var clip = -1
+    private val frames = Choreographer.getInstance()
+    private val callback = object : Choreographer.FrameCallback {
+        override fun doFrame(frameTimeNanos: Long) {
+            if (!running || dead) return
+            val v = viewer ?: return
+            try {
+                val delta = if (lastNanos == 0L) 0.0 else (frameTimeNanos-lastNanos)/1e9
+                lastNanos = frameTimeNanos
+                if (!paused && delta in 0.0..0.25) time += delta.coerceAtMost(0.12)
+                v.animator?.let { a ->
+                    if (clip >= 0 && clip < a.animationCount) {
+                        val duration = a.getAnimationDuration(clip)
+                        if (duration > 0f) a.applyAnimation(clip, (time % duration.toDouble()).toFloat())
+                    }
+                    a.updateBoneMatrices()
+                }
+                v.render(frameTimeNanos)
+                if (running) frames.postFrameCallback(this)
+            } catch (e: Exception) {
+                stop()
+                label.text = "Native frame failed: " + e.message
+            }
+        }
+    }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Utils.init()
+        texture = TextureView(this)
+        label = TextView(this).apply { text = "Loading native diagnostic asset" }
+        val pause = Button(this).apply {
+            text = "Pause / resume"
+            setOnClickListener { paused = !paused; lastNanos = 0L }
+        }
+        setContentView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(label)
+            addView(texture, LinearLayout.LayoutParams(-1,0,1f))
+            addView(pause)
+        })
+        texture.post {
+            if (dead) return@post
+            try {
+                val available = assets.list("")?.contains("fmc144.glb") == true
+                val name = if (available) "fmc144.glb" else "native-probe.glb"
+                val bytes = assets.open(name).use { it.readBytes() }
+                if (available) {
+                    val hash = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 255) }
+                    check(bytes.size == 36344340 && hash == "9594e7441cbb18b3009eb3f887cec020e205f3d991436d811ecb09ade4ccaf16") { "FMC144 integrity failure" }
+                }
+                val v = ModelViewer(texture)
+                viewer = v
+                val buffer = ByteBuffer.allocateDirect(bytes.size).apply { put(bytes); flip() }
+                v.loadModelGlb(buffer)
+                check(v.asset != null) { "Native GLB rejected" }
+                v.transformToUnitCube()
+                val a = v.animator
+                if (a != null) {
+                    for (i in 0 until a.animationCount) {
+                        if (a.getAnimationName(i) == (if (available) "FMC119_Idle_D" else "NativeProbe")) { clip = i; break }
+                    }
+                    check(clip >= 0) { "Expected diagnostic clip missing" }
+                }
+                label.text = if (available) "FMC144 native authored clip probe (not runtime parity)" else "Synthetic native skin + morph probe (not the dragon)"
+                if (resumed) start()
+            } catch (e: Exception) {
+                label.text = "Native load failed: " + e.message
+            }
+        }
+    }
+    private fun start() {
+        if (running || dead || viewer == null) return
+        running = true
+        lastNanos = 0L
+        frames.postFrameCallback(callback)
+    }
+    private fun stop() {
+        running = false
+        frames.removeFrameCallback(callback)
+        lastNanos = 0L
+    }
+    override fun onResume() { super.onResume(); resumed=true; start() }
+    override fun onPause() { resumed=false; stop(); super.onPause() }
+    override fun onDestroy() {
+        dead=true
+        stop()
+        // ModelViewer's detach listener owns native engine destruction.
+        viewer=null
+        super.onDestroy()
+    }
+}

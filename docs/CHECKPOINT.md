@@ -363,3 +363,6 @@ FMC144 unchanged. Flutter mobile/Web candidate source, isolated runner generatio
 
 ## FMC157 diagnostic checkpoint
 FMC144 unchanged. RN App/Web candidate source and local generator, Expo export CI; actual native/offline/private model/device acceptance pending. See FMC157_RN_HOST.md.
+
+## FMC158 native pivot
+User rejects WebView mobile integration. Freeze legacy candidates, start independent Filament native Android qualification; no model change. See FMC158_NATIVE_PIVOT.md.

@@ -750,3 +750,6 @@ FMC155 Precheck 48921617404/Blender CI 48921617403成功。共享fmc156页面与
 FMC156 Precheck 48922329817/Blender CI 48922329833成功，Flutter 48922330066 Dart test/analyze/Web步骤成功、Android仍在构建。RN Expo候选复用FMC155 client/FMC156页面/Renderer，Web同源iframe，Native命名桥及本地单HTML候选、CSP哈希、固定资源校验；base64增加包体/峰值，file origin/WebCrypto/离线/真机未验证，不放宽SHA。实际JS工具4项断言通过；新增Node与Expo Web/Android JS导出CI（非APK/IPA）。未完整本地npm/Expo/真机/真实资产验证，依赖锁未冻结。FMC144不改、FMC114仍缺、PR Draft。详见docs/FMC157_RN_HOST.md。
 
 FMC156 CI follow-up: 48922330066 Dart test/分析/Web编译成功，Android assembleDebug在JDK25.0.5.1与Gradle8.12组合失败。固定Temurin17和Flutter JDK路径，修正生成分析配置缺flutter_lints问题，嵌入页允许本地blob读取；待新CI，不标Android成功。
+
+### FMC158 原生接入转向（用户明确禁止WebView）
+停止FMC156/157移动端WebView路线，历史代码保留、自动CI关闭。fb140df Precheck 48922808741/Blender 48922808756/RN export 48922808832成功，Flutter 48922808794查询时运行中，均非原生验收。新增独立Android Kotlin+Filament1.68.2 TextureView诊断、固定本地GLB及SHA门禁、原始clip/生命周期、合成skin+morph GLB生成与APK CI；实际JS生成2428字节fixture并核验结构，未本地Android编译/设备/真实资产渲染、透明及三系统移植。FMC144不改、FMC114仍缺，PR Draft；详见FMC158_NATIVE_PIVOT.md。下一步原生后端验收而非WebView整改。

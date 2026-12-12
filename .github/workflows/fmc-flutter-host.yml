@@ -1,13 +1,6 @@
-name: FMC Flutter host compile
+name: Legacy WebView diagnostic - FMC Flutter host compile
+# Historical WebView diagnostic only; disabled for normal PR development.
 on:
-  pull_request:
-    paths:
-      - 'examples/flutter-host/**'
-      - 'tools/flutter/**'
-      - 'apps/pet-lab/src/fmc156-*'
-      - 'apps/pet-lab/fmc156.html'
-      - 'packages/pet-core/**'
-      - '.github/workflows/fmc-flutter-host.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -2,11 +2,11 @@
 
 ## 决策 ADR-001（临时验证基线，未冻结）
 
-TypeScript + Three.js + Vite 用于当前 Web 原型。WebView 是一种候选嵌入方式，而非交付要求。最终核心可用任何合适语言和成熟引擎，通过 Web 编译（包括 WASM）与 Native SDK/FFI/原生模块等适配；允许不同目标产物但要求一致行为与可维护的共享实现。以新高品质资产的同条件渲染、实际宿主 demo 与性能验证冻结选型，见 TECHNOLOGY_SELECTION.md。
+TypeScript + Three.js + Vite 用于当前 Web 原型。2026-12-12 用户明确拒绝移动端 WebView，历史 WebView 候选已停止。最终核心可用任何合适语言和成熟引擎，通过 Web 编译（包括 WASM）与 Native SDK/FFI/原生模块等适配；允许不同目标产物但要求一致行为与可维护的共享实现。以新高品质资产的同条件渲染、实际宿主 demo 与性能验证冻结选型，见 TECHNOLOGY_SELECTION.md。
 
 ## ADR-002（产品约束，已确认）
 
-跨平台是交付能力，不是源码语言约束。普通 Web、Flutter iOS/Android/Web、React Native iOS/Android/Web 都必须可嵌入，不要求统一二进制、不强制 WebView，也不要求全部组件使用同一种语言。角色造型、程序化运动、表情、交互、头饰和状态语义应共享实现或数据；宿主适配管理表面/纹理/视图、输入、生命周期和通信。优先现成引擎，避免自研完整底层引擎和提前泛化。
+跨平台是交付能力，不是源码语言约束。普通 Web、Flutter iOS/Android/Web、React Native iOS/Android/Web 都必须可嵌入，不要求统一二进制、移动端禁止 WebView，也不要求全部组件使用同一种语言。角色造型、程序化运动、表情、交互、头饰和状态语义应共享实现或数据；宿主适配管理表面/纹理/视图、输入、生命周期和通信。优先现成引擎，避免自研完整底层引擎和提前泛化。
 
 ## ADR-003（2026-12-07 视觉资产优先）
 
@@ -54,3 +54,6 @@ FMC133 首步：在原实验子路径新增 createFmcRuntime、resolveFmcOwnersh
 FMC134 新增 Three.js 宿主实验适配器，隔离隐藏 Motion Rig 与可见最终 Rig；仅为 ADR-004 的下游实现，不新增顶层系统。私有本地文件预览与实际 Three/浏览器门禁见 FMC134_THREE_ADAPTER.md。
 
 FMC149 行为调度作为 ADR-004 上游可选编排入口 createFmcBehavior，独占现有播放器指令，复用原时钟和三表现系统，不新增表现层、混合器或 Rig 写入者。保留手动诊断路径，用户事件优先，自主行为可关闭；详见 FMC149_BEHAVIOR.md。
+
+## ADR-005（2026-12-12 用户决策）原生移动端
+Flutter iOS/Android 采用 Texture/原生视图候选，RN iOS/Android 采用原生组件/Fabric 适配；两者复用同一平台原生渲染模块，不分别重写动作。Web 采用直接 canvas 接入候选，不以 iframe 为正式依赖。首选验证 Filament（Android Native、iOS Metal）；现有 Three.js 作为 Web 和动作对照。核心移植/复用须通过真实 FMC144 的全部现有能力回归，禁止以播放40个原始clip冒充三系统运行时。详见 FMC158_NATIVE_PIVOT.md。
