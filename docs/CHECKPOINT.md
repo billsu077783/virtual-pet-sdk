@@ -414,3 +414,6 @@ Prior seven CI green; shared semantic catalog generates mobile dispatch, typed D
 
 ## FMC163-A RN Android native view candidate
 Shared SurfacePet extracted from Flutter and reused in Expo native view, same C runtime and semantic contract. New architecture enabled; compile and device pending, iOS RN next. See FMC163_RN_NATIVE.md.
+
+## FMC163-B checkpoint
+Root npm workspace isolation fix 15208e3; RN iOS direct Metal view candidate, shared Probe and command map. New CI/device pending; temporary detach resets state. See FMC163_RN_NATIVE.md.

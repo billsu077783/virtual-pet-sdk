@@ -4,3 +4,6 @@
 
 ## Build correction
 87fd481: seven CI failed before compilation: npm ci EUSAGE missing virtual-pet-native-view and Expo/RN transitive dependencies because packages/* discovered the module manifest. Rename it to package.template.json and materialize package.json only in the isolated staged Expo host. Root npm workspace glob, original lockfile, and strict npm ci unchanged. New CI required; no source compilation failure established.
+
+## FMC163-B iOS native view candidate
+Shared Probe/QuickJS/rig and generated command map, Swift ExpoView + ObjC++ transparent CAMetalLayer, native CADisplayLink 30Hz, aspect-aware viewport bounded 1024 pixels, main-thread allocation and release, hidden/background clock gating. Explicit profile, commands/status same RN adapter. Window detach releases renderer, reattach creates new state; not yet retained across temporary detach. Added pinned iOS staging and unsigned new-architecture CocoaPods build CI. No local Xcode/Expo compile or device validation. No claim of actual alpha, frame rate, independent Fabric Codegen, or full real asset GPU mapping. Root dependency isolation fix 15208e3 retains original npm lock; verify CI. No GLB changes, no WebView, no private asset publication, PR Draft.

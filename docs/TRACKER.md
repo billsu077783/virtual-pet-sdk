@@ -801,3 +801,6 @@ E3a五CI全部通过。完整参考保留，新增contact 29..33线性高度delt
 
 ### FMC163-A RN Android原生视图候选
 3429406五CI通过，Flutter双端查询时运行。提取Flutter TexturePet公共SurfacePet，Flutter producer/RN TextureView分别适配；Expo54/RN0.81.4 newArch开启，Expo Modules原生View+async command/status，复用C/JNI/rig/语义catalog，固定512诊断目标/生命周期/显式profile，新增合成APK CI。未本地编译/设备/独立Fabric Codegen/iOS RN/Web，GLB不改不传，无WebView，PR Draft。详见FMC163_RN_NATIVE.md。
+
+### FMC163-B RN iOS及依赖隔离
+87fd481除Blender外七CI在npm ci失败，root packages/*意外吸纳Expo/RN manifest，修复15208e3改template、仅stage生成package.json，保留原lock/npm ci。新增Swift ExpoView/ObjC++共享Probe/C Runtime直接CAMetalLayer，透明候选/30Hz/1024上限/生命周期/同语义协议，iOS unsigned CI。detach释放、reattach重启状态，非最终生命周期；未本地编译/设备/独立Fabric验收，待CI。无WebView，不改不传GLB，PR Draft。
