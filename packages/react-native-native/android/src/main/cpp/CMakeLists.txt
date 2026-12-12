@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.22)
+project(FmcReactNativeView C)
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../../native-kernel" kernel EXCLUDE_FROM_ALL)
+add_library(fmc_mobile SHARED mobile.c)
+target_link_libraries(fmc_mobile PRIVATE fmc-kernel-session)

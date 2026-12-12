@@ -1,0 +1,10 @@
+{
+  "platforms": [
+    "android"
+  ],
+  "android": {
+    "modules": [
+      "com.virtualpet.flutter_native.VirtualPetViewModule"
+    ]
+  }
+}

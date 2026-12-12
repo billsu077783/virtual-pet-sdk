@@ -411,3 +411,6 @@ Direct Filament CVPixelBuffer swapchain and FlutterTexture, same Probe and share
 
 ## FMC162-C typed API candidate
 Prior seven CI green; shared semantic catalog generates mobile dispatch, typed Dart API, explicit model profile, scalar status and shared disposal. New CI/actual real command replay and device pending. See FMC162_TYPED_API.md.
+
+## FMC163-A RN Android native view candidate
+Shared SurfacePet extracted from Flutter and reused in Expo native view, same C runtime and semantic contract. New architecture enabled; compile and device pending, iOS RN next. See FMC163_RN_NATIVE.md.

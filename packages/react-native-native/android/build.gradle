@@ -1,0 +1,17 @@
+plugins {
+    id 'com.android.library'
+    id 'expo-module-gradle-plugin'
+}
+group = 'com.virtualpet.nativeview'
+version = '0.0.1'
+android {
+    namespace 'com.virtualpet.nativeview'
+    ndkVersion '27.2.12479018'
+    defaultConfig {
+        minSdk 24
+        ndk { abiFilters 'arm64-v8a', 'x86_64' }
+        externalNativeBuild { cmake { arguments "-DQJS_SOURCE=" + (System.getenv('QJS_SOURCE') ?: '') } }
+    }
+    externalNativeBuild { cmake { path 'src/main/cpp/CMakeLists.txt'; version '3.22.1' } }
+}
+dependencies { implementation 'com.google.android.filament:filament-utils-android:1.68.2' }

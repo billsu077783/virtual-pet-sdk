@@ -798,3 +798,6 @@ E3a五CI全部通过。完整参考保留，新增contact 29..33线性高度delt
 
 ### FMC162-C 双端语义控制候选
 3a3ad99七CI全部通过。新增41语义命令共用catalog及Kotlin/ObjC生成映射，Dart typed motion/posture/18 emotion/intensity/tail/yawn/lifecycle/status，默认真实FMC144显式校验不fallback、synthetic opt-in、并发dispose共享Future、原生状态查询，保持旧C ABI。实际123 catalog断言通过，新增Node/Dart CI，真实新指令/新双端编译/设备纹理未执行，run和高开销contact未开放，非正式API冻结。GLB不改不传，无WebView，PR Draft。详见FMC162_TYPED_API.md。
+
+### FMC163-A RN Android原生视图候选
+3429406五CI通过，Flutter双端查询时运行。提取Flutter TexturePet公共SurfacePet，Flutter producer/RN TextureView分别适配；Expo54/RN0.81.4 newArch开启，Expo Modules原生View+async command/status，复用C/JNI/rig/语义catalog，固定512诊断目标/生命周期/显式profile，新增合成APK CI。未本地编译/设备/独立Fabric Codegen/iOS RN/Web，GLB不改不传，无WebView，PR Draft。详见FMC163_RN_NATIVE.md。
