@@ -9,6 +9,8 @@ try{await stat(out);throw Error('output must not exist');}catch(e){if(e.code!=='
 const run=(cmd,args)=>{const r=spawnSync(cmd,args,{stdio:'inherit'});if(r.error||r.status!==0)throw Error(cmd+' failed');};
 await cp('examples/react-native-native-host',out,{recursive:true});
 const mod=join(out,'modules/virtual-pet-native-view');await mkdir(join(out,'modules'),{recursive:true});await cp('packages/react-native-native',mod,{recursive:true});
+// Do not register the template as a root npm workspace. Only staged host installs Expo.
+await cp(join(mod,'package.template.json'),join(mod,'package.json'));
 const source='examples/native-android/app/src/main/';
 const shared=join(mod,'android/src/main/kotlin/com/virtualpet/nativeprobe');await mkdir(shared,{recursive:true});
 for(const n of ['MobileKernel.kt','KernelRig.kt'])await cp(source+'java/com/virtualpet/nativeprobe/'+n,join(shared,n));
