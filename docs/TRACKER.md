@@ -795,3 +795,6 @@ E3a五CI全部通过。完整参考保留，新增contact 29..33线性高度delt
 
 ### FMC162-B iOS FlutterTexture候选
 5f84aa7 Android Native/iOS/Kernel/Precheck/Blender通过，Flutter Android stage成功、编译中。按Filament1.68.2 CVPixelBuffer SwapChain和Flutter3.35.5 BGRA协议，提取共享NativeProbe、iOS plugin/有界4 IOSurface pool/retain+lock/GPU完成再发布/30Hz诊断/同Dart API、CocoaPods staging及无签名CI。每帧swapchain创建销毁与同步阻塞，非最终性能；未本地Xcode/Flutter或设备/透明/方向/真实映射验收，待CI。GLB不改不传，无WebView/PlatformView/CPU readback，PR Draft。详见FMC162_IOS_TEXTURE.md。
+
+### FMC162-C 双端语义控制候选
+3a3ad99七CI全部通过。新增41语义命令共用catalog及Kotlin/ObjC生成映射，Dart typed motion/posture/18 emotion/intensity/tail/yawn/lifecycle/status，默认真实FMC144显式校验不fallback、synthetic opt-in、并发dispose共享Future、原生状态查询，保持旧C ABI。实际123 catalog断言通过，新增Node/Dart CI，真实新指令/新双端编译/设备纹理未执行，run和高开销contact未开放，非正式API冻结。GLB不改不传，无WebView，PR Draft。详见FMC162_TYPED_API.md。

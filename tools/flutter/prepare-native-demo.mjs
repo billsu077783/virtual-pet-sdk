@@ -3,11 +3,13 @@ import {cp,mkdir,readFile,writeFile} from 'node:fs/promises';
 import {resolve,dirname,join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
+import {stageNativeCommands} from './generate-native-commands.mjs';
 const host=resolve(process.argv[2]??'.local/flutter-native-demo'),plugin=join(dirname(host),'flutter-native-plugin');
 const run=(cmd,args)=>{const r=spawnSync(cmd,args,{stdio:'inherit'});if(r.error||r.status!==0)throw Error(cmd+' failed');};
 const platform=process.env.FMC_FLUTTER_PLATFORM??'android';if(!['android','ios'].includes(platform))throw Error('invalid platform');
 run('flutter',['create','--platforms='+platform,'--project-name','fmc_flutter_native_demo',host]);
 await cp('packages/flutter-native',plugin,{recursive:true});
+await stageNativeCommands(plugin);
 await cp('examples/flutter-native-host',host,{recursive:true});
 if(platform==='android'){
 const shared=join(plugin,'android/src/main/kotlin/com/virtualpet/nativeprobe');await mkdir(shared,{recursive:true});

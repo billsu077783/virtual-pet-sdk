@@ -13,7 +13,7 @@ import kotlin.math.max
 
 /** Owns a native Filament surface, kernel and rig. All calls on platform main thread. */
 internal class TexturePet(private val context:Context, private val producer:TextureRegistry.SurfaceProducer,
-                          private val width:Int,private val height:Int):AutoCloseable,Choreographer.FrameCallback,TextureRegistry.SurfaceProducer.Callback {
+                          private val width:Int,private val height:Int,val real:Boolean):AutoCloseable,Choreographer.FrameCallback,TextureRegistry.SurfaceProducer.Callback {
     private var engine:Engine?=null
     private var renderer:Renderer?=null
     private var scene:Scene?=null
@@ -34,10 +34,10 @@ internal class TexturePet(private val context:Context, private val producer:Text
     private var visible=true
     private var scheduled=false
     private var previous=0L
+    private var renderedFrames=0L
     val id:Long get()=producer.id()
     private val choreographer=Choreographer.getInstance()
     fun initialize(){
-        val real=context.assets.list("")?.contains("fmc144.glb")==true
         val bytes=context.assets.open(if(real)"fmc144.glb" else "native-probe.glb").use{it.readBytes()}
         if(real){val hash=MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(""){"%02x".format(it.toInt() and 255)}
             check(bytes.size==36344340&&hash=="9594e7441cbb18b3009eb3f887cec020e205f3d991436d811ecb09ade4ccaf16"){"FMC144 integrity failure"}}
@@ -83,7 +83,10 @@ internal class TexturePet(private val context:Context, private val producer:Text
     override fun onSurfaceCleanup(){if(!closed)detach()}
     fun setForeground(value:Boolean){foreground=value;if(value)schedule() else unschedule()}
     fun setVisible(value:Boolean){visible=value;if(value)schedule() else unschedule()}
-    fun command(op:Int,value:Double):Boolean{check(!closed&&!failed);return checkNotNull(kernel).command(op,value)}
+    fun command(action:String,value:Double):Boolean{check(!closed&&!failed);val op=PetCommands.resolve(action,value,real)?:return false
+        return try{checkNotNull(kernel).command(op,value)}catch(e:Throwable){fail(e);throw e}
+    }
+    fun status():Map<String,Any> = mapOf("profile" to if(real)"fmc144" else "synthetic","visible" to visible,"foreground" to foreground,"failed" to failed,"renderedFrames" to renderedFrames)
     private fun schedule(){if(!closed&&!failed&&foreground&&visible&&swap!=null&&!scheduled){scheduled=true;choreographer.postFrameCallback(this)}}
     private fun unschedule(){choreographer.removeFrameCallback(this);scheduled=false;previous=0L}
     override fun doFrame(t:Long){
@@ -94,7 +97,7 @@ internal class TexturePet(private val context:Context, private val producer:Text
             val dt=if(previous==0L)0.0 else ((t-previous)/1e9).let{if(it in 0.0..0.25)it.coerceAtMost(.12) else 0.0};previous=t
             val k=checkNotNull(kernel);k.step(dt);checkNotNull(rig).apply(k.frame)
             checkNotNull(asset).instance.animator.updateBoneMatrices()
-            val r=checkNotNull(renderer);if(r.beginFrame(chain,t)){r.render(checkNotNull(view));r.endFrame()}
+            val r=checkNotNull(renderer);if(r.beginFrame(chain,t)){r.render(checkNotNull(view));r.endFrame();renderedFrames++}
             schedule()
         }catch(e:Throwable){fail(e)}
     }

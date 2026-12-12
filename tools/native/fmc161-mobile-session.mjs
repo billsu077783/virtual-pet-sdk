@@ -8,7 +8,11 @@ export function createMobileProbeSession(){
  for(const m of layout.morphs){if(m.name==='dragon_mesh'){if(m.count!==49)throw Error('body morph mismatch');breath+=25;found=true;break;}breath+=m.count;}
  if(!found)throw Error('missing body morph');
  const layoutJSON=JSON.stringify({version:1,nodes:['ProbeJoint'],morphs:[{name:'ProbeMesh',count:1}]});
- return Object.freeze({width:18,layoutJSON,command:inner.command,step(dt){
+ return Object.freeze({width:18,layoutJSON,command(op,value=0){
+  // Internal probes keep legacy op 1; unsupported public commands must not poison VM.
+  if(![1,2,3,5,6,7,109].includes(op)||!Number.isFinite(value)||op===2&&Math.abs(value)>1)return false;
+  return inner.command(op,value);
+ },step(dt){
   const frame=inner.step(dt),out=new Float32Array(18);
   out[0]=frame[0];out.set(frame.subarray(tail,tail+16),1);
   // One synthetic joint displays both root lateral movement and tail rotation.

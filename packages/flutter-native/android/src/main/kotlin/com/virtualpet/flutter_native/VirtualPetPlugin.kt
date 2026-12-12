@@ -36,11 +36,13 @@ class VirtualPetPlugin:FlutterPlugin,ActivityAware,MethodChannel.MethodCallHandl
                 "create"->{
                     val w=checkNotNull(call.argument<Int>("width"));val h=checkNotNull(call.argument<Int>("height"));check(w in 64..1024&&h in 64..1024)
                     check(pets.size<4){"Diagnostic instance limit"}
+                    val profile=checkNotNull(call.argument<String>("profile"));check(profile in listOf("fmc144","synthetic"))
                     val b=checkNotNull(binding);val producer=b.textureRegistry.createSurfaceProducer()
-                    val p=TexturePet(b.applicationContext,producer,w,h)
+                    val p=TexturePet(b.applicationContext,producer,w,h,profile=="fmc144")
                     try{p.initialize();p.setForeground(foreground);pets[p.id]=p;result.success(p.id)}catch(e:Throwable){p.close();throw e}
                 }
-                "command"->{val p=pet(call);val op=checkNotNull(call.argument<Int>("op"));val v=checkNotNull(call.argument<Double>("value"));check(v.isFinite());result.success(p.command(op,v))}
+                "command"->{val p=pet(call);val action=checkNotNull(call.argument<String>("action"));val v=checkNotNull(call.argument<Number>("value")).toDouble();result.success(p.command(action,v))}
+                "status"->{result.success(pet(call).status())}
                 "visible"->{pet(call).setVisible(checkNotNull(call.argument<Boolean>("value")));result.success(null)}
                 "dispose"->{val id=checkNotNull(call.argument<Number>("id")).toLong();pets.remove(id)?.close();result.success(null)}
                 else->result.notImplemented()

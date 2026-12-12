@@ -2,15 +2,18 @@
 #import <CoreVideo/CoreVideo.h>
 #import <QuartzCore/QuartzCore.h>
 #include "NativeProbe.hpp"
+#include "PetCommands.hpp"
 
 // Flutter raster thread reads only the retained completed buffer; main thread owns Filament.
 @interface FmcTexturePet : NSObject <FlutterTexture>
 @property(nonatomic) int64_t textureId;
 @property(nonatomic) BOOL visible;
 @property(nonatomic) BOOL failed;
-- (BOOL)initializeWidth:(NSUInteger)width height:(NSUInteger)height bundle:(NSBundle*)bundle;
+@property(nonatomic) BOOL real;
+@property(nonatomic) NSUInteger renderedFrames;
+- (BOOL)initializeWidth:(NSUInteger)width height:(NSUInteger)height bundle:(NSBundle*)bundle real:(BOOL)real;
 - (BOOL)tick:(double)now;
-- (int)command:(int)op value:(double)value;
+- (int)command:(NSString*)action value:(double)value;
 - (void)resetClock;
 - (void)close;
 @end
@@ -25,9 +28,10 @@
     if((self=[super init])){_lock=[NSLock new];_visible=YES;}
     return self;
 }
-- (BOOL)initializeWidth:(NSUInteger)width height:(NSUInteger)height bundle:(NSBundle*)bundle {
-    NSString* privatePath=[bundle pathForResource:@"fmc144" ofType:@"glb"];
-    NSString* path=privatePath?:[bundle pathForResource:@"native-probe" ofType:@"glb"];
+- (BOOL)initializeWidth:(NSUInteger)width height:(NSUInteger)height bundle:(NSBundle*)bundle real:(BOOL)real {
+    _real=real;
+    NSString* privatePath=real?[bundle pathForResource:@"fmc144" ofType:@"glb"]:nil;
+    NSString* path=real?privatePath:[bundle pathForResource:@"native-probe" ofType:@"glb"];
     NSString* script=[bundle pathForResource:@"fmc-mobile" ofType:@"js"];
     NSData* data=path?[NSData dataWithContentsOfFile:path]:nil;
     NSData* source=script?[NSData dataWithContentsOfFile:script]:nil;
@@ -63,13 +67,14 @@
     if(!rendered){CVPixelBufferRelease(next);return NO;}
     [_lock lock];CVPixelBufferRef old=_latest;_latest=next;[_lock unlock];
     if(old)CVPixelBufferRelease(old);
-    return YES;
+    ++_renderedFrames;return YES;
 }
 - (CVPixelBufferRef)copyPixelBuffer {
     [_lock lock];CVPixelBufferRef result=_latest?CVPixelBufferRetain(_latest):nullptr;[_lock unlock];return result;
 }
-- (int)command:(int)op value:(double)value {
-    if(_closed||_failed||!_probe||!std::isfinite(value))return -1;
+- (int)command:(NSString*)action value:(double)value {
+    if(_closed||_failed||!_probe)return -1;
+    int op=resolvePetCommand(action,value,_real);if(op<0)return 0;
     int r=fmc_kernel_command(_probe->kernel,op,value);
     if(r<0)_failed=YES;return r;
 }
@@ -141,19 +146,21 @@
     if([call.method isEqualToString:@"create"]){
         NSNumber* w=args[@"width"],*h=args[@"height"];
         if(![w isKindOfClass:NSNumber.class]||![h isKindOfClass:NSNumber.class]||w.integerValue<64||w.integerValue>1024||h.integerValue<64||h.integerValue>1024||_pets.count>=4){result(error(@"Invalid dimensions or instance limit"));return;}
+        NSString* profile=args[@"profile"];if(![profile isKindOfClass:NSString.class]||![@[@"fmc144",@"synthetic"] containsObject:profile]){result(error(@"Invalid asset profile"));return;}
         FmcTexturePet* p=[FmcTexturePet new];NSBundle* bundle=[self assetBundle];
-        if(!bundle||![p initializeWidth:w.unsignedIntegerValue height:h.unsignedIntegerValue bundle:bundle]){[p close];result(error(@"Native texture init/layout failed"));return;}
+        if(!bundle||![p initializeWidth:w.unsignedIntegerValue height:h.unsignedIntegerValue bundle:bundle real:[profile isEqualToString:@"fmc144"]]){[p close];result(error(@"Native texture init/layout failed"));return;}
         int64_t id=[_registry registerTexture:p];if(!id){[p close];result(error(@"Texture registration failed"));return;}
         p.textureId=id;_pets[@(id)]=p;[self updateSchedule];result(@(id));return;
     }
-    if(![@[@"command",@"visible",@"dispose"] containsObject:call.method]){result(FlutterMethodNotImplemented);return;}
+    if(![@[@"command",@"visible",@"dispose",@"status"] containsObject:call.method]){result(FlutterMethodNotImplemented);return;}
     NSNumber* key=args[@"id"];FmcTexturePet* p=[key isKindOfClass:NSNumber.class]?_pets[key]:nil;
     if([call.method isEqualToString:@"dispose"]){if(p){[_pets removeObjectForKey:key];[_registry unregisterTexture:p.textureId];[p close];}[self updateSchedule];result(nil);return;}
     if(!p){result(error(@"Unknown texture"));return;}
+    if([call.method isEqualToString:@"status"]){result(@{@"profile":p.real?@"fmc144":@"synthetic",@"visible":@(p.visible),@"foreground":@(_foreground),@"failed":@(p.failed),@"renderedFrames":@(p.renderedFrames)});return;}
     if([call.method isEqualToString:@"visible"]){if(![args[@"value"] isKindOfClass:NSNumber.class]){result(error(@"Invalid visibility"));return;}p.visible=[args[@"value"] boolValue];[p resetClock];[self updateSchedule];result(nil);return;}
-    NSNumber* op=args[@"op"],*v=args[@"value"];
-    if(![op isKindOfClass:NSNumber.class]||![v isKindOfClass:NSNumber.class]){result(error(@"Invalid command"));return;}
-    int r=[p command:op.intValue value:v.doubleValue];[self updateSchedule];if(r<0)result(error(@"Native command failed"));else result(@(r==1));
+    NSString* action=args[@"action"];NSNumber* v=args[@"value"];
+    if(![action isKindOfClass:NSString.class]||![v isKindOfClass:NSNumber.class]){result(error(@"Invalid command"));return;}
+    int r=[p command:action value:v.doubleValue];[self updateSchedule];if(r<0)result(error(@"Native command failed"));else result(@(r==1));
 }
 - (void)detachFromEngineForRegistrar:(NSObject<FlutterPluginRegistrar>*)registrar {
     [_display invalidate];_display=nil;[[NSNotificationCenter defaultCenter] removeObserver:self];

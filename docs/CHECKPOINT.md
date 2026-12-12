@@ -408,3 +408,6 @@ Actual private FMC144 C/QuickJS 8286-frame parity passed, 7051386 scalars. Andro
 
 ## FMC162-B iOS native texture candidate
 Direct Filament CVPixelBuffer swapchain and FlutterTexture, same Probe and shared runtime, bounded pool and conservative synchronization. CI and device validation pending. See FMC162_IOS_TEXTURE.md.
+
+## FMC162-C typed API candidate
+Prior seven CI green; shared semantic catalog generates mobile dispatch, typed Dart API, explicit model profile, scalar status and shared disposal. New CI/actual real command replay and device pending. See FMC162_TYPED_API.md.

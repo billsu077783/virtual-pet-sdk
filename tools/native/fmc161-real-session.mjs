@@ -11,6 +11,7 @@ import {tailInertiaEligible} from '../../packages/pet-core/src/fmc/fmc145-tail-i
 import {encodeNativePose} from '../../packages/pet-core/src/fmc/fmc161-native-pose.mjs';
 import {createPortableContactGeometry} from '../../packages/pet-core/src/fmc/fmc161-contact-geometry.mjs';
 import {contactElasticRegion} from '../../packages/pet-core/src/fmc/fmc147-contact-runtime.mjs';
+import {FMC162_EMOTIONS,FMC162_MOTIONS} from '../../packages/pet-core/src/fmc/fmc162-command-contract.mjs';
 import {clonePoseRecord} from './fmc161-kernel-scenario.mjs';
 const ownership=Object.freeze({face:false,head:true,gaze:false,ear:true,breath:true});
 export function createVerifiedRealSession(input,{contactDiagnostic=false}={}){
@@ -33,9 +34,13 @@ export function createVerifiedRealSession(input,{contactDiagnostic=false}={}){
  const geometry=contactDiagnostic?createPortableContactGeometry(bytes,{optimized:true}):undefined;
  const rt=createFmcRuntime({binding:{assetSHA256:FMC_ASSET_PROFILES.fmc144.sha256,apply:applyFmcPose},body:{sample:motion.sample},physics:{sample({time}){const contact=motion.contact();const state=motion.state(time);return {contact,tailInertia:tailInertiaEligible(state,contact),elasticRegion:contactDiagnostic?contactElasticRegion(state,contact):undefined};}},controllerOptions:{seed:4321},contactGeometry:geometry});
  // Full scan is a private diagnostic only. Native factory defaults to authored contact.
- const play=id=>{const state=motion.state(rt.getClock().time);if(state.posture)return false;const a=actions.resolve(id);motion.play(a.name,{...a.options,ownership:{...ownership}},rt.getClock().time);return true;};
+ const play=id=>{const state=motion.state(rt.getClock().time);if(state.posture||!actions.actions.some(a=>a.id===id&&a.available))return false;const a=actions.resolve(id);motion.play(a.name,{...a.options,ownership:{...ownership}},rt.getClock().time);return true;};
  play('idle');
  function command(op,value=0){
+  if(!Number.isInteger(op)||!Number.isFinite(value))return false;
+  if(op>=100&&op<100+FMC162_EMOTIONS.length)return value>=0&&value<=1&&rt.setEmotion(FMC162_EMOTIONS[op-100],value);
+  if(op>=20&&op<=29){const id=Object.keys(FMC162_MOTIONS).find(k=>FMC162_MOTIONS[k]===op);return value===0&&!!id&&play(id);}
+  if(op===2&&Math.abs(value)>1)return false;
   switch(op){
    case 1:return rt.setEmotion('clingy');
    case 2:return rt.requestTailImpulse(value);
