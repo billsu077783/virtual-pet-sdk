@@ -786,3 +786,6 @@ E2五项CI全部通过。新增无Three的完整CPU参考，Sparse/implicit zero
 
 ### FMC161-E3b 接触几何精确增量优化
 E3a五CI全部通过。完整参考保留，新增contact 29..33线性高度delta、精确reference快照cache、非接触变化full fallback、全身min不省略；真实FMC144 18组对比最大差4.44e-16，候选重算22554/70099/39097 of159874，重复固定reference约2–28ms、首次约40–129ms，非实时验收。实际合成2测试/50断言通过，私有benchmark/Node新增。JS contactDiagnostic opt-in优化，native仍关闭；真实完整session audit、移动QuickJS/GPU/动态reference性能未验（本地DNS限制），不改GLB、不使用WebView，PR Draft。详见FMC161_CONTACT_OPTIMIZED.md。
+
+### FMC161-F1 真实打包Runtime状态验收
+42aa6fb四CI通过，Android artifact 16596333245已生成。下载校验APK ZIP，提取实际fmc-mobile.js并加载私有精确FMC144；Node实际8285帧/7050535数值全有限，动作/情绪/尾惯性/四姿态/暂停恢复/重置/双实例隔离通过，P95 .653ms（不含contact，非移动）。contact opt-in三姿态各100帧/95 applied，原coverage/penetration均满足，P95约48–123ms，移动默认关闭。新增私有bundle/native replay及Linux/macOS CI可下载C程序（无私有资产），尚未执行新C/真实QuickJS/设备GPU，待CI。GLB不改不上传，无WebView，PR Draft。详见FMC161_REAL_STATE_AUDIT.md。

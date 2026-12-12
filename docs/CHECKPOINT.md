@@ -399,3 +399,6 @@ All E2 CI green. Exact real asset portable full scan matches independent referen
 
 ## FMC161-E3b exact contact delta optimization
 E3a CI green. Exact candidate-height deltas and unchanged reference cache; 18 real-asset comparisons max error 4.44e-16, changing pose still expensive. Native default disabled; full real session and device performance pending. See FMC161_CONTACT_OPTIMIZED.md.
+
+## FMC161-F1 actual packaged runtime audit
+Actual CI APK bundle + exact private GLB: 8285 main frames and independent instance passed Node state audit, opt-in contact 3x100 frames passed gates but expensive. Native private replay tooling added, CI pending; real QuickJS and device acceptance pending. See FMC161_REAL_STATE_AUDIT.md.

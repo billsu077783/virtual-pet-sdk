@@ -30,7 +30,7 @@ jobs:
       - run: node tools/native/build-kernel-probe.mjs .local/fmc-kernel.js
       - run: |
           cmake -S examples/native-kernel -B .local/native-kernel -DQJS_SOURCE="$RUNNER_TEMP/quickjs" -DCMAKE_BUILD_TYPE=Release
-          cmake --build .local/native-kernel --target fmc-kernel-probe fmc-kernel-persistent --parallel 2
+          cmake --build .local/native-kernel --target fmc-kernel-probe fmc-kernel-persistent fmc-kernel-real-audit --parallel 2
       - run: |
           .local/native-kernel/fmc-kernel-probe .local/fmc-kernel.js > .local/native-kernel-result.json
           node tools/native/check-kernel-parity.mjs .local/native-kernel-result.json
@@ -38,3 +38,15 @@ jobs:
         run: |
           .local/native-kernel/fmc-kernel-persistent .local/fmc-kernel.js > .local/native-kernel-persistent.json
           node tools/native/check-persistent-parity.mjs .local/native-kernel-persistent.json
+      - name: Build private-audit executable bundle (no private model)
+        run: |
+          node tools/native/build-kernel-probe.mjs .local/fmc-mobile.js --mobile
+          mkdir -p .local/real-audit-tools
+          cp .local/native-kernel/fmc-kernel-real-audit .local/fmc-mobile.js .local/real-audit-tools/
+          cp tools/native/audit-real-native.mjs tools/native/audit-real-bundle.mjs .local/real-audit-tools/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fmc-real-audit-tools-${{ matrix.os }}
+          path: .local/real-audit-tools/
+          include-hidden-files: true
+          if-no-files-found: error

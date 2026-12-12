@@ -18,3 +18,6 @@ target_include_directories(fmc-kernel-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
 set_target_properties(fmc-kernel-session PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES)
 add_executable(fmc-kernel-persistent persistent.c)
 target_link_libraries(fmc-kernel-persistent PRIVATE fmc-kernel-session)
+
+add_executable(fmc-kernel-real-audit real-audit.c)
+target_link_libraries(fmc-kernel-real-audit PRIVATE fmc-kernel-session)
