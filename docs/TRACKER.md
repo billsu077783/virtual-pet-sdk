@@ -810,3 +810,6 @@ b18d52e四CI通过、移动端查询时运行。新增直接DOM canvas Three渲�
 
 ### FMC164-B Flutter/RN Web宿主候选
  a068352主线Precheck含真实Chromium软件WebGL direct Canvas合成draw/alpha/visibility/dispose/remount/错误资产拒绝、Node Three映射均通过。新增Flutter Web conditional HtmlElementView+JS interop同Dart controller、RN index.web.js直接DOM canvas+取消/语义ref，统一Vite bundle，stage隔离，双Web build+Chromium smoke CI。未本地编译新宿主/真实Web GPU/设备，待CI；GLB不改不传，无iframe/WebView，PR Draft。详见FMC164_FRAMEWORK_WEB.md。
+
+### FMC165-A0 最新正式资产CPU回归
+248140b九既有CI通过，双Web失败；c9176b9修Flutter3.35.5参数、RN显式Web入口/诊断，待新CI。实际下载Linux artifact16598593213并校验，正式FMC144 C/QuickJS↔Node 8286帧/7051386值max4.44e-16，CPU平均1.009ms/帧(含输出)；另实际Node 16355帧，41有效语义指令全部接受、非默认动作/情绪数值变化、四姿态退出、4无效拒绝、暂停恢复通过。新增复现脚本，仓库版尚未执行；真实GPU/设备/跨端全量性能待验。无私有资产上传、不改GLB、PR Draft。详见FMC165_QUALIFICATION.md。

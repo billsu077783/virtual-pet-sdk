@@ -423,3 +423,6 @@ Direct Web canvas candidate using same native session and Float32 rig packet; sy
 
 ## FMC164-B framework Web candidate
 Core direct Canvas Chromium and Three mapping green. Flutter Web HtmlElementView and RN Web direct DOM adapters with same bundled runtime, new build/smoke matrix pending. See FMC164_FRAMEWORK_WEB.md.
+
+## FMC165-A0
+Current actual CI C/QuickJS real asset parity rerun passed; 41 semantic commands replayed in Node, 16355 frames. Web host corrections pending new CI; real GPU/device acceptance not complete. See FMC165_QUALIFICATION.md.
