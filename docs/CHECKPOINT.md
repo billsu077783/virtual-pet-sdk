@@ -369,3 +369,6 @@ User rejects WebView mobile integration. Freeze legacy candidates, start indepen
 
 ## FMC159 native iOS candidate
 Android SDK setup correction and iOS Metal standalone authored-clip probe, CI pending. No model changes or runtime parity. See FMC159_IOS_NATIVE.md.
+
+## FMC160 pose boundary checkpoint
+Native build environment fixes; renderer-neutral JS pose IO now used by existing Three bridge. Native driver and full parity pending. See FMC160_POSE_PORT.md.

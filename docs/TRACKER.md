@@ -756,3 +756,6 @@ FMC156 CI follow-up: 48922330066 Dart test/分析/Web编译成功，Android asse
 
 ### FMC159 iOS原生Metal探针（源码阶段）
 FMC158 Precheck 48923267353/Blender 48923267352成功，Android 48923267450在sdkmanager未找到处失败（未进入编译），已补Android SDK setup。新增iOS UIKit/MTKView+Filament1.68.2 Objective-C++候选、官方SDK SHA校验、同一合成fixture或精确私有FMC144、原始clip、生命周期/释放与unsigned device compile CI。未本地Xcode/Android构建、真机/透明/三系统验收；不宣称原生通过，不修改GLB，PR Draft。详见FMC159_IOS_NATIVE.md。
+
+### FMC160 渲染无关pose接口（第一步）
+FMC159 Precheck 48923740018/Blender 48923740031成功，Android 48923740021失败在setup-android默认tools已废弃，明确platform-tools；iOS 48923740076下载及SHA成功，路径断言失败，支持arm64/universal lib并输出诊断。提取createFmcPosePort并接入原Three bridge，局部TRS/morph、fresh snapshot、预校验、单次写入、apply-only contact scratch、释放；实际JS工具10项断言通过，新增Node回归。尚非Native ABI/原生驱动/三系统移植，CI待确认，无真实资产/真机验收，不修改GLB，PR Draft。详见FMC160_POSE_PORT.md。

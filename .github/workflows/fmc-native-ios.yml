@@ -26,7 +26,11 @@ jobs:
           header="$(find "$RUNNER_TEMP/filament-ios" -name Engine.h -path '*/include/filament/Engine.h' -print -quit)"
           test -n "$header"
           root="$(dirname "$(dirname "$(dirname "$header")")")"
-          test -d "$root/lib/arm64"
+          echo "Filament root: $root"
+          find "$root/lib" -maxdepth 2 -name libfilament.a -print
+          if [ ! -f "$root/lib/arm64/libfilament.a" ] && [ ! -f "$root/lib/universal/libfilament.a" ]; then
+            echo "No device library in known archive layout"; exit 1
+          fi
           echo "FILAMENT_ROOT=$root" >> "$GITHUB_ENV"
       - run: node tools/native/make-fixture.mjs examples/native-ios/Assets/native-probe.glb
       - name: Generate Xcode project
