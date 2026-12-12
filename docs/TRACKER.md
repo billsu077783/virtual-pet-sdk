@@ -783,3 +783,6 @@ D2 iOS 48926190277/Precheck 48926190267/Blender 48926190281/Kernel 48926190273�
 
 ### FMC161-E3a 便携物理接触精确参考
 E2五项CI全部通过。新增无Three的完整CPU参考，Sparse/implicit zero morph、35 joints、22 primitives/159874 vertices、48824 torso vertices；真实仰/侧/趴3组 .975 release 对照NumPy/SciPy最大误差3.39e-8、原门槛coverage/penetration均满足；Node全扫约132–149ms/组，不适合逐帧。6项合成断言实际通过，新增Node及私有复现脚本。真实session opt-in contactDiagnostic/op16，仅JS诊断，native默认关闭，尚未执行完整真实session、原生GPU、优化或设备性能。私有资产不改不传，PR Draft，无WebView。详见FMC161_CONTACT_GEOMETRY.md。
+
+### FMC161-E3b 接触几何精确增量优化
+E3a五CI全部通过。完整参考保留，新增contact 29..33线性高度delta、精确reference快照cache、非接触变化full fallback、全身min不省略；真实FMC144 18组对比最大差4.44e-16，候选重算22554/70099/39097 of159874，重复固定reference约2–28ms、首次约40–129ms，非实时验收。实际合成2测试/50断言通过，私有benchmark/Node新增。JS contactDiagnostic opt-in优化，native仍关闭；真实完整session audit、移动QuickJS/GPU/动态reference性能未验（本地DNS限制），不改GLB、不使用WebView，PR Draft。详见FMC161_CONTACT_OPTIMIZED.md。

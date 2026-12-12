@@ -396,3 +396,6 @@ Exact private GLB hash rechecked; full 851-float pose source integration on both
 
 ## FMC161-E3a portable contact reference
 All E2 CI green. Exact real asset portable full scan matches independent reference at three authored contact poses; 132–149ms local scan, native default disabled. Opt-in JS diagnostic, optimized runtime/device and full real session audit pending. See FMC161_CONTACT_GEOMETRY.md.
+
+## FMC161-E3b exact contact delta optimization
+E3a CI green. Exact candidate-height deltas and unchanged reference cache; 18 real-asset comparisons max error 4.44e-16, changing pose still expensive. Native default disabled; full real session and device performance pending. See FMC161_CONTACT_OPTIMIZED.md.

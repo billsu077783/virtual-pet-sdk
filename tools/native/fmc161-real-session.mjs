@@ -30,7 +30,7 @@ export function createVerifiedRealSession(input,{contactDiagnostic=false}={}){
  if(width!==851||morphs.reduce((a,m)=>a+m.primitives,0)!==14)throw Error('FMC144 frame layout mismatch');
  const layoutJSON=JSON.stringify({version:1,nodes:[...nodes],morphs});
  const motion=withPostureRoutes(createMotionTimeline(sampler),sampler),actions=createFmcActionCatalog(sampler.clips.map(c=>c.name));
- const geometry=contactDiagnostic?createPortableContactGeometry(bytes):undefined;
+ const geometry=contactDiagnostic?createPortableContactGeometry(bytes,{optimized:true}):undefined;
  const rt=createFmcRuntime({binding:{assetSHA256:FMC_ASSET_PROFILES.fmc144.sha256,apply:applyFmcPose},body:{sample:motion.sample},physics:{sample({time}){const contact=motion.contact();const state=motion.state(time);return {contact,tailInertia:tailInertiaEligible(state,contact),elasticRegion:contactDiagnostic?contactElasticRegion(state,contact):undefined};}},controllerOptions:{seed:4321},contactGeometry:geometry});
  // Full scan is a private diagnostic only. Native factory defaults to authored contact.
  const play=id=>{const state=motion.state(rt.getClock().time);if(state.posture)return false;const a=actions.resolve(id);motion.play(a.name,{...a.options,ownership:{...ownership}},rt.getClock().time);return true;};
