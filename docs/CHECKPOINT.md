@@ -378,3 +378,6 @@ Android previous native APK compile succeeded. iOS Aabb compile fix. Shared synt
 
 ## FMC161-B shared computation checkpoint
 Previous both native compile gates green. Native embedded QuickJS-ng candidate C harness, shared production JS math on synthetic provider, cross-engine CI pending. No mobile runtime link or real asset parity. See FMC161_SHARED_KERNEL.md.
+
+## FMC161-C portable sampler checkpoint
+QuickJS callback signature corrected; independent GLB authored-pose sampler and synthetic comparison tests added. Real FMC144 parity and native integration pending. See FMC161_GLB_SAMPLER.md.

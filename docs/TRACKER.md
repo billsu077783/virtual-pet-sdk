@@ -765,3 +765,6 @@ FMC160 Precheck 48924071404/Blender 48924071321成功；Android 48924071328 APK�
 
 ### FMC161-B 共享计算原生候选（诊断）
 5a7c254 Android 48924424304/iOS 48924424258/Precheck 48924424370/Blender 48924424312全部通过（编译非设备）。提取原applyFmcPose纯数学，保留正式资产SHA/rig gate；候选QuickJS-ng v0.18.0固定commit、原生C嵌入/内存栈中断限制，无WebView/DOM/HTTP，Linux/macOS C VM与Node逐通道比对CI。实际JS工具19模块、9断言、8帧/2849数值通过；合成动作provider、表情/尾惯性/接触保护/暂停，不含真实GLB采样及接触几何。未本地C/QuickJS执行、移动链接、真机性能或真实资产验证，新CI待确认，不冻结计算后端，不改GLB，PR Draft。详见FMC161_SHARED_KERNEL.md。
+
+### FMC161-C 可移植GLB动作采样（第一步）
+fb21298 Precheck 48925030052/Blender 48925030047/iOS 48925030057成功；QuickJS 48925030184两平台qjs静态库成功、C回调签名错误，已改JSContext*，原生VM执行仍待确认。新增无Three/DOM的GLB局部TRS/Morph采样器，LINEAR/STEP/CUBICSPLINE、四元数、fresh defaults、边界拒绝；实际JS工具13项断言通过，新增Node及真实Three synthetic fixture 7时点比较CI。未接生产runtime/原生VM、真实FMC144 40 clips与contact未验，限制matrix/sparse等，不改GLB、不使用WebView、PR Draft。详见FMC161_GLB_SAMPLER.md。

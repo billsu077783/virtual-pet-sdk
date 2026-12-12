@@ -4,8 +4,8 @@
 #include <stdlib.h>
 #include <stdint.h>
 
-static int interrupt(JSRuntime *rt, void *opaque) {
-    (void)rt;
+static int interrupt(JSContext *ctx, void *opaque) {
+    (void)ctx;
     unsigned *budget=opaque;
     if(!*budget)return 1;
     --*budget;

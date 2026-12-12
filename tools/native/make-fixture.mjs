@@ -1,5 +1,6 @@
 import {mkdir,writeFile} from 'node:fs/promises';
-import {dirname} from 'node:path';
+import {dirname,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
 export function createFixture(){
  const binary=[],views=[],accessors=[];
  function add(values,type,count,componentType=5126,extra={}){
@@ -30,4 +31,6 @@ export function createFixture(){
  out.set(raw,20);d.setUint32(20+raw.length,binary.length,true);d.setUint32(24+raw.length,0x004e4942,true);out.set(binary,28+raw.length);
  return out;
 }
-const target=process.argv[2];if(!target)throw Error('output path required');await mkdir(dirname(target),{recursive:true});await writeFile(target,createFixture());
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ const target=process.argv[2];if(!target)throw Error('output path required');await mkdir(dirname(target),{recursive:true});await writeFile(target,createFixture());
+}
