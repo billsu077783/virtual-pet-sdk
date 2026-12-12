@@ -57,3 +57,6 @@ FMC149 行为调度作为 ADR-004 上游可选编排入口 createFmcBehavior，�
 
 ## ADR-005（2026-12-12 用户决策）原生移动端
 Flutter iOS/Android 采用 Texture/原生视图候选，RN iOS/Android 采用原生组件/Fabric 适配；两者复用同一平台原生渲染模块，不分别重写动作。Web 采用直接 canvas 接入候选，不以 iframe 为正式依赖。首选验证 Filament（Android Native、iOS Metal）；现有 Three.js 作为 Web 和动作对照。核心移植/复用须通过真实 FMC144 的全部现有能力回归，禁止以播放40个原始clip冒充三系统运行时。详见 FMC158_NATIVE_PIVOT.md。
+
+## ADR-006（2026-12-12）多角色通用SDK与生产流水线优先
+FMC144 为首只验证样本，不是通用rig标准。以可信 PetDefinition manifest + GLB 驱动动态布局、语义role/动作/表情/物理/socket/能力映射；共用三系统及渲染宿主，不为每只角色复制Runtime，不要求全部角色支持相同解剖能力。角色生成流水线与SDK分离。逐步抽离FMC固定参数，旧角色必须保持数值回归。详见 MULTI_PET_PLATFORM.md。当前v1 admission仅验证映射与摘要，不等于运行时已通用化。

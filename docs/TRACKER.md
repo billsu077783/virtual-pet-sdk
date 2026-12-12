@@ -819,3 +819,6 @@ b18d52e四CI通过、移动端查询时运行。新增直接DOM canvas Three渲�
 
 ### 2026-12-12 main开发基线冻结
 PR#5十项CI通过（RN Android 429重跑成功），main变更无冲突，实际合并 3020017b0194c59b3310e5c85edcc591e7ec4008；#3归档关闭，无开放PR。开发基线标识v0.1.0-alpha.1，非tag/包版本/正式发布；保留私有FMC144及独立站点，main CI/线上待核，真机视觉/性能仍为发布门槛。后续从main独立分支，详见NEXT_DEVELOPMENT_PLAN.md。
+
+### 多角色平台 P0-A
+用户调整优先级：批量桌宠生产、统一SDK先于小龙优化。main alpha冻结不动，feat/multi-pet-contract 新分支。审查FMC固定资产/rig/clip/姿态/packet/profile耦合；新增可信双SHA PetContract v1 admission、动态layout及声明能力、两个不同合成GLB测试。尚未通用Runtime/renderer/艺术角色生成，CI待核。第二/三角色建议四足猫、短翼企鹅，尚未锁定。详见MULTI_PET_PLATFORM.md。
