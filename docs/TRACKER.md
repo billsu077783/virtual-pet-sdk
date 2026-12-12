@@ -792,3 +792,6 @@ E3a五CI全部通过。完整参考保留，新增contact 29..33线性高度delt
 
 ### FMC161-F2 / FMC162-A 真实原生一致性与Flutter Texture
 实际下载CI Linux C/QuickJS artifact16597670395，ZIP SHA匹配；正式FMC144 8286帧/7051386值，max4.44e-16，native CPU平均1.365ms/帧（含证据写出），双实例初始化746.607ms，desktop非手机/GPU。新增Android Flutter SurfaceProducer直接Filament SwapChain、透明候选、共享JNI/KernelRig/C源码自动stage、scalar MethodChannel、生命周期和独立实例、Flutter CI。未本地Flutter编译/真机/透明/性能/iOS FlutterTexture，动态contact默认关闭，GLB不改不传，无WebView，PR Draft。详见FMC162_FLUTTER_NATIVE.md。
+
+### FMC162-B iOS FlutterTexture候选
+5f84aa7 Android Native/iOS/Kernel/Precheck/Blender通过，Flutter Android stage成功、编译中。按Filament1.68.2 CVPixelBuffer SwapChain和Flutter3.35.5 BGRA协议，提取共享NativeProbe、iOS plugin/有界4 IOSurface pool/retain+lock/GPU完成再发布/30Hz诊断/同Dart API、CocoaPods staging及无签名CI。每帧swapchain创建销毁与同步阻塞，非最终性能；未本地Xcode/Flutter或设备/透明/方向/真实映射验收，待CI。GLB不改不传，无WebView/PlatformView/CPU readback，PR Draft。详见FMC162_IOS_TEXTURE.md。

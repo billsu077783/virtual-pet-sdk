@@ -405,3 +405,6 @@ Actual CI APK bundle + exact private GLB: 8285 main frames and independent insta
 
 ## FMC161-F2 / FMC162-A checkpoint
 Actual private FMC144 C/QuickJS 8286-frame parity passed, 7051386 scalars. Android Flutter SurfaceProducer direct Filament adapter source + CI, iOS texture/device pending. See FMC162_FLUTTER_NATIVE.md.
+
+## FMC162-B iOS native texture candidate
+Direct Filament CVPixelBuffer swapchain and FlutterTexture, same Probe and shared runtime, bounded pool and conservative synchronization. CI and device validation pending. See FMC162_IOS_TEXTURE.md.
