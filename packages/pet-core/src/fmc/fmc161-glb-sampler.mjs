@@ -20,7 +20,10 @@ export function createGlbPoseSampler(input){
  const names=[],defaults={bones:{},translations:{},scales:{},morphs:{}},morphCounts={};
  for(const node of j.nodes){
   const name=node.name;
-  if(typeof name!=='string'||!name||['__proto__','constructor','prototype'].includes(name)||names.includes(name)||node.matrix!==undefined)throw Error('unsupported named TRS node '+name);
+  if(typeof name!=='string'||!name||['__proto__','constructor','prototype'].includes(name)||names.includes(name))throw Error('unsupported named TRS node '+name);
+  // FMC144 body uses an explicit identity matrix. Admit only exact identity,
+  // never approximate arbitrary affine transforms or allow matrix+TRS.
+  if(node.matrix!==undefined&&(!Array.isArray(node.matrix)||node.matrix.length!==16||node.matrix.some((x,i)=>x!==(i%5===0?1:0))||['translation','rotation','scale'].some(k=>node[k]!==undefined)))throw Error('unsupported matrix node '+name);
   names.push(name);defaults.bones[name]=norm(vec(node.rotation??[0,0,0,1],4,name));
   defaults.translations[name]=vec(node.translation??[0,0,0],3,name);defaults.scales[name]=vec(node.scale??[1,1,1],3,name);
   if(node.mesh!==undefined){
@@ -47,6 +50,7 @@ export function createGlbPoseSampler(input){
   for(const ch of anim.channels){
    const target=ch.target,name=names[target?.node],path=target?.path,s=anim.samplers?.[ch.sampler];
    if(!integer(target?.node)||!name||!s||!['translation','rotation','scale','weights'].includes(path)||target.extensions!==undefined)throw Error('unsupported animation channel');
+   if(j.nodes[target.node].matrix!==undefined&&path!=='weights')throw Error('matrix TRS animation unsupported');
    const key=target.node+':'+path;if(seen.has(key))throw Error('duplicate animation channel');seen.add(key);
    const method=s.interpolation??'LINEAR',count=path==='weights'?morphCounts[name]:path==='rotation'?4:3;
    if(!count||!['LINEAR','STEP','CUBICSPLINE'].includes(method))throw Error('unsupported interpolation');

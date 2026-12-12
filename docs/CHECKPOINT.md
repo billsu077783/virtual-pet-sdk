@@ -387,3 +387,6 @@ Prior desktop embedded VM parity green. Persistent C session and typed frame ABI
 
 ## FMC161-D2 mobile kernel checkpoint
 D1 five CI green; shared C session linked at source level into Android JNI and iOS static native probe, synthetic projection only, new build/device pending. See FMC161_MOBILE_KERNEL.md.
+
+## FMC161-C/E1 real asset restored
+Exact FMC144 recovered from Library root; all 40 clips / 680 frames / 378080 local pose scalars pass independent NumPy/SciPy reference. Identity matrix node compatibility. Native real runtime/geometry and real Three parity pending. See FMC161_REAL_ASSET.md.

@@ -38,3 +38,16 @@ function exercise(create,fixture,assert){
  s.dispose();s.dispose();assert(throws(()=>s.sample('move',0)),'disposed');
 }
 test('portable GLB sample and rejection',()=>exercise(createGlbPoseSampler,makeSamplerFixture,assert.ok));
+
+test('identity matrix mesh with weights animation; reject arbitrary or animated TRS matrix',()=>{
+ const {json,pack}=makeSamplerFixture();
+ const identity=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+ json.nodes[1].matrix=identity.slice();
+ const sampler=createGlbPoseSampler(pack());
+ assert.equal(sampler.sample('move',1,false).morphs.face[0],1);
+ assert.deepEqual(sampler.sample('move',1,false).translations.face,[0,0,0]);
+ sampler.dispose();
+ json.nodes[1].matrix[12]=1;assert.throws(()=>createGlbPoseSampler(pack()));
+ json.nodes[1].matrix=identity.slice();json.nodes[1].translation=[0,0,0];assert.throws(()=>createGlbPoseSampler(pack()));delete json.nodes[1].translation;
+ delete json.nodes[0].translation;json.nodes[0].matrix=identity.slice();assert.throws(()=>createGlbPoseSampler(pack()));
+});
