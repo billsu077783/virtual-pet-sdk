@@ -25,7 +25,9 @@ export async function createFmcBinding(glb,{assetProfile="fmc128"}={}){
   if(found.length!==1||JSON.stringify(j.meshes[found[0].mesh]?.extras?.targetNames)!==JSON.stringify(names))throw new RangeError("rig layout mismatch "+name);
  }
  for(const name of OWNED_BONES)if(j.nodes.filter(x=>x.name===name&&!x.rotation&&!x.matrix).length!==1)throw new RangeError("bone layout mismatch "+name);
- function apply(base,frame){
+ return Object.freeze({assetSHA256:digest,apply:applyFmcPose});
+}
+export function applyFmcPose(base,frame){
   if(!base?.bones||!base?.morphs||!frame?.ownership||!frame?.control)throw new TypeError("base and frame required");
   // Host provides a freshly evaluated body pose EVERY frame, never previous output.
   const r=frame.control,o=frame.ownership,bones={...base.bones},morphs={...base.morphs};
@@ -50,5 +52,3 @@ export async function createFmcBinding(glb,{assetProfile="fmc128"}={}){
   if(!o.contact&&!o.ear)for(const [s,sign] of [["posX",1],["negX",-1]])bones[s+"_ear"]=offset(getB(s+"_ear"),[0,0,sign*r.motion.ear]);
   return {...base,bones,morphs};
  }
- return Object.freeze({assetSHA256:digest,apply});
-}

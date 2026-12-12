@@ -1,0 +1,36 @@
+name: FMC native shared kernel parity
+on:
+  pull_request:
+    paths:
+      - 'packages/pet-core/src/fmc/**'
+      - 'examples/native-kernel/**'
+      - 'tools/native/**'
+      - '.github/workflows/fmc-native-kernel.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  parity:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm ci --no-audit --no-fund
+      - name: Pin QuickJS-ng source
+        run: |
+          git clone --depth 1 --branch v0.18.0 https://github.com/quickjs-ng/quickjs.git "$RUNNER_TEMP/quickjs"
+          test "$(git -C "$RUNNER_TEMP/quickjs" rev-parse HEAD)" = d7215b0ad3fc2c562e8317fd9bca058fd4863804
+      - run: node tools/native/build-kernel-probe.mjs .local/fmc-kernel.js
+      - run: |
+          cmake -S examples/native-kernel -B .local/native-kernel -DQJS_SOURCE="$RUNNER_TEMP/quickjs" -DCMAKE_BUILD_TYPE=Release
+          cmake --build .local/native-kernel --target fmc-kernel-probe --parallel 2
+      - run: |
+          .local/native-kernel/fmc-kernel-probe .local/fmc-kernel.js > .local/native-kernel-result.json
+          node tools/native/check-kernel-parity.mjs .local/native-kernel-result.json

@@ -762,3 +762,6 @@ FMC159 Precheck 48923740018/Blender 48923740031成功，Android 48923740021失�
 
 ### FMC161 原生最终姿态写入探针（第一步）
 FMC160 Precheck 48924071404/Blender 48924071321成功；Android 48924071328 APK编译与artifact成功，非设备渲染。iOS 48924071327实际编译Aabb错误，按v1.68.2 center()/extent()修复。新增glTF局部TRS->float32列主序矩阵及有名Morph诊断包、同一合成JSON、Android/iOS实际原生写入入口（先校验全包、再写局部矩阵/Morph、更新skin），仅合成测试toggle。实际JS工具6断言通过，Node及CI新增；原生重编/真机/真实FMC144映射/三系统原生计算均待验，不改GLB，不使用WebView，PR Draft。详见FMC161_NATIVE_POSE.md。
+
+### FMC161-B 共享计算原生候选（诊断）
+5a7c254 Android 48924424304/iOS 48924424258/Precheck 48924424370/Blender 48924424312全部通过（编译非设备）。提取原applyFmcPose纯数学，保留正式资产SHA/rig gate；候选QuickJS-ng v0.18.0固定commit、原生C嵌入/内存栈中断限制，无WebView/DOM/HTTP，Linux/macOS C VM与Node逐通道比对CI。实际JS工具19模块、9断言、8帧/2849数值通过；合成动作provider、表情/尾惯性/接触保护/暂停，不含真实GLB采样及接触几何。未本地C/QuickJS执行、移动链接、真机性能或真实资产验证，新CI待确认，不冻结计算后端，不改GLB，PR Draft。详见FMC161_SHARED_KERNEL.md。

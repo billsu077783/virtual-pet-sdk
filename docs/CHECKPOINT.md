@@ -375,3 +375,6 @@ Native build environment fixes; renderer-neutral JS pose IO now used by existing
 
 ## FMC161 native pose diagnostic checkpoint
 Android previous native APK compile succeeded. iOS Aabb compile fix. Shared synthetic matrix/morph packet and both native write probes, CI/device pending. Not full native runtime. See FMC161_NATIVE_POSE.md.
+
+## FMC161-B shared computation checkpoint
+Previous both native compile gates green. Native embedded QuickJS-ng candidate C harness, shared production JS math on synthetic provider, cross-engine CI pending. No mobile runtime link or real asset parity. See FMC161_SHARED_KERNEL.md.
