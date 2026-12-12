@@ -7,3 +7,6 @@
 
 ## FMC163-B iOS native view candidate
 Shared Probe/QuickJS/rig and generated command map, Swift ExpoView + ObjC++ transparent CAMetalLayer, native CADisplayLink 30Hz, aspect-aware viewport bounded 1024 pixels, main-thread allocation and release, hidden/background clock gating. Explicit profile, commands/status same RN adapter. Window detach releases renderer, reattach creates new state; not yet retained across temporary detach. Added pinned iOS staging and unsigned new-architecture CocoaPods build CI. No local Xcode/Expo compile or device validation. No claim of actual alpha, frame rate, independent Fabric Codegen, or full real asset GPU mapping. Root dependency isolation fix 15208e3 retains original npm lock; verify CI. No GLB changes, no WebView, no private asset publication, PR Draft.
+
+## Android configuration correction
+b18d52e RN Android run 48932940817 reached Gradle project configuration, failed with `android.defaultConfig.versionName is not defined` (Expo module plugin). Set versionName 0.0.1 and versionCode 1; no dependency relaxation. Standalone Android run 48932940852 failed on Maven Central HTTP 429, separate external dependency issue. New compile results pending.
