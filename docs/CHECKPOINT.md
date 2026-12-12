@@ -339,3 +339,6 @@ FMC144 unchanged. Exact changed-vertex contact geometry optimization and same-po
 
 ## FMC149 diagnostic checkpoint
 FMC144 unchanged. Optional behavior facade owns existing player commands and shared clock; user priority, graceful authored posture exit and deterministic autonomous behavior. See FMC149_BEHAVIOR.md. CPU only, no production/visual admission.
+
+## FMC150 diagnostic checkpoint
+FMC144 unchanged. Host-neutral gesture classifier, actual Three mesh hit and opt-in Web pointer/placement adapter. CPU/structural evidence only; actual browser and device acceptance pending. See FMC150_INTERACTION.md.

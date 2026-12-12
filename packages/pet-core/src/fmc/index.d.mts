@@ -95,3 +95,13 @@ export interface FmcBehavior<T> {
 }
 /** Attach to a fresh/reset compatible player; host advances only through the returned facade until reset/detach. */
 export function createFmcBehavior<T>(player:FmcBehaviorHost<T>,options?:{seed?:number;autonomous?:boolean;minIdle?:number;maxIdle?:number}):FmcBehavior<T>;
+
+/** Host logical pixels and monotonic milliseconds; platform hit testing is supplied by the host. */
+export interface FmcPointerSample {id:number;x:number;y:number;time:number;}
+export interface FmcGestureUpdate {dx:number;dy:number;dragging:boolean;}
+export function createFmcGesture():{
+ begin(sample:FmcPointerSample,options:{hit:boolean;mode?:"pet"|"drag"}):boolean;
+ move(sample:FmcPointerSample):FmcGestureUpdate|null;
+ end(sample:FmcPointerSample):(FmcGestureUpdate & {event:FmcBehaviorEvent|null})|null;
+ cancel():void;readonly active:boolean;
+};
